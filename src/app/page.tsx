@@ -112,6 +112,18 @@ export default function Home() {
           </div>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="py-8 text-center text-sm text-gray-500 font-sans">
+        © 2025 Ominvo Inc. ·{" "}
+        <Link href="/privacy" className="text-gray-400 hover:text-white transition-colors">
+          Privacy Policy
+        </Link>
+        {" · "}
+        <Link href="/terms" className="text-gray-400 hover:text-white transition-colors">
+          Terms of Service
+        </Link>
+      </footer>
     </div>
   );
 }
