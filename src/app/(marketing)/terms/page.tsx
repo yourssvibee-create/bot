@@ -168,10 +168,10 @@ export default function TermsPage() {
                     <p>
                       Email:{" "}
                       <a
-                        href="mailto:legal@ominvo.com"
+                        href="mailto:nishantaduttaa@gmail.com"
                         className="text-white underline underline-offset-2 hover:text-gray-300 transition-colors"
                       >
-                        legal@ominvo.com
+                        nishantaduttaa@gmail.com
                       </a>
                     </p>
                     <p>

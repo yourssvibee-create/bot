@@ -56,7 +56,7 @@ const sections = [
       "Account and billing data: retained while your account is active and for 7 years after closure for legal/tax purposes",
       "Review and AI response data: retained while your account is active; deleted within 90 days of account deletion",
       "Usage logs: retained for 24 months",
-      "You may request deletion by emailing support@ominvo.com; we will respond within 30 days",
+      "You may request deletion by emailing nishantaduttaa@gmail.com; we will respond within 30 days",
     ],
   },
   {
@@ -77,7 +77,7 @@ const sections = [
       "Right to data portability",
       "Right to withdraw consent",
     ],
-    footer: "To exercise any right, email support@ominvo.com.",
+    footer: "To exercise any right, email nishantaduttaa@gmail.com.",
   },
   {
     title: "9. Children's Privacy",
@@ -146,10 +146,10 @@ export default function PrivacyPage() {
                     <p>
                       Email:{" "}
                       <a
-                        href="mailto:support@ominvo.com"
+                        href="mailto:nishantaduttaa@gmail.com"
                         className="text-white underline underline-offset-2 hover:text-gray-300 transition-colors"
                       >
-                        support@ominvo.com
+                        nishantaduttaa@gmail.com
                       </a>
                     </p>
                     <p>
