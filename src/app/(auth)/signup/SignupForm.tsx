@@ -54,12 +54,17 @@ export default function SignupForm() {
           Free forever. No credit card required.
         </p>
 
-        {/* Google SSO — wired on Day 4 */}
+        {/* Google SSO */}
         <button
           type="button"
-          disabled
-          title="Coming soon"
-          className="w-full flex items-center justify-center gap-3 rounded-lg bg-white text-black font-medium text-sm px-4 py-3 opacity-40 cursor-not-allowed mb-6"
+          onClick={() => {
+            const supabase = createClient()
+            supabase.auth.signInWithOAuth({
+              provider: 'google',
+              options: { redirectTo: `${window.location.origin}/auth/callback` },
+            })
+          }}
+          className="w-full flex items-center justify-center gap-3 rounded-lg bg-white text-black font-medium text-sm px-4 py-3 hover:bg-gray-100 transition-colors mb-6"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path
