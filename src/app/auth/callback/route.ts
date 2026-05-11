@@ -38,5 +38,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/login?error=auth_failed`)
   }
 
-  return NextResponse.redirect(`${origin}/dashboard`)
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    const { data: profile } = await supabase
+      .from('users')
+      .select('business_name')
+      .eq('id', user.id)
+      .single()
+    if (profile?.business_name) {
+      return NextResponse.redirect(`${origin}/dashboard`)
+    }
+  }
+
+  return NextResponse.redirect(`${origin}/onboarding`)
 }

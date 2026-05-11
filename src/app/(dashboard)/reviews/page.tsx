@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Inbox, Lock } from 'lucide-react'
+import { Inbox, Lock, Loader2, Check } from 'lucide-react'
 
 type FilterType = 'all' | 'needs-reply' | 'replied'
 
@@ -120,6 +120,26 @@ const hasReviews = true
 export default function ReviewsPage() {
   const [filter, setFilter] = useState<FilterType>('all')
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
+  const [loadingReplyId, setLoadingReplyId] = useState<number | null>(null)
+  const [modalReview, setModalReview] = useState<Review | null>(null)
+  const [draftReply, setDraftReply] = useState('')
+  const [copySuccess, setCopySuccess] = useState(false)
+  const [replyError, setReplyError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!modalReview) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeModal()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [modalReview])
+
+  function closeModal() {
+    setModalReview(null)
+    setDraftReply('')
+    setCopySuccess(false)
+  }
 
   const toggleExpand = (id: number) => {
     setExpanded((prev) => {
@@ -128,6 +148,30 @@ export default function ReviewsPage() {
       else next.add(id)
       return next
     })
+  }
+
+  async function handleDraftReply(review: Review) {
+    setLoadingReplyId(review.id)
+    setReplyError(null)
+    try {
+      const res = await fetch('/api/draft-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reviewText: review.text,
+          rating: review.rating,
+          reviewerName: review.name,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed')
+      setDraftReply(data.reply)
+      setModalReview(review)
+    } catch {
+      setReplyError('Failed to generate reply. Please try again.')
+    } finally {
+      setLoadingReplyId(null)
+    }
   }
 
   const filtered = REVIEWS.filter((r) => {
@@ -284,6 +328,7 @@ export default function ReviewsPage() {
                     const palette = getAvatarPalette(review.name)
                     const initials = getInitials(review.name)
                     const isExpanded = expanded.has(review.id)
+                    const isGenerating = loadingReplyId === review.id
                     return (
                       <div
                         key={review.id}
@@ -322,11 +367,26 @@ export default function ReviewsPage() {
                                 {isExpanded ? 'Show less' : 'Read more'}
                               </button>
                               {!review.replied && (
-                                <button className="inline-flex items-center gap-1.5 rounded-full bg-white text-black text-xs font-semibold px-4 py-1.5 hover:bg-gray-100 transition-colors">
-                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                                  </svg>
-                                  Draft AI Reply
+                                <button
+                                  disabled={isGenerating}
+                                  onClick={() => handleDraftReply(review)}
+                                  className={`inline-flex items-center gap-1.5 rounded-full bg-white text-black text-xs font-semibold px-4 py-1.5 transition-colors ${
+                                    isGenerating ? 'opacity-70 cursor-not-allowed' : 'hover:bg-gray-100'
+                                  }`}
+                                >
+                                  {isGenerating ? (
+                                    <>
+                                      <Loader2 size={14} className="animate-spin" />
+                                      Generating...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                      </svg>
+                                      Draft AI Reply
+                                    </>
+                                  )}
                                 </button>
                               )}
                             </div>
@@ -337,6 +397,10 @@ export default function ReviewsPage() {
                   })
                 )}
               </div>
+
+              {replyError && (
+                <p className="text-red-400 text-xs mt-3">{replyError}</p>
+              )}
             </>
           ) : (
             <div className="flex flex-col items-center justify-center min-h-[400px]">
@@ -354,6 +418,86 @@ export default function ReviewsPage() {
 
         </div>
       </main>
+
+      {/* ── AI Reply Modal ───────────────────────────────────── */}
+      {modalReview && (
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={closeModal}
+        >
+          <div
+            className="bg-[#111111] border border-white/10 rounded-2xl p-6 w-full max-w-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal header */}
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-white font-semibold">AI Reply Draft</h3>
+              <button
+                onClick={closeModal}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Reviewer info */}
+            <div className="flex items-center gap-3 mb-5">
+              <div
+                className={`flex-shrink-0 w-8 h-8 rounded-full ${getAvatarPalette(modalReview.name).bg} border ${getAvatarPalette(modalReview.name).border} flex items-center justify-center`}
+              >
+                <span className={`text-[11px] font-semibold ${getAvatarPalette(modalReview.name).text}`}>
+                  {getInitials(modalReview.name)}
+                </span>
+              </div>
+              <div>
+                <p className="text-white text-sm font-medium">{modalReview.name}</p>
+                <StarRating rating={modalReview.rating} />
+              </div>
+            </div>
+
+            {/* Reply textarea */}
+            <p className="text-gray-400 text-sm mb-2">Your reply:</p>
+            <textarea
+              value={draftReply}
+              onChange={(e) => setDraftReply(e.target.value)}
+              className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white text-sm resize-none min-h-[120px] focus:outline-none focus:border-white/30 transition-colors"
+            />
+            <p className="text-gray-500 text-xs mt-1.5">
+              Edit before posting — paste this into your Google Business reply.
+            </p>
+
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-3 mt-4">
+              <button
+                onClick={closeModal}
+                className="border border-white/20 text-gray-400 hover:text-white rounded-full px-5 py-2 text-sm transition-colors"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(draftReply)
+                  setCopySuccess(true)
+                  setTimeout(() => setCopySuccess(false), 2000)
+                }}
+                className="inline-flex items-center gap-1.5 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors"
+              >
+                {copySuccess ? (
+                  <>
+                    <Check size={13} />
+                    Copied!
+                  </>
+                ) : (
+                  'Copy Reply'
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

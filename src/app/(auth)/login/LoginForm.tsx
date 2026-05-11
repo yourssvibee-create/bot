@@ -23,18 +23,28 @@ export default function LoginForm() {
 
     setLoading(true)
     const supabase = createClient()
-    const { error: authError } = await supabase.auth.signInWithPassword({
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,
     })
-    setLoading(false)
 
     if (authError) {
+      setLoading(false)
       setError(authError.message)
       return
     }
 
-    router.push('/dashboard')
+    const user = data.user
+    if (user) {
+      const { data: profile } = await supabase
+        .from('users')
+        .select('business_name')
+        .eq('id', user.id)
+        .single()
+      router.push(profile?.business_name ? '/dashboard' : '/onboarding')
+    } else {
+      router.push('/onboarding')
+    }
   }
 
   return (
