@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { Inbox, Lock } from 'lucide-react'
 
 type FilterType = 'all' | 'needs-reply' | 'replied'
 
@@ -114,6 +115,8 @@ const totalReviews = 24
 const avgRating = '4.3'
 const needsReplyCount = 6
 
+const hasReviews = true
+
 export default function ReviewsPage() {
   const [filter, setFilter] = useState<FilterType>('all')
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
@@ -216,189 +219,138 @@ export default function ReviewsPage() {
             </div>
           </div>
 
-          {/* Stats row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-
-            {/* Total Reviews */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
-              <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">
-                Total Reviews
-              </p>
-              <p className="font-semibold text-white text-[2.25rem] leading-none">
-                {totalReviews}
-              </p>
-            </div>
-
-            {/* Average Rating */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
-              <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">
-                Average Rating
-              </p>
-              <div className="flex items-end gap-2.5">
-                <p className="font-semibold text-white text-[2.25rem] leading-none">
-                  {avgRating}
-                </p>
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="#EF9F27"
-                  stroke="#EF9F27"
-                  strokeWidth="0.5"
-                  className="mb-1"
-                >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
+          {hasReviews ? (
+            <>
+              {/* Stats row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
+                  <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">Total Reviews</p>
+                  <p className="font-semibold text-white text-[2.25rem] leading-none">{totalReviews}</p>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
+                  <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">Average Rating</p>
+                  <div className="flex items-end gap-2.5">
+                    <p className="font-semibold text-white text-[2.25rem] leading-none">{avgRating}</p>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#EF9F27" stroke="#EF9F27" strokeWidth="0.5" className="mb-1">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
+                  <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">Needs Reply</p>
+                  <div className="flex items-end gap-3">
+                    <p className="font-semibold text-white text-[2.25rem] leading-none">{needsReplyCount}</p>
+                    <span className="mb-1 inline-flex items-center rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 text-[11px] font-medium text-amber-400">
+                      Action needed
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            {/* Needs Reply */}
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
-              <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">
-                Needs Reply
-              </p>
-              <div className="flex items-end gap-3">
-                <p className="font-semibold text-white text-[2.25rem] leading-none">
-                  {needsReplyCount}
-                </p>
-                <span className="mb-1 inline-flex items-center rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 text-[11px] font-medium text-amber-400">
-                  Action needed
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Filter pills */}
-          <div className="flex items-center gap-2 mb-6">
-            {filterOptions.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => setFilter(opt.value)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-150 ${
-                  filter === opt.value
-                    ? 'bg-white text-black'
-                    : 'border border-white/20 text-gray-400 hover:text-white hover:border-white/40'
-                }`}
-              >
-                {opt.label}
-                {opt.value === 'needs-reply' && needsReplyCount > 0 && (
-                  <span
-                    className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-semibold ${
-                      filter === 'needs-reply'
-                        ? 'bg-black/15 text-black'
-                        : 'bg-amber-500/20 text-amber-400'
+              {/* Filter pills */}
+              <div className="flex items-center gap-2 mb-6">
+                {filterOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => setFilter(opt.value)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-150 ${
+                      filter === opt.value
+                        ? 'bg-white text-black'
+                        : 'border border-white/20 text-gray-400 hover:text-white hover:border-white/40'
                     }`}
                   >
-                    {needsReplyCount}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* Review cards */}
-          <div className="space-y-3">
-            {filtered.length === 0 ? (
-              <div className="bg-white/5 border border-white/10 rounded-2xl py-16 text-center">
-                <p className="text-gray-500 text-sm">No reviews match this filter.</p>
-              </div>
-            ) : (
-              filtered.map((review) => {
-                const palette = getAvatarPalette(review.name)
-                const initials = getInitials(review.name)
-                const isExpanded = expanded.has(review.id)
-
-                return (
-                  <div
-                    key={review.id}
-                    className="bg-white/5 border border-white/10 rounded-2xl p-5 transition-colors duration-150 hover:bg-white/[0.07]"
-                  >
-                    <div className="flex items-start gap-4">
-
-                      {/* Avatar */}
-                      <div
-                        className={`flex-shrink-0 w-10 h-10 rounded-full ${palette.bg} border ${palette.border} flex items-center justify-center`}
+                    {opt.label}
+                    {opt.value === 'needs-reply' && needsReplyCount > 0 && (
+                      <span
+                        className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-semibold ${
+                          filter === 'needs-reply' ? 'bg-black/15 text-black' : 'bg-amber-500/20 text-amber-400'
+                        }`}
                       >
-                        <span className={`text-xs font-semibold ${palette.text}`}>
-                          {initials}
-                        </span>
-                      </div>
+                        {needsReplyCount}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
 
-                      {/* Body */}
-                      <div className="flex-1 min-w-0">
-
-                        {/* Row 1: name + badges + date */}
-                        <div className="flex items-start justify-between gap-3 mb-1.5">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-white text-sm font-medium">
-                              {review.name}
-                            </span>
-                            <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[11px] text-gray-400">
-                              Google
-                            </span>
-                            {review.replied ? (
-                              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
-                                Replied
-                              </span>
-                            ) : (
-                              <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-400">
-                                Needs Reply
-                              </span>
-                            )}
-                          </div>
-                          <span className="flex-shrink-0 text-[11px] text-gray-500 pt-0.5">
-                            {review.date}
-                          </span>
-                        </div>
-
-                        {/* Stars */}
-                        <div className="mb-2.5">
-                          <StarRating rating={review.rating} />
-                        </div>
-
-                        {/* Review text */}
-                        <p
-                          className={`text-gray-300 text-sm leading-relaxed ${
-                            isExpanded ? '' : 'line-clamp-2'
-                          }`}
-                        >
-                          {review.text}
-                        </p>
-
-                        {/* Actions */}
-                        <div className="flex items-center gap-4 mt-3">
-                          <button
-                            onClick={() => toggleExpand(review.id)}
-                            className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
-                          >
-                            {isExpanded ? 'Show less' : 'Read more'}
-                          </button>
-
-                          {!review.replied && (
-                            <button className="inline-flex items-center gap-1.5 rounded-full bg-white text-black text-xs font-semibold px-4 py-1.5 hover:bg-gray-100 transition-colors">
-                              <svg
-                                width="11"
-                                height="11"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                              </svg>
-                              Draft AI Reply
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+              {/* Review cards */}
+              <div className="space-y-3">
+                {filtered.length === 0 ? (
+                  <div className="bg-white/5 border border-white/10 rounded-2xl py-16 text-center">
+                    <p className="text-gray-500 text-sm">No reviews match this filter.</p>
                   </div>
-                )
-              })
-            )}
-          </div>
+                ) : (
+                  filtered.map((review) => {
+                    const palette = getAvatarPalette(review.name)
+                    const initials = getInitials(review.name)
+                    const isExpanded = expanded.has(review.id)
+                    return (
+                      <div
+                        key={review.id}
+                        className="bg-white/5 border border-white/10 rounded-2xl p-5 transition-colors duration-150 hover:bg-white/[0.07]"
+                      >
+                        <div className="flex items-start gap-4">
+                          <div
+                            className={`flex-shrink-0 w-10 h-10 rounded-full ${palette.bg} border ${palette.border} flex items-center justify-center`}
+                          >
+                            <span className={`text-xs font-semibold ${palette.text}`}>{initials}</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-3 mb-1.5">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-white text-sm font-medium">{review.name}</span>
+                                <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[11px] text-gray-400">Google</span>
+                                {review.replied ? (
+                                  <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">Replied</span>
+                                ) : (
+                                  <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-400">Needs Reply</span>
+                                )}
+                              </div>
+                              <span className="flex-shrink-0 text-[11px] text-gray-500 pt-0.5">{review.date}</span>
+                            </div>
+                            <div className="mb-2.5">
+                              <StarRating rating={review.rating} />
+                            </div>
+                            <p className={`text-gray-300 text-sm leading-relaxed ${isExpanded ? '' : 'line-clamp-2'}`}>
+                              {review.text}
+                            </p>
+                            <div className="flex items-center gap-4 mt-3">
+                              <button
+                                onClick={() => toggleExpand(review.id)}
+                                className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+                              >
+                                {isExpanded ? 'Show less' : 'Read more'}
+                              </button>
+                              {!review.replied && (
+                                <button className="inline-flex items-center gap-1.5 rounded-full bg-white text-black text-xs font-semibold px-4 py-1.5 hover:bg-gray-100 transition-colors">
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                  </svg>
+                                  Draft AI Reply
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col items-center justify-center min-h-[400px]">
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-12 flex flex-col items-center text-center max-w-md w-full">
+                <Inbox size={48} className="text-gray-600 mb-6" />
+                <h2 className="text-white font-semibold text-xl mb-3">No reviews yet</h2>
+                <p className="text-gray-400 text-sm mb-8 max-w-sm">Connect your Google Business Profile to start collecting and managing reviews.</p>
+                <button disabled className="flex items-center gap-2 bg-white/10 text-gray-500 rounded-full px-6 py-2 text-sm cursor-not-allowed">
+                  <Lock size={14} />
+                  Connect Google Business Profile
+                </button>
+              </div>
+            </div>
+          )}
 
         </div>
       </main>
