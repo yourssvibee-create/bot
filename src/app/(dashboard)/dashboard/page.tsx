@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
+import NavLinks from '@/components/dashboard/NavLinks'
 
 export const metadata = { title: 'Dashboard — Ominvo' }
 
@@ -25,12 +26,15 @@ export default async function DashboardPage() {
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
       <header className="flex items-center justify-between px-6 py-5 md:px-12 border-b border-white/[0.08]">
-        <Link
-          href="/"
-          className="text-white font-medium tracking-wider text-sm uppercase"
-        >
-          OMINVO
-        </Link>
+        <div className="flex items-center gap-8">
+          <Link
+            href="/"
+            className="text-white font-medium tracking-wider text-sm uppercase"
+          >
+            OMINVO
+          </Link>
+          <NavLinks />
+        </div>
         <div className="flex items-center gap-4">
           <span className="text-gray-400 text-sm">{user.email}</span>
           <form action="/api/auth/logout" method="post">
