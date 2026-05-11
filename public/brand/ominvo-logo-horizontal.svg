@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 240" width="920" height="240">
+  <defs>
+    <style type="text/css">
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&amp;display=swap');
+      .wordmark {
+        font-family: 'Fraunces', 'Times New Roman', serif;
+        font-weight: 500;
+        font-size: 150px;
+        letter-spacing: -3px;
+        fill: #FFFFFF;
+      }
+    </style>
+  </defs>
+  
+  <!-- Mark on the left -->
+  <circle cx="120" cy="128" r="62" fill="none" stroke="#FFFFFF" stroke-width="16"/>
+  <circle cx="180" cy="72" r="16" fill="#F5B84B"/>
+  
+  <!-- Wordmark -->
+  <text x="240" y="178" class="wordmark">ominvo</text>
+</svg>

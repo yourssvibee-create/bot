@@ -1,12 +1,19 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
       {/* Nav */}
       <header className="flex items-center justify-between px-6 py-5 md:px-12 border-b border-white/[0.08]">
-        <span className="text-white font-medium tracking-wider text-sm uppercase">
-          OMINVO
+        <span>
+          <Image
+            src="/brand/ominvo-logo-horizontal.svg"
+            alt="Ominvo"
+            width={140}
+            height={36}
+            priority
+          />
         </span>
         <nav className="flex items-center gap-6 text-sm">
           <Link href="#features" className="text-gray-400 hover:text-white transition-colors">

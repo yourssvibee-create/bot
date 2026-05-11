@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -113,11 +114,14 @@ export default function TermsPage() {
     <div className="min-h-screen bg-ominvo-black flex flex-col">
       {/* Nav */}
       <header className="flex items-center justify-between px-6 py-5 md:px-12 border-b border-white/[0.08]">
-        <Link
-          href="/"
-          className="text-white font-medium tracking-wider text-sm uppercase hover:text-gray-300 transition-colors"
-        >
-          OMINVO
+        <Link href="/">
+          <Image
+            src="/brand/ominvo-logo-horizontal.svg"
+            alt="Ominvo"
+            width={140}
+            height={36}
+            priority
+          />
         </Link>
       </header>
 

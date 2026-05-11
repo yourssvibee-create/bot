@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Black background with iOS-style rounded corners -->
+  <rect width="512" height="512" fill="#0A0A0A" rx="96"/>
+  
+  <!-- White O ring, centered -->
+  <circle cx="248" cy="264" r="128" fill="none" stroke="#FFFFFF" stroke-width="36"/>
+  
+  <!-- Single gold notification dot, upper-right -->
+  <circle cx="372" cy="148" r="36" fill="#F5B84B"/>
+</svg>
