@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import NavLinks from '@/components/dashboard/NavLinks'
+import EmailAlertCard from '@/components/dashboard/EmailAlertCard'
 
 export const metadata = { title: 'Dashboard — Ominvo' }
 
@@ -52,7 +53,7 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 py-24 text-center">
+      <main className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
         <div>
           <h1 className="font-serif text-4xl md:text-5xl font-semibold text-white mb-4">
             Welcome, {displayName}
@@ -61,6 +62,7 @@ export default async function DashboardPage() {
             This is your dashboard. We&apos;ll build the real thing on Day 6–7.
           </p>
         </div>
+        <EmailAlertCard />
       </main>
     </div>
   )

@@ -1,0 +1,57 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { Resend } from 'resend'
+import { createClient } from '@/lib/supabase/server'
+import { newReviewAlertEmail } from '@/lib/email/templates/new-review-alert'
+
+const resend = new Resend(process.env.RESEND_API_KEY)
+
+export async function POST(request: NextRequest) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  try {
+    const { data: profile } = await supabase
+      .from('users')
+      .select('business_name')
+      .eq('id', user.id)
+      .single()
+
+    const businessName = profile?.business_name || 'Your Business'
+
+    let body: Record<string, unknown> = {}
+    try { body = await request.json() } catch { /* empty body is fine */ }
+
+    const reviewerName = (body.reviewerName as string) || 'James Kowalski'
+    const rating = (body.rating as number) || 2
+    const reviewText = (body.reviewText as string) || 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.'
+
+    const { subject, html, text } = newReviewAlertEmail({
+      businessName,
+      reviewerName,
+      rating,
+      reviewText,
+      dashboardUrl: `${process.env.NEXT_PUBLIC_APP_URL}/reviews`,
+    })
+
+    const { data, error } = await resend.emails.send({
+      from: 'Ominvo Alerts <alerts@ominvo.com>',
+      to: user.email!,
+      replyTo: 'support@ominvo.com',
+      subject,
+      html,
+      text,
+    })
+
+    if (error) {
+      console.error('Resend error:', error)
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    return NextResponse.json({ success: true, id: data?.id })
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to send'
+    console.error('Email send error:', err)
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}

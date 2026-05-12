@@ -41,14 +41,41 @@ export default function OnboardingPage() {
     setLoading(true)
     setError('')
     const supabase = createClient()
-    const { error: updateError } = await supabase
-      .from('users')
-      .update({ business_name: businessName.trim(), business_type: businessType })
-      .eq('id', userId)
 
-    if (updateError) {
+    // Get current user email for upsert (required column)
+    const { data: { user: currentUser } } = await supabase.auth.getUser()
+    if (!currentUser) {
       setLoading(false)
-      setError(updateError.message)
+      setError('Session expired. Please log in again.')
+      return
+    }
+
+    // Upsert: insert if row missing, update if present
+    const { error: upsertError } = await supabase
+      .from('users')
+      .upsert({
+        id: userId,
+        email: currentUser.email,
+        business_name: businessName.trim(),
+        business_type: businessType,
+      }, { onConflict: 'id' })
+
+    if (upsertError) {
+      setLoading(false)
+      setError(`Save failed: ${upsertError.message}`)
+      return
+    }
+
+    // Verify the save actually persisted
+    const { data: verify, error: verifyError } = await supabase
+      .from('users')
+      .select('business_name, business_type')
+      .eq('id', userId)
+      .single()
+
+    if (verifyError || !verify?.business_name || !verify?.business_type) {
+      setLoading(false)
+      setError('Save appeared to succeed but data was not persisted. Please try again or contact support.')
       return
     }
 
