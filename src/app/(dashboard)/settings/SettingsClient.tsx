@@ -1,0 +1,329 @@
+'use client'
+
+import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+
+type BusinessType = 'salon' | 'restaurant' | 'gym' | 'dentist' | 'other'
+type SubscriptionTier = 'noob' | 'chad' | 'gigachad'
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
+
+interface Props {
+  userId: string
+  email: string
+  hasPassword: boolean
+  businessName: string
+  businessType: string
+  subscriptionTier: string
+  emailAlertsEnabled: boolean
+}
+
+const TIER_LABELS: Record<SubscriptionTier, string> = {
+  noob: 'Noob',
+  chad: 'Chad',
+  gigachad: 'GigaChad',
+}
+
+const TIER_BENEFITS: Record<SubscriptionTier, string> = {
+  noob: '10 reviews/month, 5 AI replies/month, Google reviews only',
+  chad: 'Unlimited reviews & AI replies, Google + Facebook + Trustpilot, email alerts',
+  gigachad:
+    'Everything in Chad, plus SMS alerts, team accounts, competitor tracking, AI auto-reply',
+}
+
+const BUSINESS_TYPES: { label: string; value: BusinessType }[] = [
+  { label: 'Salon', value: 'salon' },
+  { label: 'Restaurant', value: 'restaurant' },
+  { label: 'Gym', value: 'gym' },
+  { label: 'Dentist', value: 'dentist' },
+  { label: 'Other', value: 'other' },
+]
+
+function isValidTier(value: string): value is SubscriptionTier {
+  return value === 'noob' || value === 'chad' || value === 'gigachad'
+}
+
+function isValidBusinessType(value: string): value is BusinessType {
+  return ['salon', 'restaurant', 'gym', 'dentist', 'other'].includes(value)
+}
+
+export default function SettingsClient({
+  userId,
+  email,
+  hasPassword,
+  businessName: initialBusinessName,
+  businessType: initialBusinessType,
+  subscriptionTier,
+  emailAlertsEnabled: initialEmailAlerts,
+}: Props) {
+  const supabase = createClient()
+
+  // Card 1: Business Info
+  const [businessName, setBusinessName] = useState(initialBusinessName)
+  const [businessType, setBusinessType] = useState<BusinessType>(
+    isValidBusinessType(initialBusinessType) ? initialBusinessType : 'other'
+  )
+  const [bizStatus, setBizStatus] = useState<SaveStatus>('idle')
+  const [bizError, setBizError] = useState('')
+
+  // Card 2: Password
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [pwStatus, setPwStatus] = useState<SaveStatus>('idle')
+  const [pwError, setPwError] = useState('')
+
+  // Card 3: Notifications
+  const [emailAlerts, setEmailAlerts] = useState(initialEmailAlerts)
+  const [toggleStatus, setToggleStatus] = useState<SaveStatus>('idle')
+
+  const tier: SubscriptionTier = isValidTier(subscriptionTier) ? subscriptionTier : 'noob'
+
+  async function saveBizInfo() {
+    if (!businessName.trim()) return
+    setBizStatus('saving')
+    setBizError('')
+    const { error } = await supabase
+      .from('users')
+      .update({ business_name: businessName.trim(), business_type: businessType })
+      .eq('id', userId)
+    if (error) {
+      setBizStatus('error')
+      setBizError(error.message)
+      setTimeout(() => setBizStatus('idle'), 3000)
+    } else {
+      setBizStatus('saved')
+      setTimeout(() => setBizStatus('idle'), 3000)
+    }
+  }
+
+  async function savePassword() {
+    if (newPassword.length < 8) {
+      setPwError('Password must be at least 8 characters')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError('Passwords do not match')
+      return
+    }
+    setPwStatus('saving')
+    setPwError('')
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) {
+      setPwStatus('error')
+      setPwError(error.message)
+      setTimeout(() => { setPwStatus('idle'); setPwError('') }, 3000)
+    } else {
+      setPwStatus('saved')
+      setNewPassword('')
+      setConfirmPassword('')
+      setTimeout(() => setPwStatus('idle'), 3000)
+    }
+  }
+
+  async function handleToggle() {
+    const newValue = !emailAlerts
+    setEmailAlerts(newValue)
+    setToggleStatus('saving')
+    const { error } = await supabase
+      .from('users')
+      .update({ email_alerts_enabled: newValue })
+      .eq('id', userId)
+    if (error) {
+      setEmailAlerts(!newValue)
+      setToggleStatus('error')
+      setTimeout(() => setToggleStatus('idle'), 2000)
+    } else {
+      setToggleStatus('saved')
+      setTimeout(() => setToggleStatus('idle'), 2000)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* ── Card 1: Business Info ──────────────────────────────── */}
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+        <h2 className="font-serif text-xl font-semibold text-white mb-6">Business Info</h2>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm text-gray-400 mb-1.5">Business name</label>
+            <input
+              type="text"
+              required
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1.5">Business type</label>
+            <select
+              value={businessType}
+              onChange={(e) => setBusinessType(e.target.value as BusinessType)}
+              className="w-full bg-[#111111] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors appearance-none"
+            >
+              {BUSINESS_TYPES.map(({ label, value }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-3 pt-1">
+            <button
+              onClick={saveBizInfo}
+              disabled={bizStatus === 'saving'}
+              className="inline-flex items-center gap-2 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {bizStatus === 'saving' ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Save changes'
+              )}
+            </button>
+            {bizStatus === 'saved' && (
+              <span className="text-green-400 text-sm">Saved</span>
+            )}
+            {bizStatus === 'error' && (
+              <span className="text-red-400 text-sm">{bizError || 'Failed to save'}</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Card 2: Account ────────────────────────────────────── */}
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+        <h2 className="font-serif text-xl font-semibold text-white mb-6">Account</h2>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm text-gray-400 mb-1.5">Email</label>
+            <p className="text-gray-400 text-sm py-1">{email}</p>
+            <p className="text-gray-500 text-xs mt-1">Contact support to change your email</p>
+          </div>
+
+          {hasPassword ? (
+            <div className="space-y-4 border-t border-white/[0.08] pt-4">
+              <div>
+                <label className="block text-sm text-gray-400 mb-1.5">New password</label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value)
+                    setPwError('')
+                  }}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-400 mb-1.5">Confirm password</label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value)
+                    setPwError('')
+                  }}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+                />
+              </div>
+              {pwError && <p className="text-red-400 text-sm">{pwError}</p>}
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={savePassword}
+                  disabled={pwStatus === 'saving'}
+                  className="inline-flex items-center gap-2 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {pwStatus === 'saving' ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    'Update password'
+                  )}
+                </button>
+                {pwStatus === 'saved' && (
+                  <span className="text-green-400 text-sm">Password updated</span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="text-gray-300 text-sm border-t border-white/[0.08] pt-4">
+              You signed in with Google. Manage your password through your Google account.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* ── Card 3: Notifications ──────────────────────────────── */}
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+        <h2 className="font-serif text-xl font-semibold text-white mb-6">Notifications</h2>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-white text-sm font-medium mb-1">Email alerts for new reviews</p>
+            <p className="text-gray-500 text-sm">
+              Get notified at your account email when a new review arrives.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={emailAlerts}
+              onClick={handleToggle}
+              disabled={toggleStatus === 'saving'}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none disabled:opacity-60 ${
+                emailAlerts ? 'bg-[#F5B84B]' : 'bg-white/20'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                  emailAlerts ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+            {toggleStatus === 'saving' && (
+              <span className="text-gray-400 text-xs">Saving...</span>
+            )}
+            {toggleStatus === 'saved' && (
+              <span className="text-green-400 text-xs">Saved</span>
+            )}
+            {toggleStatus === 'error' && (
+              <span className="text-red-400 text-xs">Failed</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Card 4: Your Plan ──────────────────────────────────── */}
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+        <h2 className="font-serif text-xl font-semibold text-white mb-6">Your Plan</h2>
+        <span
+          className="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold border"
+          style={{
+            color: '#F5B84B',
+            borderColor: 'rgba(245,184,75,0.3)',
+            backgroundColor: 'rgba(245,184,75,0.1)',
+          }}
+        >
+          {TIER_LABELS[tier]}
+        </span>
+        <p className="text-gray-400 text-sm mt-4">{TIER_BENEFITS[tier]}</p>
+        {tier === 'noob' && (
+          <button
+            disabled
+            className="mt-6 inline-flex items-center gap-2 border border-white/10 bg-white/[0.03] rounded-full px-5 py-2 text-sm text-gray-500 cursor-not-allowed"
+          >
+            Upgrade to Chad
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-gray-400">
+              Coming soon
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
