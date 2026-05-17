@@ -129,6 +129,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
   const [draftReply, setDraftReply] = useState('')
   const [copySuccess, setCopySuccess] = useState(false)
   const [replyError, setReplyError] = useState<string | null>(null)
+  const [repliesUsed, setRepliesUsed] = useState(aiRepliesUsed)
 
   useEffect(() => {
     if (!modalReview) return
@@ -167,10 +168,18 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
           reviewerName: review.name,
         }),
       })
+      if (res.status === 403) {
+        const err = await res.json()
+        if (err.error === 'limit_reached') {
+          setRepliesUsed(5)
+          return
+        }
+      }
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed')
       setDraftReply(data.reply)
       setModalReview(review)
+      setRepliesUsed(prev => prev + 1)
     } catch {
       setReplyError('Failed to generate reply. Please try again.')
     } finally {
@@ -296,7 +305,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                             {isExpanded ? 'Show less' : 'Read more'}
                           </button>
                           {!review.replied && (
-                            subscriptionTier === 'noob' && aiRepliesUsed >= 5 ? (
+                            subscriptionTier === 'noob' && repliesUsed >= 5 ? (
                               <Link
                                 href="/settings"
                                 className="text-xs text-yellow-400 hover:underline"
