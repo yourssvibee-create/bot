@@ -9,6 +9,40 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  // Paywall check
+  const { data: userRow, error: userRowError } = await supabase
+    .from('users')
+    .select('subscription_tier')
+    .eq('id', user.id)
+    .single()
+
+  if (userRowError || !userRow) {
+    return NextResponse.json({ error: 'user_not_found' }, { status: 500 })
+  }
+
+  if (userRow.subscription_tier === 'noob') {
+    const now = new Date()
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+
+    const { count, error: countError } = await supabase
+      .from('ai_responses')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .gte('created_at', monthStart)
+
+    if (countError) {
+      console.error('Failed to count AI responses:', countError)
+      return NextResponse.json({ error: 'server_error' }, { status: 500 })
+    }
+
+    if ((count ?? 0) >= 5) {
+      return NextResponse.json(
+        { error: 'limit_reached', limit: 5, used: count },
+        { status: 403 }
+      )
+    }
+  }
+
   try {
     const { reviewText, rating, reviewerName } = await request.json()
     if (!reviewText || !rating || !reviewerName) {
