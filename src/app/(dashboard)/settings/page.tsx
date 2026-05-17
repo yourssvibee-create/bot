@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -65,15 +66,17 @@ export default async function SettingsPage() {
               Manage your account and preferences
             </p>
           </div>
-          <SettingsClient
-            userId={user.id}
-            email={user.email ?? ''}
-            hasPassword={hasPassword}
-            businessName={(profile?.business_name as string) ?? ''}
-            businessType={(profile?.business_type as string) ?? 'other'}
-            subscriptionTier={(profile?.subscription_tier as string) ?? 'noob'}
-            emailAlertsEnabled={(profile?.email_alerts_enabled as boolean) ?? true}
-          />
+          <Suspense>
+            <SettingsClient
+              userId={user.id}
+              email={user.email ?? ''}
+              hasPassword={hasPassword}
+              businessName={(profile?.business_name as string) ?? ''}
+              businessType={(profile?.business_type as string) ?? 'other'}
+              subscriptionTier={(profile?.subscription_tier as string) ?? 'noob'}
+              emailAlertsEnabled={(profile?.email_alerts_enabled as boolean) ?? true}
+            />
+          </Suspense>
         </div>
       </main>
     </div>

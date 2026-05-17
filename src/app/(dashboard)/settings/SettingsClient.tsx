@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -77,6 +78,45 @@ export default function SettingsClient({
   const [toggleStatus, setToggleStatus] = useState<SaveStatus>('idle')
 
   const tier: SubscriptionTier = isValidTier(subscriptionTier) ? subscriptionTier : 'noob'
+
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const [upgrading, setUpgrading] = useState(false)
+  const [managingBilling, setManagingBilling] = useState(false)
+  const [showUpgradedBanner, setShowUpgradedBanner] = useState(false)
+
+  useEffect(() => {
+    if (searchParams.get('upgraded') === 'true') {
+      setShowUpgradedBanner(true)
+      const timer = setTimeout(() => {
+        setShowUpgradedBanner(false)
+        router.replace('/settings')
+      }, 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [searchParams, router])
+
+  async function handleUpgrade() {
+    setUpgrading(true)
+    try {
+      const res = await fetch('/api/create-checkout-session', { method: 'POST' })
+      const data = await res.json()
+      if (data.url) window.location.href = data.url
+    } catch {
+      setUpgrading(false)
+    }
+  }
+
+  async function handleManageBilling() {
+    setManagingBilling(true)
+    try {
+      const res = await fetch('/api/create-portal-session', { method: 'POST' })
+      const data = await res.json()
+      if (data.url) window.location.href = data.url
+    } catch {
+      setManagingBilling(false)
+    }
+  }
 
   async function saveBizInfo() {
     if (!businessName.trim()) return
@@ -312,15 +352,29 @@ export default function SettingsClient({
           {TIER_LABELS[tier]}
         </span>
         <p className="text-gray-400 text-sm mt-4">{TIER_BENEFITS[tier]}</p>
+        {showUpgradedBanner && (
+          <div className="mb-4 rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-sm font-medium text-yellow-400">
+            Welcome to Chad! Your account has been upgraded.
+          </div>
+        )}
+
         {tier === 'noob' && (
           <button
-            disabled
-            className="mt-6 inline-flex items-center gap-2 border border-white/10 bg-white/[0.03] rounded-full px-5 py-2 text-sm text-gray-500 cursor-not-allowed"
+            onClick={handleUpgrade}
+            disabled={upgrading}
+            className="rounded-full bg-white px-6 py-2 text-sm font-medium text-black transition hover:bg-gray-100 disabled:opacity-50"
           >
-            Upgrade to Chad
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-gray-400">
-              Coming soon
-            </span>
+            {upgrading ? 'Redirecting...' : 'Upgrade to Chad — $30/mo'}
+          </button>
+        )}
+
+        {(tier === 'chad' || tier === 'gigachad') && (
+          <button
+            onClick={handleManageBilling}
+            disabled={managingBilling}
+            className="rounded-full border border-white/20 px-6 py-2 text-sm font-medium text-white transition hover:bg-white/5 disabled:opacity-50"
+          >
+            {managingBilling ? 'Redirecting...' : 'Manage billing'}
           </button>
         )}
       </div>
