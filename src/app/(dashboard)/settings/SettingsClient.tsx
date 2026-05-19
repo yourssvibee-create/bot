@@ -82,6 +82,7 @@ export default function SettingsClient({
   const router = useRouter()
   const searchParams = useSearchParams()
   const [upgrading, setUpgrading] = useState(false)
+  const [upgradeError, setUpgradeError] = useState(false)
   const [managingBilling, setManagingBilling] = useState(false)
   const [showUpgradedBanner, setShowUpgradedBanner] = useState(false)
 
@@ -98,12 +99,19 @@ export default function SettingsClient({
 
   async function handleUpgrade() {
     setUpgrading(true)
+    setUpgradeError(false)
     try {
       const res = await fetch('/api/create-checkout-session', { method: 'POST' })
+      if (!res.ok) throw new Error('non-ok response')
       const data = await res.json()
-      if (data.url) window.location.href = data.url
+      if (data.url) {
+        window.location.href = data.url
+        return
+      }
+      throw new Error('no url in response')
     } catch {
       setUpgrading(false)
+      setUpgradeError(true)
     }
   }
 
@@ -359,13 +367,20 @@ export default function SettingsClient({
         )}
 
         {tier === 'noob' && (
-          <button
-            onClick={handleUpgrade}
-            disabled={upgrading}
-            className="rounded-full bg-white px-6 py-2 text-sm font-medium text-black transition hover:bg-gray-100 disabled:opacity-50"
-          >
-            {upgrading ? 'Redirecting...' : 'Upgrade to Chad — $30/mo'}
-          </button>
+          <div className="mt-4 flex flex-col gap-2">
+            <div>
+              <button
+                onClick={handleUpgrade}
+                disabled={upgrading}
+                className="rounded-full bg-white px-6 py-2 text-sm font-medium text-black transition hover:bg-gray-100 disabled:opacity-50"
+              >
+                {upgrading ? 'Redirecting...' : 'Upgrade to Chad — $30/mo'}
+              </button>
+            </div>
+            {upgradeError && (
+              <p className="text-red-400 text-sm">Something went wrong. Please try again.</p>
+            )}
+          </div>
         )}
 
         {(tier === 'chad' || tier === 'gigachad') && (
