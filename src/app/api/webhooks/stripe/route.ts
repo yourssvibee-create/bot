@@ -70,10 +70,16 @@ export async function POST(req: NextRequest) {
 
       case 'customer.subscription.updated': {
         const subscription = event.data.object as Stripe.Subscription
-        const supabaseUserId = subscription.metadata?.supabase_user_id
+        const customerId = subscription.customer as string
 
-        if (!supabaseUserId) {
-          console.error('No supabase_user_id in subscription metadata')
+        const { data: userData, error: lookupError } = await supabase
+          .from('users')
+          .select('id')
+          .eq('stripe_customer_id', customerId)
+          .single()
+
+        if (lookupError || !userData) {
+          console.error('No user found for stripe_customer_id:', customerId)
           break
         }
 
@@ -87,22 +93,39 @@ export async function POST(req: NextRequest) {
         const { error } = await supabase
           .from('users')
           .update({ subscription_status: subscriptionStatus })
-          .eq('id', supabaseUserId)
+          .eq('id', userData.id)
 
         if (error) {
           console.error('Failed to update subscription status:', error)
         } else {
-          console.log(`User ${supabaseUserId} subscription status → ${subscriptionStatus}`)
+          console.log(`User ${userData.id} subscription status → ${subscriptionStatus}`)
         }
         break
       }
 
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription
-        const supabaseUserId = subscription.metadata?.supabase_user_id
+        const customerId = subscription.customer as string
 
-        if (!supabaseUserId) {
-          console.error('No supabase_user_id in subscription metadata')
+        const { data: userData, error: lookupError } = await supabase
+          .from('users')
+          .select('id')
+          .eq('stripe_customer_id', customerId)
+          .single()
+
+        if (lookupError || !userData) {
+          console.error('No user found for stripe_customer_id:', customerId)
+          break
+        }
+
+        const { data: activeSubs } = await stripe.subscriptions.list({
+          customer: customerId,
+          status: 'active',
+          limit: 10,
+        })
+
+        if (activeSubs && activeSubs.length > 0) {
+          console.log(`User ${userData.id} still has ${activeSubs.length} active subscription(s), skipping downgrade`)
           break
         }
 
@@ -112,12 +135,12 @@ export async function POST(req: NextRequest) {
             subscription_tier: 'noob',
             subscription_status: 'inactive',
           })
-          .eq('id', supabaseUserId)
+          .eq('id', userData.id)
 
         if (error) {
           console.error('Failed to downgrade user on subscription.deleted:', error)
         } else {
-          console.log(`User ${supabaseUserId} downgraded to Noob`)
+          console.log(`User ${userData.id} downgraded to Noob`)
         }
         break
       }
