@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { reviewText, rating, reviewerName } = await request.json()
+    const { reviewText, rating, reviewerName, reviewId } = await request.json()
     if (!reviewText || !rating || !reviewerName) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
@@ -63,7 +64,24 @@ Review: ${reviewText}`,
     })
 
     const reply = message.content[0].type === 'text' ? message.content[0].text : ''
-    return NextResponse.json({ reply })
+
+    const { data: insertedRow, error: insertError } = await supabase
+      .from('ai_responses')
+      .insert({
+        user_id: user.id,
+        review_id: typeof reviewId === 'string' && UUID_RE.test(reviewId) ? reviewId : null,
+        draft_text: reply,
+        status: 'draft',
+      })
+      .select('id')
+      .single()
+
+    if (insertError || !insertedRow) {
+      console.error('Failed to insert ai_response:', insertError)
+      return NextResponse.json({ error: 'Failed to save draft' }, { status: 500 })
+    }
+
+    return NextResponse.json({ reply, id: insertedRow.id })
   } catch (error) {
     console.error('Draft reply error:', error)
     return NextResponse.json({ error: 'Failed to generate reply' }, { status: 500 })

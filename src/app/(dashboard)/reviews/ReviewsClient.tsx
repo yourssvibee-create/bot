@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Inbox, Lock, Loader2, Check } from 'lucide-react'
 
@@ -122,11 +123,16 @@ const needsReplyCount = 6
 const hasReviews = true
 
 export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props) {
+  const router = useRouter()
   const [filter, setFilter] = useState<FilterType>('all')
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
   const [loadingReplyId, setLoadingReplyId] = useState<number | null>(null)
   const [modalReview, setModalReview] = useState<Review | null>(null)
   const [draftReply, setDraftReply] = useState('')
+  const [aiResponseId, setAiResponseId] = useState<string | null>(null)
+  const [postingReply, setPostingReply] = useState(false)
+  const [postReplyError, setPostReplyError] = useState<string | null>(null)
+  const [postedReplyIds, setPostedReplyIds] = useState<Set<number>>(new Set())
   const [copySuccess, setCopySuccess] = useState(false)
   const [replyError, setReplyError] = useState<string | null>(null)
   const [repliesUsed, setRepliesUsed] = useState(aiRepliesUsed)
@@ -143,6 +149,9 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
   function closeModal() {
     setModalReview(null)
     setDraftReply('')
+    setAiResponseId(null)
+    setPostingReply(false)
+    setPostReplyError(null)
     setCopySuccess(false)
   }
 
@@ -166,6 +175,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
           reviewText: review.text,
           rating: review.rating,
           reviewerName: review.name,
+          reviewId: review.id,
         }),
       })
       if (res.status === 403) {
@@ -178,6 +188,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed')
       setDraftReply(data.reply)
+      setAiResponseId(data.id)
       setModalReview(review)
       setRepliesUsed(prev => prev + 1)
     } catch {
@@ -187,8 +198,35 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
     }
   }
 
+  async function handlePostReply() {
+    if (!aiResponseId || !modalReview) return
+    setPostingReply(true)
+    setPostReplyError(null)
+    try {
+      const res = await fetch('/api/post-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ai_response_id: aiResponseId, posted_text: draftReply }),
+      })
+      if (res.status === 401) {
+        router.push('/login')
+        return
+      }
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed')
+      setPostedReplyIds(prev => new Set(prev).add(modalReview.id))
+      closeModal()
+    } catch {
+      setPostReplyError('Failed to post reply. Try again.')
+    } finally {
+      setPostingReply(false)
+    }
+  }
+
+  const liveNeedsReplyCount = REVIEWS.filter(r => !r.replied && !postedReplyIds.has(r.id)).length
+
   const filtered = REVIEWS.filter((r) => {
-    if (filter === 'needs-reply') return !r.replied
+    if (filter === 'needs-reply') return !r.replied && !postedReplyIds.has(r.id)
     if (filter === 'replied') return r.replied
     return true
   })
@@ -242,13 +280,13 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                 }`}
               >
                 {opt.label}
-                {opt.value === 'needs-reply' && needsReplyCount > 0 && (
+                {opt.value === 'needs-reply' && liveNeedsReplyCount > 0 && (
                   <span
                     className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-semibold ${
                       filter === 'needs-reply' ? 'bg-black/15 text-black' : 'bg-amber-500/20 text-amber-400'
                     }`}
                   >
-                    {needsReplyCount}
+                    {liveNeedsReplyCount}
                   </span>
                 )}
               </button>
@@ -283,7 +321,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-white text-sm font-medium">{review.name}</span>
                             <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[11px] text-gray-400">Google</span>
-                            {review.replied ? (
+                            {review.replied || postedReplyIds.has(review.id) ? (
                               <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">Replied</span>
                             ) : (
                               <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-400">Needs Reply</span>
@@ -304,7 +342,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                           >
                             {isExpanded ? 'Show less' : 'Read more'}
                           </button>
-                          {!review.replied && (
+                          {!review.replied && !postedReplyIds.has(review.id) && (
                             subscriptionTier === 'noob' && repliesUsed >= 5 ? (
                               <Link
                                 href="/settings"
@@ -427,7 +465,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                   setCopySuccess(true)
                   setTimeout(() => setCopySuccess(false), 2000)
                 }}
-                className="inline-flex items-center gap-1.5 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors"
+                className="inline-flex items-center gap-1.5 border border-white/20 text-gray-300 hover:text-white rounded-full px-5 py-2 text-sm transition-colors"
               >
                 {copySuccess ? (
                   <>
@@ -438,7 +476,26 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                   'Copy Reply'
                 )}
               </button>
+              <button
+                onClick={handlePostReply}
+                disabled={postingReply || draftReply.trim() === ''}
+                className={`inline-flex items-center gap-1.5 bg-white text-black rounded-full px-5 py-2 text-sm font-medium transition-colors ${
+                  postingReply || draftReply.trim() === '' ? 'opacity-70 cursor-not-allowed' : 'hover:bg-gray-100'
+                }`}
+              >
+                {postingReply ? (
+                  <>
+                    <Loader2 size={13} className="animate-spin" />
+                    Posting...
+                  </>
+                ) : (
+                  'Post Reply'
+                )}
+              </button>
             </div>
+            {postReplyError && (
+              <p className="text-red-400 text-xs mt-2 text-right">{postReplyError}</p>
+            )}
           </div>
         </div>
       )}
