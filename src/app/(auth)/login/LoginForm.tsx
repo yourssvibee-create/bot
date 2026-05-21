@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 export default function LoginForm() {
@@ -11,12 +12,18 @@ export default function LoginForm() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const emailRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
 
-    if (!email.trim() || !password) {
+    const emailVal = email || emailRef.current?.value || ''
+    const passwordVal = password || passwordRef.current?.value || ''
+
+    if (!emailVal.trim() || !passwordVal) {
       setError('Email and password are required.')
       return
     }
@@ -24,8 +31,8 @@ export default function LoginForm() {
     setLoading(true)
     const supabase = createClient()
     const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+      email: emailVal,
+      password: passwordVal,
     })
 
     if (authError) {
@@ -109,6 +116,7 @@ export default function LoginForm() {
               Email
             </label>
             <input
+              ref={emailRef}
               id="login-email"
               type="email"
               autoComplete="email"
@@ -132,16 +140,27 @@ export default function LoginForm() {
                 Forgot password?
               </a>
             </div>
-            <input
-              id="login-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full rounded-lg border border-white/20 bg-transparent px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-white/40 transition-colors"
-              placeholder="Your password"
-            />
+            <div className="relative">
+              <input
+                ref={passwordRef}
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full rounded-lg border border-white/20 bg-transparent px-4 py-3 pr-10 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-white/40 transition-colors"
+                placeholder="Your password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-300 transition-colors"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </div>
 
           {error && (

@@ -72,6 +72,7 @@ Review: ${reviewText}`,
         review_id: typeof reviewId === 'string' && UUID_RE.test(reviewId) ? reviewId : null,
         draft_text: reply,
         status: 'draft',
+        tokens_used: message.usage.input_tokens + message.usage.output_tokens,
       })
       .select('id')
       .single()
