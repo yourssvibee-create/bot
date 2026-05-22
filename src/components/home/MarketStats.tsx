@@ -171,7 +171,7 @@ export default function MarketStats() {
                     key={card.number}
                     className="bg-white/5 border border-white/10 rounded-2xl p-6"
                     style={{
-                      animation: animated ? `fadeInUp 0.5s ease forwards` : 'none',
+                      animation: animated ? `fadeInUp 0.5s ease ${i * 100}ms forwards` : 'none',
                       animationDelay: `${i * 100}ms`,
                       opacity: animated ? undefined : 0,
                     }}
