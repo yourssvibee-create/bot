@@ -6,9 +6,9 @@ export default function FeatureRows() {
       <div className="max-w-6xl mx-auto space-y-6">
 
         {/* ROW 1: Visual LEFT, Text RIGHT */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center w-full">
           {/* Visual */}
-          <div className="bg-[#111111] border border-white/10 rounded-2xl p-6 h-72 flex flex-col justify-between">
+          <div className="bg-[#111111] border border-white/10 rounded-2xl p-6 min-h-[180px] md:h-72 flex flex-col justify-between">
             <div>
               <div className="flex justify-between items-center mb-4">
                 <span className="text-gray-500 text-xs uppercase tracking-wider">LIVE DASHBOARD</span>
@@ -71,9 +71,9 @@ export default function FeatureRows() {
         </div>
 
         {/* ROW 2: Text LEFT, Visual RIGHT — DOM order [visual, text], reordered on desktop */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center w-full">
           {/* Visual — DOM first, pushed to right on desktop */}
-          <div className="md:order-2 bg-[#111111] border border-white/10 rounded-2xl p-6 h-72">
+          <div className="md:order-2 w-full bg-[#111111] border border-white/10 rounded-2xl p-6 min-h-[180px] md:h-72">
             <p className="text-gray-500 text-xs uppercase tracking-wider mb-4">AI REPLY DRAFT</p>
             <div className="bg-white/5 rounded-lg p-3 mb-3">
               <p className="text-[#F5B84B] text-xs mb-1">★★★ — Mike K.</p>
@@ -98,7 +98,7 @@ export default function FeatureRows() {
           </div>
 
           {/* Text — DOM second, pulled to left on desktop */}
-          <div className="md:order-1">
+          <div className="md:order-1 w-full">
             <Zap size={28} className="text-[#F5B84B] mb-4" />
             <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">AI REPLIES</p>
             <h3 className="font-serif text-3xl text-white mb-4">
@@ -115,11 +115,11 @@ export default function FeatureRows() {
         </div>
 
         {/* ROW 3: Visual LEFT, Text RIGHT */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center w-full">
           {/* Visual */}
-          <div className="bg-[#111111] border border-white/10 rounded-2xl p-6 h-72">
+          <div className="bg-[#111111] border border-white/10 rounded-2xl p-6 min-h-[180px] md:h-72">
             <p className="text-gray-500 text-xs uppercase tracking-wider mb-4">30-DAY TREND</p>
-            <svg width="100%" height="140" viewBox="0 0 300 140" preserveAspectRatio="none">
+            <svg width="100%" height="120" viewBox="0 0 300 140" preserveAspectRatio="none" style={{ display: 'block', maxWidth: '100%' }}>
               <line x1="0" y1="35" x2="300" y2="35" stroke="rgba(255,255,255,0.05)" strokeWidth="1"/>
               <line x1="0" y1="70" x2="300" y2="70" stroke="rgba(255,255,255,0.05)" strokeWidth="1"/>
               <line x1="0" y1="105" x2="300" y2="105" stroke="rgba(255,255,255,0.05)" strokeWidth="1"/>
