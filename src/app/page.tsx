@@ -5,12 +5,19 @@ import MarketStats from '@/components/home/MarketStats';
 import BeforeAfter from '@/components/home/BeforeAfter';
 import ProductFlow from '@/components/home/ProductFlow';
 import FeatureRows from '@/components/home/FeatureRows';
+import Testimonials from '@/components/home/Testimonials';
+import Pricing from '@/components/home/Pricing';
+import FloatingReviews from '@/components/home/FloatingReviews';
+
+const Divider = () => (
+  <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F5B84B]/40 to-transparent" />
+);
 
 export default function Home() {
   return (
     <>
       {/* NAV */}
-      <nav className="sticky top-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-sm border-b border-white/10 h-16 px-6 md:px-12 flex justify-between items-center">
+      <nav className="sticky top-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-sm border-b border-white/10 h-16 px-4 sm:px-6 md:px-12 flex justify-between items-center">
         <Image
           src="/brand/ominvo-logo-horizontal.svg"
           alt="Ominvo"
@@ -38,7 +45,7 @@ export default function Home() {
 
       <main>
         {/* HERO */}
-        <section className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center bg-[#0A0A0A] pt-24 pb-20 px-6">
+        <section className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center bg-[#0A0A0A] pt-24 pb-20 px-4 sm:px-6 md:px-12">
           {/* Sunray background */}
           <div
             aria-hidden="true"
@@ -73,6 +80,8 @@ export default function Home() {
               WebkitMaskImage: 'radial-gradient(ellipse at 50% 0%, black 0%, transparent 65%)',
             }} />
           </div>
+
+          <FloatingReviews />
 
           {/* Hero content */}
           <div className="relative max-w-4xl mx-auto text-center w-full" style={{ zIndex: 1 }}>
@@ -152,8 +161,10 @@ export default function Home() {
           </div>
         </section>
 
+        <Divider />
+
         {/* SOCIAL PROOF STRIP */}
-        <section className="bg-[#0A0A0A] border-y border-white/5 py-8 px-6 overflow-hidden">
+        <section className="bg-[#0A0A0A] border-y border-white/5 py-8 px-4 sm:px-6 md:px-12 overflow-hidden">
           <div className="max-w-6xl mx-auto">
             <p className="text-center text-gray-600 text-xs uppercase tracking-widest mb-8">
               Trusted by businesses on
@@ -181,14 +192,16 @@ export default function Home() {
               <div className="w-px h-4 bg-white/10 hidden md:block" />
               <div className="text-center">
                 <p className="text-white/50 text-sm">Built for US small businesses</p>
-                <p className="text-white/30 text-xs mt-1">Salons · Restaurants · Gyms · Dentists</p>
+                <p className="text-white/30 text-xs mt-1">Salons · Restaurants · Gyms · Dentists · Businesses</p>
               </div>
             </div>
           </div>
         </section>
 
+        <Divider />
+
         {/* NUMBERS STRIP */}
-        <section className="bg-[#111111] border-y border-white/10 py-14 px-6">
+        <section className="bg-[#111111] border-y border-white/10 py-14 px-4 sm:px-6 md:px-12">
           <div className="max-w-4xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
               <div className="text-center py-6 md:py-0 md:px-12">
@@ -213,10 +226,16 @@ export default function Home() {
           </div>
         </section>
 
+        <Divider />
+        <Testimonials />
+        <Divider />
+
         <MarketStats />
 
+        <Divider />
+
         {/* PROBLEM SECTION */}
-        <section className="bg-[#0c0808] py-16 px-6">
+        <section className="bg-[#0c0808] py-16 px-4 sm:px-6 md:px-12">
           <div className="max-w-6xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
@@ -345,12 +364,18 @@ export default function Home() {
           </div>
         </section>
 
+        <Divider />
+
         <BeforeAfter />
+
+        <Divider />
 
         <ProductFlow />
 
+        <Divider />
+
         {/* ROI CALCULATOR */}
-        <section className="bg-[#0A0A0A] py-16 px-6">
+        <section className="bg-[#0A0A0A] py-16 px-4 sm:px-6 md:px-12">
           <div className="max-w-2xl mx-auto text-center">
             <p className="text-xs tracking-[0.2em] uppercase text-gray-500">
               YOUR ROI
@@ -365,16 +390,20 @@ export default function Home() {
           </div>
         </section>
 
+        <Divider />
+
         <FeatureRows />
 
+        <Divider />
+
         {/* FEATURES */}
-        <section className="bg-[#111111] py-20 px-6">
+        <section className="bg-[#111111] py-20 px-4 sm:px-6 md:px-12">
           <div className="max-w-5xl mx-auto">
             <p className="text-center text-xs tracking-[0.2em] uppercase text-gray-500">
               WHAT YOU GET
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-14">
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
+              <div className="bg-[#1c1c1c] border border-white/[0.14] rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
                 <Bell size={22} className="text-[#F5B84B] mb-4" />
                 <h3 className="text-white font-semibold text-base mb-2">Instant review alerts</h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
@@ -386,7 +415,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
+              <div className="bg-[#1c1c1c] border border-white/[0.14] rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
                 <Zap size={22} className="text-[#F5B84B] mb-4" />
                 <h3 className="text-white font-semibold text-base mb-2">AI replies in your voice</h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
@@ -398,7 +427,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
+              <div className="bg-[#1c1c1c] border border-white/[0.14] rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
                 <TrendingUp size={22} className="text-[#F5B84B] mb-4" />
                 <h3 className="text-white font-semibold text-base mb-2">Reply rate analytics</h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
@@ -410,7 +439,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
+              <div className="bg-[#1c1c1c] border border-white/[0.14] rounded-2xl p-6 group hover:border-white/20 hover:bg-white/[0.07] transition-all duration-300 cursor-default">
                 <Shield size={22} className="text-[#F5B84B] mb-4" />
                 <h3 className="text-white font-semibold text-base mb-2">Start free, scale when ready</h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
@@ -425,8 +454,12 @@ export default function Home() {
           </div>
         </section>
 
+        <Divider />
+        <Pricing />
+        <Divider />
+
         {/* WAITLIST CTA */}
-        <section className="bg-[#0A0A0A] py-20 px-6 text-center">
+        <section className="bg-[#0A0A0A] py-20 px-4 sm:px-6 md:px-12 text-center">
           <Image
             src="/brand/ominvo-mark.svg"
             width={44}
@@ -457,7 +490,7 @@ export default function Home() {
       </main>
 
       {/* FOOTER */}
-      <footer className="bg-[#0A0A0A] border-t border-white/10 py-8 px-6">
+      <footer className="bg-[#0A0A0A] border-t border-white/10 py-8 px-4 sm:px-6 md:px-12">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-gray-600 text-xs">
             © 2026 YoursVibe LLC. Ominvo is a DBA.

@@ -2,7 +2,7 @@ import { Bell, Zap, TrendingUp } from 'lucide-react';
 
 export default function FeatureRows() {
   return (
-    <section className="bg-[#0A0A0A] py-16 px-6">
+    <section className="bg-[#0A0A0A] py-16 px-4 sm:px-6 md:px-12">
       <div className="max-w-6xl mx-auto space-y-6">
 
         {/* ROW 1: Visual LEFT, Text RIGHT */}

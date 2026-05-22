@@ -88,7 +88,7 @@ export default function ProductFlow() {
   }, []);
 
   return (
-    <section id="how-it-works" className="bg-[#080812] py-16 px-6">
+    <section id="how-it-works" className="bg-[#080812] py-16 px-4 sm:px-6 md:px-12">
       <div className="max-w-5xl mx-auto">
         <p className="text-center text-xs tracking-[0.2em] uppercase text-gray-500">
           HOW IT WORKS

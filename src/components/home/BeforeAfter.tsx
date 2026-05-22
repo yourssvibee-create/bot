@@ -1,6 +1,6 @@
 export default function BeforeAfter() {
   return (
-    <section className="bg-[#0A0A0A] py-24 px-6">
+    <section className="bg-[#0A0A0A] py-24 px-4 sm:px-6 md:px-12">
       <div className="max-w-6xl mx-auto">
         <p className="text-xs tracking-[0.2em] uppercase text-gray-500">
           THE TRANSFORMATION

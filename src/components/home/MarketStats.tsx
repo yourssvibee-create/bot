@@ -110,7 +110,7 @@ export default function MarketStats() {
   }, [animated]);
 
   return (
-    <section ref={sectionRef} className="bg-[#0A0A0A] py-24 px-6">
+    <section ref={sectionRef} className="bg-[#0A0A0A] py-24 px-4 sm:px-6 md:px-12">
       <div className="max-w-6xl mx-auto">
         <div className="border-l-2 border-[#F5B84B]/20 pl-8 md:pl-12">
           <p className="text-xs tracking-[0.2em] uppercase text-gray-500">
@@ -169,7 +169,7 @@ export default function MarketStats() {
                 {statCards.map((card, i) => (
                   <div
                     key={card.number}
-                    className="bg-white/5 border border-white/10 rounded-2xl p-6"
+                    className="bg-[#1a1a1a] border border-white/[0.14] rounded-2xl p-6"
                     style={{
                       animation: animated ? `fadeInUp 0.5s ease ${i * 100}ms forwards` : 'none',
                       animationDelay: `${i * 100}ms`,
@@ -184,7 +184,7 @@ export default function MarketStats() {
               </div>
 
               {/* Highlight quote */}
-              <div className="bg-[#F5B84B]/[0.08] border border-[#F5B84B]/20 rounded-2xl p-5 mt-4">
+              <div className="bg-[#1e1a0f] border border-[#F5B84B]/30 rounded-2xl p-5 mt-4">
                 <p className="font-serif text-6xl text-[#F5B84B]/30 leading-none">&ldquo;</p>
                 <p className="text-white text-sm leading-relaxed mt-2">
                   Responding to a negative review publicly turns a dissatisfied customer into a brand advocate 45% of the time — if the response arrives within 24 hours.
