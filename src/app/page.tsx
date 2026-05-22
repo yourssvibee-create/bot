@@ -1,12 +1,24 @@
+import { Instrument_Serif } from 'next/font/google';
 import Image from 'next/image';
 import { Bell, Zap, TrendingUp, Shield } from 'lucide-react';
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument',
+});
 import RoiCalculator from '@/components/home/RoiCalculator';
 import MarketStats from '@/components/home/MarketStats';
 import BeforeAfter from '@/components/home/BeforeAfter';
 import ProductFlow from '@/components/home/ProductFlow';
 import FeatureRows from '@/components/home/FeatureRows';
+import ProductShowcase from '@/components/home/ProductShowcase';
+import SmartTools from '@/components/home/SmartTools';
+import TrustSection from '@/components/home/TrustSection';
 import Testimonials from '@/components/home/Testimonials';
 import Pricing from '@/components/home/Pricing';
+import FAQ from '@/components/home/FAQ';
 import FloatingReviews from '@/components/home/FloatingReviews';
 
 const Divider = () => (
@@ -43,7 +55,10 @@ export default function Home() {
         </div>
       </nav>
 
-      <main>
+      <main
+        className={instrumentSerif.variable}
+        style={{ '--font-serif': 'var(--font-instrument)' } as React.CSSProperties}
+      >
         {/* HERO */}
         <section className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center bg-[#0A0A0A] pt-24 pb-20 px-4 sm:px-6 md:px-12">
           {/* Sunray background */}
@@ -200,41 +215,7 @@ export default function Home() {
 
         <Divider />
 
-        {/* NUMBERS STRIP */}
-        <section className="bg-[#111111] border-y border-white/10 py-14 px-4 sm:px-6 md:px-12">
-          <div className="max-w-4xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
-              <div className="text-center py-6 md:py-0 md:px-12">
-                <p className="font-serif text-5xl font-bold text-[#F5B84B] leading-none">22%</p>
-                <p className="font-sans text-gray-400 text-sm mt-3 leading-relaxed">
-                  of customers lost to<br />unanswered reviews
-                </p>
-              </div>
-              <div className="text-center py-6 md:py-0 md:px-12">
-                <p className="font-serif text-5xl font-bold text-[#F5B84B] leading-none">9%</p>
-                <p className="font-sans text-gray-400 text-sm mt-3 leading-relaxed">
-                  more revenue from<br />just one extra star
-                </p>
-              </div>
-              <div className="text-center py-6 md:py-0 md:px-12">
-                <p className="font-serif text-5xl font-bold text-[#F5B84B] leading-none">4 hrs</p>
-                <p className="font-sans text-gray-400 text-sm mt-3 leading-relaxed">
-                  saved monthly<br />with AI replies
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Divider />
-        <Testimonials />
-        <Divider />
-
-        <MarketStats />
-
-        <Divider />
-
-        {/* PROBLEM SECTION */}
+        {/* THE REALITY */}
         <section className="bg-[#0c0808] py-16 px-4 sm:px-6 md:px-12">
           <div className="max-w-6xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -366,6 +347,38 @@ export default function Home() {
 
         <Divider />
 
+        {/* NUMBERS STRIP */}
+        <section className="bg-[#111111] border-y border-white/10 py-14 px-4 sm:px-6 md:px-12">
+          <div className="max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
+              <div className="text-center py-6 md:py-0 md:px-12">
+                <p className="font-serif text-5xl font-bold text-[#F5B84B] leading-none">22%</p>
+                <p className="font-sans text-gray-400 text-sm mt-3 leading-relaxed">
+                  of customers lost to<br />unanswered reviews
+                </p>
+              </div>
+              <div className="text-center py-6 md:py-0 md:px-12">
+                <p className="font-serif text-5xl font-bold text-[#F5B84B] leading-none">9%</p>
+                <p className="font-sans text-gray-400 text-sm mt-3 leading-relaxed">
+                  more revenue from<br />just one extra star
+                </p>
+              </div>
+              <div className="text-center py-6 md:py-0 md:px-12">
+                <p className="font-serif text-5xl font-bold text-[#F5B84B] leading-none">4 hrs</p>
+                <p className="font-sans text-gray-400 text-sm mt-3 leading-relaxed">
+                  saved monthly<br />with AI replies
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <Divider />
+
+        <MarketStats />
+
+        <Divider />
+
         <BeforeAfter />
 
         <Divider />
@@ -392,11 +405,19 @@ export default function Home() {
 
         <Divider />
 
+        <ProductShowcase />
+
+        <Divider />
+
         <FeatureRows />
 
         <Divider />
 
-        {/* FEATURES */}
+        <SmartTools />
+
+        <Divider />
+
+        {/* WHAT YOU GET */}
         <section className="bg-[#111111] py-20 px-4 sm:px-6 md:px-12">
           <div className="max-w-5xl mx-auto">
             <p className="text-center text-xs tracking-[0.2em] uppercase text-gray-500">
@@ -455,7 +476,21 @@ export default function Home() {
         </section>
 
         <Divider />
+
+        <TrustSection />
+
+        <Divider />
+
+        <Testimonials />
+
+        <Divider />
+
+        <FAQ />
+
+        <Divider />
+
         <Pricing />
+
         <Divider />
 
         {/* WAITLIST CTA */}
