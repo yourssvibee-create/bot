@@ -4,72 +4,32 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Inbox, Lock, Loader2, Check } from 'lucide-react'
+import StatsBar, { formatTimeAgo } from '@/components/dashboard/StatsBar'
+import type { Review } from '@/types/reviews'
 
 type FilterType = 'all' | 'needs-reply' | 'replied'
-
-interface Review {
-  id: number
-  name: string
-  rating: number
-  text: string
-  date: string
-  replied: boolean
-}
 
 interface Props {
   subscriptionTier: string
   aiRepliesUsed: number
 }
 
+const NOW = new Date('2026-05-23T12:00:00Z')
+const DAY = 86400000
+
+function daysAgo(n: number) {
+  return new Date(NOW.getTime() - n * DAY)
+}
+
 const REVIEWS: Review[] = [
-  {
-    id: 1,
-    name: 'Sarah Mitchell',
-    rating: 5,
-    text: 'Absolutely love this place! The staff is incredibly warm and the results were amazing. Will definitely be coming back.',
-    date: '2 days ago',
-    replied: true,
-  },
-  {
-    id: 2,
-    name: 'James Kowalski',
-    rating: 2,
-    text: 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.',
-    date: '3 days ago',
-    replied: false,
-  },
-  {
-    id: 3,
-    name: 'Emily Carter',
-    rating: 5,
-    text: "Best salon experience I've had. Clean, professional, and the team really listens to what you want.",
-    date: '5 days ago',
-    replied: true,
-  },
-  {
-    id: 4,
-    name: 'Tom Nguyen',
-    rating: 4,
-    text: 'Good experience overall. The ambiance is great and staff is friendly. Pricing is a bit on the higher side.',
-    date: '1 week ago',
-    replied: false,
-  },
-  {
-    id: 5,
-    name: 'Rachel Burns',
-    rating: 1,
-    text: "Very disappointed. My appointment was cancelled last minute with no explanation. Won't be returning.",
-    date: '1 week ago',
-    replied: false,
-  },
-  {
-    id: 6,
-    name: 'Marcus Webb',
-    rating: 5,
-    text: 'Phenomenal service as always! They really go above and beyond for their customers.',
-    date: '2 weeks ago',
-    replied: true,
-  },
+  { id: 1, name: 'Sarah Mitchell', rating: 5, text: 'Absolutely love this place! The staff is incredibly warm and the results were amazing. Will definitely be coming back.', createdAt: daysAgo(2),  replied: true  },
+  { id: 2, name: 'James Kowalski', rating: 2, text: 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.',                createdAt: daysAgo(3),  replied: false },
+  { id: 3, name: 'Emily Carter',   rating: 5, text: "Best salon experience I've had. Clean, professional, and the team really listens to what you want.",                             createdAt: daysAgo(5),  replied: true  },
+  { id: 4, name: 'Tom Nguyen',     rating: 4, text: 'Good experience overall. The ambiance is great and staff is friendly. Pricing is a bit on the higher side.',                      createdAt: daysAgo(7),  replied: false },
+  { id: 5, name: 'Rachel Burns',   rating: 1, text: "Very disappointed. My appointment was cancelled last minute with no explanation. Won't be returning.",                           createdAt: daysAgo(8),  replied: false },
+  { id: 6, name: 'Marcus Webb',    rating: 5, text: 'Phenomenal service as always! They really go above and beyond for their customers.',                                             createdAt: daysAgo(14), replied: true  },
+  { id: 7, name: 'Priya Sharma',   rating: 4, text: 'Friendly staff and solid service. Booking process could be smoother.',                                                           createdAt: daysAgo(38), replied: true  },
+  { id: 8, name: 'David Park',     rating: 3, text: 'Average experience. Not bad, not great. The location is convenient at least.',                                                   createdAt: daysAgo(45), replied: true  },
 ]
 
 const AVATAR_PALETTES = [
@@ -117,9 +77,6 @@ function StarRating({ rating }: { rating: number }) {
   )
 }
 
-const totalReviews = 24
-const avgRating = '4.3'
-const needsReplyCount = 6
 const hasReviews = true
 
 export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props) {
@@ -241,31 +198,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
     <>
       {hasReviews ? (
         <>
-          {/* Stats row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
-              <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">Total Reviews</p>
-              <p className="font-semibold text-white text-[2.25rem] leading-none">{totalReviews}</p>
-            </div>
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
-              <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">Average Rating</p>
-              <div className="flex items-end gap-2.5">
-                <p className="font-semibold text-white text-[2.25rem] leading-none">{avgRating}</p>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="#EF9F27" stroke="#EF9F27" strokeWidth="0.5" className="mb-1">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                </svg>
-              </div>
-            </div>
-            <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-5">
-              <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-3">Needs Reply</p>
-              <div className="flex items-end gap-3">
-                <p className="font-semibold text-white text-[2.25rem] leading-none">{needsReplyCount}</p>
-                <span className="mb-1 inline-flex items-center rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 text-[11px] font-medium text-amber-400">
-                  Action needed
-                </span>
-              </div>
-            </div>
-          </div>
+          <StatsBar reviews={REVIEWS} now={NOW} />
 
           {/* Filter pills */}
           <div className="flex items-center gap-2 mb-6">
@@ -327,7 +260,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                               <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-400">Needs Reply</span>
                             )}
                           </div>
-                          <span className="flex-shrink-0 text-[11px] text-gray-500 pt-0.5">{review.date}</span>
+                          <span className="flex-shrink-0 text-[11px] text-gray-500 pt-0.5">{formatTimeAgo(review.createdAt, NOW)}</span>
                         </div>
                         <div className="mb-2.5">
                           <StarRating rating={review.rating} />
