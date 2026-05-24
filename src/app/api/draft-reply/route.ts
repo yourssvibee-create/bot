@@ -86,11 +86,12 @@ Rules:
 HARD RULES:
 - EXACTLY 2 sentences. Not 3. Not 1. TWO.
 - Sentence 1: acknowledge the specific issue they mentioned
-- Sentence 2: one clear next step or offer to make it right
+- Sentence 2: invite them to reach out directly — do NOT invent phone numbers, credits, discounts, or any specific offers
 - Zero filler words
 - Zero pleasantries
 - Do not start with "Thank you"
 - No exclamation marks
+- No placeholder text like [phone number] or [email]
 - Every word must earn its place`,
     }
     const toneInstruction = toneInstructions[selectedTone]
