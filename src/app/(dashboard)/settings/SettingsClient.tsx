@@ -76,6 +76,8 @@ export default function SettingsClient({
   // Card 3: Notifications
   const [emailAlerts, setEmailAlerts] = useState(initialEmailAlerts)
   const [toggleStatus, setToggleStatus] = useState<SaveStatus>('idle')
+  const [alertAllReviews, setAlertAllReviews] = useState(true)
+  const [alertPrefStatus, setAlertPrefStatus] = useState<SaveStatus>('idle')
 
   const tier: SubscriptionTier = isValidTier(subscriptionTier) ? subscriptionTier : 'noob'
 
@@ -183,6 +185,23 @@ export default function SettingsClient({
     } else {
       setToggleStatus('saved')
       setTimeout(() => setToggleStatus('idle'), 2000)
+    }
+  }
+
+  async function saveAlertPreference(allReviews: boolean) {
+    setAlertAllReviews(allReviews)
+    setAlertPrefStatus('saving')
+    const { error } = await supabase
+      .from('users')
+      .update({ email_alerts_enabled: allReviews })
+      .eq('id', userId)
+    if (error) {
+      setAlertAllReviews(!allReviews)
+      setAlertPrefStatus('error')
+      setTimeout(() => setAlertPrefStatus('idle'), 2000)
+    } else {
+      setAlertPrefStatus('saved')
+      setTimeout(() => setAlertPrefStatus('idle'), 2000)
     }
   }
 
@@ -306,43 +325,84 @@ export default function SettingsClient({
         </div>
       </div>
 
-      {/* ── Card 3: Notifications ──────────────────────────────── */}
+      {/* Card 3: Notifications */}
       <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
         <h2 className="font-serif text-xl font-semibold text-white mb-6">Notifications</h2>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-white text-sm font-medium mb-1">Email alerts for new reviews</p>
-            <p className="text-gray-500 text-sm">
-              Get notified at your account email when a new review arrives.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={emailAlerts}
-              onClick={handleToggle}
-              disabled={toggleStatus === 'saving'}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none disabled:opacity-60 ${
-                emailAlerts ? 'bg-[#F5B84B]' : 'bg-white/20'
-              }`}
-            >
-              <span
-                className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                  emailAlerts ? 'translate-x-6' : 'translate-x-1'
+        <div className="space-y-6">
+
+          {/* On/off toggle */}
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-white text-sm font-medium mb-1">Email alerts for new reviews</p>
+              <p className="text-gray-500 text-sm">
+                Get notified at your account email when a new review arrives.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={emailAlerts}
+                onClick={handleToggle}
+                disabled={toggleStatus === 'saving'}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none disabled:opacity-60 ${
+                  emailAlerts ? 'bg-[#F5B84B]' : 'bg-white/20'
                 }`}
-              />
-            </button>
-            {toggleStatus === 'saving' && (
-              <span className="text-gray-400 text-xs">Saving...</span>
-            )}
-            {toggleStatus === 'saved' && (
-              <span className="text-green-400 text-xs">Saved</span>
-            )}
-            {toggleStatus === 'error' && (
-              <span className="text-red-400 text-xs">Failed</span>
-            )}
+              >
+                <span
+                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                    emailAlerts ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+              {toggleStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
+              {toggleStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
+              {toggleStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
+            </div>
           </div>
+
+          {/* Alert preference — only shown when alerts are on */}
+          {emailAlerts && (
+            <div className="border-t border-white/[0.08] pt-5">
+              <p className="text-white text-sm font-medium mb-1">Which reviews trigger an alert?</p>
+              <p className="text-gray-500 text-sm mb-4">
+                Choose whether you want to be notified for every new review, or only when a bad review (1–3 stars) comes in.
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5">
+                  <button
+                    onClick={() => saveAlertPreference(true)}
+                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                      alertAllReviews
+                        ? 'bg-[#F5B84B] text-black'
+                        : 'text-gray-500 hover:text-gray-300'
+                    }`}
+                  >
+                    All reviews
+                  </button>
+                  <button
+                    onClick={() => saveAlertPreference(false)}
+                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                      !alertAllReviews
+                        ? 'bg-[#F5B84B] text-black'
+                        : 'text-gray-500 hover:text-gray-300'
+                    }`}
+                  >
+                    1–3 ★ only
+                  </button>
+                </div>
+                {alertPrefStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
+                {alertPrefStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
+                {alertPrefStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
+              </div>
+              <p className="text-gray-600 text-xs mt-3">
+                {alertAllReviews
+                  ? 'You will receive an email for every new review.'
+                  : 'You will only receive an email when a 1–3 star review arrives.'}
+              </p>
+            </div>
+          )}
+
         </div>
       </div>
 
