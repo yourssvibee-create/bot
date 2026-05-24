@@ -36,6 +36,12 @@ export default async function ReviewsPage() {
     aiRepliesUsed = count ?? 0
   }
 
+  const { count: totalPostedReplies } = await supabase
+    .from('ai_responses')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+    .eq('status', 'posted')
+
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
 
@@ -119,6 +125,7 @@ export default async function ReviewsPage() {
           <ReviewsClient
             subscriptionTier={subscriptionTier}
             aiRepliesUsed={aiRepliesUsed}
+            totalPostedReplies={totalPostedReplies ?? 0}
           />
 
         </div>
