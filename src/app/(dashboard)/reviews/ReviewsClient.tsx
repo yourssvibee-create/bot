@@ -21,6 +21,13 @@ function daysAgo(n: number) {
   return new Date(NOW.getTime() - n * DAY)
 }
 
+function getResponseUrgency(review: Review, now: Date): 'urgent' | 'overdue' | null {
+  if (review.replied) return null
+  const hoursElapsed = (now.getTime() - review.createdAt.getTime()) / (1000 * 60 * 60)
+  if (hoursElapsed <= 4) return 'urgent'
+  return 'overdue'
+}
+
 const REVIEWS: Review[] = [
   { id: 1, name: 'Sarah Mitchell', rating: 5, text: 'Absolutely love this place! The staff is incredibly warm and the results were amazing. Will definitely be coming back.', createdAt: daysAgo(2),  replied: true  },
   { id: 2, name: 'James Kowalski', rating: 2, text: 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.',                createdAt: daysAgo(3),  replied: false },
@@ -237,10 +244,17 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                 const initials = getInitials(review.name)
                 const isExpanded = expanded.has(review.id)
                 const isGenerating = loadingReplyId === review.id
+                const urgency = getResponseUrgency(review, NOW)
                 return (
                   <div
                     key={review.id}
-                    className="bg-white/5 border border-white/10 rounded-2xl p-5 transition-colors duration-150 hover:bg-white/[0.07]"
+                    className={`bg-white/5 rounded-2xl p-5 transition-colors duration-150 hover:bg-white/[0.07] border ${
+                      urgency === 'urgent'
+                        ? 'border-[#F5B84B]/60 border-l-[3px]'
+                        : urgency === 'overdue'
+                        ? 'border-red-500/40 border-l-[3px]'
+                        : 'border-white/10'
+                    }`}
                   >
                     <div className="flex items-start gap-4">
                       <div
@@ -259,7 +273,19 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                               <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-400">Needs Reply</span>
                             )}
                           </div>
-                          <span className="flex-shrink-0 text-[11px] text-gray-500 pt-0.5">{formatTimeAgo(review.createdAt, NOW)}</span>
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                            {urgency === 'urgent' && (
+                              <span className="inline-flex items-center rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 px-2 py-0.5 text-[10px] font-medium text-[#F5B84B]">
+                                ⏱ Respond now
+                              </span>
+                            )}
+                            {urgency === 'overdue' && (
+                              <span className="inline-flex items-center rounded-full bg-red-500/10 border border-red-500/20 px-2 py-0.5 text-[10px] font-medium text-red-400">
+                                Overdue
+                              </span>
+                            )}
+                            <span className="text-[11px] text-gray-500 pt-0.5">{formatTimeAgo(review.createdAt, NOW)}</span>
+                          </div>
                         </div>
                         <div className="mb-2.5">
                           <StarRating rating={review.rating} />
