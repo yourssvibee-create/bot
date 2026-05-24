@@ -4,9 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Inbox, Lock, Loader2, Check } from 'lucide-react'
-import StatsBar, { formatTimeAgo } from '@/components/dashboard/StatsBar'
-import RoiCards from '@/components/dashboard/RoiCards'
-import RatingTrend from '@/components/dashboard/RatingTrend'
+import { formatTimeAgo } from '@/components/dashboard/StatsBar'
 import type { Review } from '@/types/reviews'
 
 type FilterType = 'all' | 'needs-reply' | 'replied'
@@ -14,7 +12,6 @@ type FilterType = 'all' | 'needs-reply' | 'replied'
 interface Props {
   subscriptionTier: string
   aiRepliesUsed: number
-  totalPostedReplies: number
 }
 
 const NOW = new Date('2026-05-23T12:00:00Z')
@@ -82,7 +79,7 @@ function StarRating({ rating }: { rating: number }) {
 
 const hasReviews = true
 
-export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, totalPostedReplies }: Props) {
+export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props) {
   const router = useRouter()
   const [filter, setFilter] = useState<FilterType>('all')
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
@@ -201,13 +198,6 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, totalPo
     <>
       {hasReviews ? (
         <>
-          <StatsBar reviews={REVIEWS} now={NOW} />
-
-          <div className="mb-8">
-            <RoiCards totalPostedReplies={totalPostedReplies} />
-          </div>
-
-          <RatingTrend reviews={REVIEWS} now={NOW} />
 
           {/* Filter pills */}
           <div className="flex items-center gap-2 mb-6">

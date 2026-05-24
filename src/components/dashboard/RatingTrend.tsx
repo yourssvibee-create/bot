@@ -51,7 +51,7 @@ export default function RatingTrend({ reviews, now }: Props) {
   return (
     <div className="mb-8">
       <div className="mb-5 pl-3 border-l-2 border-[#F5B84B]/40">
-        <h2 className="text-white text-sm font-semibold">Performance</h2>
+        <h2 className="text-white text-xl font-semibold">Performance</h2>
         <p className="text-gray-500 text-xs mt-0.5">Last 30 days</p>
       </div>
 
