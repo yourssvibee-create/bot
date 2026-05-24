@@ -33,6 +33,62 @@ export default function DashboardClient({ totalPostedReplies }: Props) {
       <StatsBar reviews={REVIEWS} now={NOW} />
       <RoiCards totalPostedReplies={totalPostedReplies} />
       <RatingTrend reviews={REVIEWS} now={NOW} />
+
+      {/* AI Insights */}
+      <div className="mb-8">
+        <div className="mb-5 pl-3 border-l-2 border-[#F5B84B]/40">
+          <h2 className="text-white text-xl font-semibold">AI Insights</h2>
+          <p className="text-gray-500 text-xs mt-0.5">Pattern detection across your reviews</p>
+        </div>
+        <div className="grid grid-cols-1 gap-3">
+
+          <div className="bg-white/5 border border-white/10 border-l-2 border-l-red-500/40 rounded-2xl p-5 flex items-start gap-4">
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center mt-0.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <p className="text-white text-sm font-medium">Recurring complaint detected</p>
+                <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">Needs action</span>
+              </div>
+              <p className="text-gray-600 text-sm">Available after Google Business Profile connects — Ominvo will surface patterns in your 1–3 star reviews automatically.</p>
+            </div>
+          </div>
+
+          <div className="bg-white/5 border border-white/10 border-l-2 border-l-emerald-500/40 rounded-2xl p-5 flex items-start gap-4">
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center mt-0.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <p className="text-white text-sm font-medium">Consistent strength identified</p>
+                <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">Highlight this</span>
+              </div>
+              <p className="text-gray-600 text-sm">Available after Google Business Profile connects — Ominvo will identify what customers consistently praise so you can double down on it.</p>
+            </div>
+          </div>
+
+          <div className="bg-white/5 border border-white/10 border-l-2 border-l-[#F5B84B]/40 rounded-2xl p-5 flex items-start gap-4">
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#F5B84B]/10 flex items-center justify-center mt-0.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5B84B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <p className="text-white text-sm font-medium">Trend to monitor</p>
+                <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">Watch this</span>
+              </div>
+              <p className="text-gray-600 text-sm">Available after Google Business Profile connects — Ominvo will flag emerging patterns before they become problems.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </>
   )
 }
