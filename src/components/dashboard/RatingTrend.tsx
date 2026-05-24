@@ -29,6 +29,11 @@ export default function RatingTrend({ reviews, now }: Props) {
   const responseRate = reviews.length > 0 ? Math.round((replied / reviews.length) * 100) : 0
   const aboveAvg = responseRate > 40
 
+  const thisMonthReviews = reviews.filter(r => r.createdAt >= thisMonthStart)
+  const avgRatingThisMonth = thisMonthReviews.length > 0
+    ? (thisMonthReviews.reduce((sum, r) => sum + r.rating, 0) / thisMonthReviews.length).toFixed(1)
+    : null
+
   // Line chart computations
   const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY)
   const recentReviews = reviews
@@ -133,6 +138,35 @@ export default function RatingTrend({ reviews, now }: Props) {
               )}
             </div>
             <p className="text-gray-500 text-xs mt-1.5">vs ~35% typical</p>
+          </div>
+          <div className="px-5 py-4 border-t border-white/[0.08]">
+            <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-2">Total Replied</p>
+            <p className="text-white font-semibold text-2xl leading-none">
+              {replied} <span className="text-gray-500 text-sm font-normal">of {reviews.length}</span>
+            </p>
+          </div>
+          <div className="px-5 py-4 border-t border-white/[0.08]">
+            <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-2">Avg Rating This Month</p>
+            {avgRatingThisMonth ? (
+              <p className="text-white font-semibold text-2xl leading-none">
+                {avgRatingThisMonth} <span className="text-gray-500 text-sm font-normal">★</span>
+              </p>
+            ) : (
+              <>
+                <p className="text-gray-600 font-semibold text-2xl leading-none">—</p>
+                <p className="text-gray-500 text-xs mt-1.5">No reviews this month</p>
+              </>
+            )}
+          </div>
+          <div className="px-5 py-4 border-t border-white/[0.08]">
+            <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-2">Avg Response Time</p>
+            <p className="text-gray-600 font-semibold text-2xl leading-none">—</p>
+            <p className="text-gray-500 text-xs mt-1.5">Available after GBP connects</p>
+          </div>
+          <div className="px-5 py-4 border-t border-white/[0.08]">
+            <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-2">Peak Review Hour</p>
+            <p className="text-gray-600 font-semibold text-2xl leading-none">—</p>
+            <p className="text-gray-500 text-xs mt-1.5">Available after GBP connects</p>
           </div>
         </div>
 
