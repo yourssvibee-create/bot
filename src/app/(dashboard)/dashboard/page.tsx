@@ -23,6 +23,14 @@ export default async function DashboardPage() {
     .eq('user_id', user.id)
     .eq('status', 'posted')
 
+  const { data: userRow } = await supabase
+    .from('users')
+    .select('subscription_tier')
+    .eq('id', user.id)
+    .single()
+
+  const subscriptionTier = userRow?.subscription_tier ?? 'noob'
+
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
 
@@ -88,7 +96,7 @@ export default async function DashboardPage() {
             <p className="text-gray-400 text-sm mt-1.5">Your business performance at a glance</p>
           </div>
 
-          <DashboardClient totalPostedReplies={totalPostedReplies ?? 0} />
+          <DashboardClient totalPostedReplies={totalPostedReplies ?? 0} subscriptionTier={subscriptionTier} />
 
         </div>
       </main>
