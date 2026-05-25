@@ -22,6 +22,7 @@ export default function OnboardingPage() {
   const [businessType, setBusinessType] = useState<BusinessType | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState(false)
 
   useEffect(() => {
     const supabase = createClient()
@@ -79,19 +80,43 @@ export default function OnboardingPage() {
       return
     }
 
-    router.push('/dashboard')
+    setSuccess(true)
+    setTimeout(() => router.push('/dashboard'), 1800)
+  }
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4">
+        <div className="w-full max-w-md text-center">
+          <div className="w-16 h-16 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center mx-auto mb-6">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B84B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <h2 className="font-serif text-2xl font-semibold text-white mb-2">You&apos;re all set</h2>
+          <p className="text-gray-400 text-sm">Taking you to your dashboard...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
-          <h1 className="font-serif text-3xl font-semibold text-white mb-2">
-            Welcome to Ominvo
-          </h1>
-          <p className="text-gray-400 text-sm mb-8">
-            Let&apos;s set up your business profile
-          </p>
+          <div className="mb-8">
+            <div className="w-10 h-10 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center mb-5">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5B84B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <h1 className="font-serif text-3xl font-semibold text-white mb-2">
+              Let&apos;s set up your Ominvo
+            </h1>
+            <p className="text-gray-400 text-sm">
+              30 seconds. No card needed. You&apos;re in control from day one.
+            </p>
+          </div>
 
           <form onSubmit={handleSubmit} noValidate>
             {/* Business Name */}
@@ -125,13 +150,13 @@ export default function OnboardingPage() {
                         value === 'other' ? 'col-span-2' : ''
                       } ${
                         selected
-                          ? 'border-white bg-white/10'
-                          : 'border-white/10 bg-white/5 hover:border-white/30'
+                          ? 'border-[#F5B84B]/60 bg-[#F5B84B]/10'
+                          : 'border-white/10 bg-white/5 hover:border-white/20'
                       }`}
                     >
                       <Icon
                         size={20}
-                        className={selected ? 'text-white' : 'text-gray-400'}
+                        className={selected ? 'text-[#F5B84B]' : 'text-gray-400'}
                       />
                       <span className={`text-sm font-medium ${selected ? 'text-white' : 'text-gray-400'}`}>
                         {label}
@@ -154,6 +179,20 @@ export default function OnboardingPage() {
               {loading ? 'Saving...' : 'Continue'}
             </button>
           </form>
+
+          <div className="mt-8 pt-6 border-t border-white/[0.08] space-y-3">
+            <p className="text-gray-500 text-xs font-medium uppercase tracking-wider mb-4">What happens next</p>
+            {[
+              { icon: '01', text: 'Your dashboard is ready instantly — no waiting.' },
+              { icon: '02', text: 'Connect Google Business when your profile is verified.' },
+              { icon: '03', text: 'AI drafts replies to every review in your voice.' },
+            ].map(({ icon, text }) => (
+              <div key={icon} className="flex items-start gap-3">
+                <span className="text-[#F5B84B] text-xs font-mono font-semibold flex-shrink-0 mt-0.5">{icon}</span>
+                <p className="text-gray-500 text-sm">{text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
