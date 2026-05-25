@@ -20,7 +20,7 @@ export default async function SettingsPage() {
 
   const { data: profile } = await supabase
     .from('users')
-    .select('id, business_name, business_type, subscription_tier, email_alerts_enabled')
+    .select('id, business_name, business_type, subscription_tier, email_alerts_enabled, email_alert_filter')
     .eq('id', user.id)
     .single()
 
@@ -101,6 +101,7 @@ export default async function SettingsPage() {
               businessType={(profile?.business_type as string) ?? 'other'}
               subscriptionTier={(profile?.subscription_tier as string) ?? 'noob'}
               emailAlertsEnabled={(profile?.email_alerts_enabled as boolean) ?? true}
+              emailAlertFilter={(profile?.email_alert_filter as string) ?? 'all'}
             />
           </Suspense>
         </div>

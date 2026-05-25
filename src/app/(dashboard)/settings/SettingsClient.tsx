@@ -17,6 +17,7 @@ interface Props {
   businessType: string
   subscriptionTier: string
   emailAlertsEnabled: boolean
+  emailAlertFilter: string
 }
 
 const TIER_LABELS: Record<SubscriptionTier, string> = {
@@ -56,6 +57,7 @@ export default function SettingsClient({
   businessType: initialBusinessType,
   subscriptionTier,
   emailAlertsEnabled: initialEmailAlerts,
+  emailAlertFilter: initialAlertFilter,
 }: Props) {
   const supabase = createClient()
 
@@ -76,7 +78,7 @@ export default function SettingsClient({
   // Card 3: Notifications
   const [emailAlerts, setEmailAlerts] = useState(initialEmailAlerts)
   const [toggleStatus, setToggleStatus] = useState<SaveStatus>('idle')
-  const [alertAllReviews, setAlertAllReviews] = useState(true)
+  const [alertAllReviews, setAlertAllReviews] = useState(initialAlertFilter === 'all')
   const [alertPrefStatus, setAlertPrefStatus] = useState<SaveStatus>('idle')
 
   const tier: SubscriptionTier = isValidTier(subscriptionTier) ? subscriptionTier : 'noob'
@@ -193,7 +195,7 @@ export default function SettingsClient({
     setAlertPrefStatus('saving')
     const { error } = await supabase
       .from('users')
-      .update({ email_alerts_enabled: allReviews })
+      .update({ email_alert_filter: allReviews ? 'all' : 'bad_only' })
       .eq('id', userId)
     if (error) {
       setAlertAllReviews(!allReviews)
