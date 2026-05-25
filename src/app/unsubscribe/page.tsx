@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import UnsubscribeClient from './UnsubscribeClient'
 
-export default function UnsubscribePage({
+export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: { status?: string; uid?: string; token?: string }
+  searchParams: Promise<{ status?: string; uid?: string; token?: string }>
 }) {
-  const { status, uid, token } = searchParams
+  const { status, uid, token } = await searchParams
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center px-4">
