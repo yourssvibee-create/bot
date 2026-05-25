@@ -4,8 +4,9 @@ export function newReviewAlertEmail(params: {
   rating: number
   reviewText: string
   dashboardUrl: string
+  unsubscribeUrl: string
 }): { subject: string; html: string; text: string } {
-  const { businessName, reviewerName, rating, reviewText, dashboardUrl } = params
+  const { businessName, reviewerName, rating, reviewText, dashboardUrl, unsubscribeUrl } = params
   const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating)
   const subject = `New ${rating}-star review from ${reviewerName}`
 
@@ -52,6 +53,18 @@ export function newReviewAlertEmail(params: {
           <tr>
             <td style="padding:32px 0 0 0;text-align:center;">
               <p style="margin:0;color:#666666;font-size:12px;line-height:1.6;">Sent by Ominvo · <a href="https://ominvo.com" style="color:#888888;text-decoration:underline;">ominvo.com</a></p>
+            </td>
+          </tr>
+
+          <!-- Unsubscribe -->
+          <tr>
+            <td>
+              <div style="margin-top:32px;padding-top:20px;border-top:1px solid #222222;text-align:center;">
+                <p style="margin:0;font-size:12px;color:#6b7280;">
+                  You're receiving this because you enabled review alerts on your Ominvo account.<br/>
+                  <a href="${unsubscribeUrl}" style="color:#9ca3af;text-decoration:underline;">Unsubscribe from review alerts</a>
+                </p>
+              </div>
             </td>
           </tr>
 

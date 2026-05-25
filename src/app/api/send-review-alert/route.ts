@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { createHmac } from 'crypto'
 import { createClient } from '@/lib/supabase/server'
 import { newReviewAlertEmail } from '@/lib/email/templates/new-review-alert'
+
+function generateUnsubToken(userId: string): string {
+  const secret = process.env.UNSUBSCRIBE_SECRET ?? 'ominvo-unsub-secret'
+  return createHmac('sha256', secret).update(userId).digest('hex')
+}
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -26,12 +32,16 @@ export async function POST(request: NextRequest) {
     const rating = (body.rating as number) || 2
     const reviewText = (body.reviewText as string) || 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.'
 
+    const userId = user.id
+    const unsubscribeUrl = `${process.env.NEXT_PUBLIC_APP_URL}/unsubscribe?uid=${userId}&token=${generateUnsubToken(userId)}`
+
     const { subject, html, text } = newReviewAlertEmail({
       businessName,
       reviewerName,
       rating,
       reviewText,
       dashboardUrl: `${process.env.NEXT_PUBLIC_APP_URL}/reviews`,
+      unsubscribeUrl,
     })
 
     const { data, error } = await resend.emails.send({
