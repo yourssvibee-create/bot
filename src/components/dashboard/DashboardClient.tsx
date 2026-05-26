@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+import { Lock } from 'lucide-react'
 import StatsBar from '@/components/dashboard/StatsBar'
 import RoiCards from '@/components/dashboard/RoiCards'
 import RatingTrend from '@/components/dashboard/RatingTrend'
@@ -175,6 +177,69 @@ export default function DashboardClient({ totalPostedReplies, subscriptionTier }
                 <p className="text-gray-600 text-sm">Available after Google Business Profile connects — Ominvo will flag emerging patterns before they become problems.</p>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F5B84B]/40 to-transparent my-6" />
+
+      {/* Competitor Tracking */}
+      {subscriptionTier === 'gigachad' ? (
+        <div className="mb-8">
+          <div className="mb-5 pl-3 border-l-2 border-[#F5B84B]/40">
+            <h2 className="text-white text-xl font-semibold">Competitor Tracking</h2>
+            <p className="text-gray-500 text-xs mt-0.5">How you stack up against nearby businesses</p>
+          </div>
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+            <p className="text-gray-500 text-sm">Available after Google Business Profile connects</p>
+            <p className="text-gray-600 text-xs mt-1">Competitor data requires Google Places API — estimated ~July 23</p>
+          </div>
+        </div>
+      ) : (
+        <div className="relative mb-8 rounded-2xl overflow-hidden">
+          <div className="pointer-events-none select-none blur-[2px] opacity-40">
+            <div className="mb-8">
+              <div className="mb-5 pl-3 border-l-2 border-[#F5B84B]/40">
+                <h2 className="text-white text-xl font-semibold">Competitor Tracking</h2>
+                <p className="text-gray-500 text-xs mt-0.5">How you stack up against nearby businesses</p>
+              </div>
+              <div className="grid grid-cols-1 gap-3">
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-5 flex items-center justify-between">
+                  <span className="text-white text-sm">Bella&apos;s Salon</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-gray-400 text-sm">4.2 ★</span>
+                    <span className="text-gray-500 text-xs">89 reviews</span>
+                  </div>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-5 flex items-center justify-between">
+                  <span className="text-white text-sm">The Style Co</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-gray-400 text-sm">3.8 ★</span>
+                    <span className="text-gray-500 text-xs">42 reviews</span>
+                  </div>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-5 flex items-center justify-between">
+                  <span className="text-white text-sm">Luxe Cuts</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-gray-400 text-sm">4.5 ★</span>
+                    <span className="text-gray-500 text-xs">127 reviews</span>
+                  </div>
+                </div>
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+                  <p className="text-gray-400 text-sm">Your avg: 3.6 ★ vs area avg: 4.2 ★</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] rounded-2xl z-10">
+            <div className="w-10 h-10 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center mb-3">
+              <Lock className="w-5 h-5 text-gray-400" />
+            </div>
+            <p className="text-white text-sm font-semibold mb-1">GigaChad feature</p>
+            <p className="text-gray-400 text-xs mb-4 text-center max-w-[200px]">See how you compare to competitors in your area.</p>
+            <Link href="/settings" className="inline-flex items-center bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors">
+              Upgrade to GigaChad
+            </Link>
           </div>
         </div>
       )}

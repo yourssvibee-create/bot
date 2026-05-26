@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Lock } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 type BusinessType = 'salon' | 'restaurant' | 'gym' | 'dentist' | 'other'
@@ -560,6 +560,89 @@ export default function SettingsClient({
           </button>
         )}
       </div>
+
+      {/* ── Card 5: GigaChad Features (noob/chad) ─────────────── */}
+      {tier !== 'gigachad' && (
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+          <h2 className="font-serif text-xl font-semibold text-white mb-2">GigaChad Features</h2>
+          <p className="text-gray-500 text-sm mb-6">Unlock advanced tools for serious growth.</p>
+          <div className="space-y-3 mb-6">
+            <div className="flex items-center gap-3 p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+              <div className="w-8 h-8 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center flex-shrink-0">
+                <Lock size={14} className="text-[#F5B84B]" />
+              </div>
+              <div>
+                <p className="text-white text-sm font-medium">Team Accounts</p>
+                <p className="text-gray-500 text-xs">Invite team members to manage reviews together.</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+              <div className="w-8 h-8 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center flex-shrink-0">
+                <Lock size={14} className="text-[#F5B84B]" />
+              </div>
+              <div>
+                <p className="text-white text-sm font-medium">Review Generation</p>
+                <p className="text-gray-500 text-xs">QR codes and direct links to collect more reviews.</p>
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={() => alert('GigaChad checkout coming soon')}
+            className="rounded-full px-6 py-2 text-sm font-semibold transition hover:opacity-90"
+            style={{ backgroundColor: '#F5B84B', color: '#000' }}
+          >
+            Upgrade to GigaChad — $99/mo
+          </button>
+        </div>
+      )}
+
+      {/* ── Cards 5–6: GigaChad-only ───────────────────────────── */}
+      {tier === 'gigachad' && (
+        <>
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+            <h2 className="font-serif text-xl font-semibold text-white mb-6">Team</h2>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                <div>
+                  <p className="text-white text-sm font-medium">Owner</p>
+                  <p className="text-gray-500 text-xs">{email}</p>
+                </div>
+                <span className="inline-flex items-center rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#F5B84B]">Owner</span>
+              </div>
+              {[1, 2].map((i) => (
+                <div key={i} className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                  <p className="text-gray-500 text-sm">Invite slot {i}</p>
+                  <button
+                    onClick={() => alert('Team invites coming soon')}
+                    className="rounded-full border border-white/20 px-3 py-1 text-xs text-gray-400 hover:text-white hover:border-white/40 transition-colors"
+                  >
+                    Invite
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+            <h2 className="font-serif text-xl font-semibold text-white mb-2">Review Generation</h2>
+            <p className="text-gray-500 text-sm mb-6">Share a direct link or QR code to make it easy for customers to leave reviews.</p>
+            <div className="space-y-4">
+              <div className="flex items-center justify-center h-32 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                <p className="text-gray-600 text-xs">QR code available after Google Business Profile connects</p>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-400 mb-1.5">Your review link</label>
+                <input
+                  type="text"
+                  readOnly
+                  placeholder="Available after Google Business Profile connects"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-gray-500 text-sm focus:outline-none cursor-not-allowed"
+                />
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }
