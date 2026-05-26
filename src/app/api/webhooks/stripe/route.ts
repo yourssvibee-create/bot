@@ -18,6 +18,11 @@ function getSupabaseAdmin() {
   })
 }
 
+const TIER_MAP: Record<string, string> = {
+  [process.env.STRIPE_CHAD_PRICE_ID ?? '']: 'chad',
+  [process.env.STRIPE_GIGACHAD_PRICE_ID ?? '']: 'gigachad',
+}
+
 export async function POST(req: NextRequest) {
   const rawBody = await req.text()
   const signature = req.headers.get('stripe-signature')
@@ -50,10 +55,22 @@ export async function POST(req: NextRequest) {
           break
         }
 
+        const subscriptionId = session.subscription as string
+        const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId)
+        const priceId = stripeSubscription.items.data[0]?.price.id ?? ''
+        const newTier = TIER_MAP[priceId] ?? 'chad'
+
+        const { data: currentUser } = await supabase
+          .from('users')
+          .select('subscription_tier')
+          .eq('id', supabaseUserId)
+          .single()
+        const fromTier = currentUser?.subscription_tier ?? null
+
         const { error } = await supabase
           .from('users')
           .update({
-            subscription_tier: 'chad',
+            subscription_tier: newTier,
             subscription_status: 'active',
             stripe_customer_id: customerId,
             billing_interval: 'monthly',
@@ -63,7 +80,13 @@ export async function POST(req: NextRequest) {
         if (error) {
           console.error('Failed to update user on checkout.session.completed:', error)
         } else {
-          console.log(`User ${supabaseUserId} upgraded to Chad`)
+          console.log(`User ${supabaseUserId} upgraded to ${newTier}`)
+          await supabase.from('tier_history').insert({
+            user_id: supabaseUserId,
+            from_tier: fromTier,
+            to_tier: newTier,
+            changed_by: 'stripe_webhook',
+          })
         }
         break
       }
@@ -83,6 +106,16 @@ export async function POST(req: NextRequest) {
           break
         }
 
+        const { data: currentUser } = await supabase
+          .from('users')
+          .select('subscription_tier')
+          .eq('id', userData.id)
+          .single()
+        const fromTier = currentUser?.subscription_tier ?? null
+
+        const priceId = subscription.items.data[0]?.price.id ?? ''
+        const newTier = TIER_MAP[priceId] ?? null
+
         const status = subscription.status
         const subscriptionStatus =
           status === 'active' ? 'active'
@@ -90,15 +123,34 @@ export async function POST(req: NextRequest) {
           : status === 'canceled' ? 'inactive'
           : 'inactive'
 
-        const { error } = await supabase
-          .from('users')
-          .update({ subscription_status: subscriptionStatus })
-          .eq('id', userData.id)
+        if (status === 'active' && newTier !== null && newTier !== fromTier) {
+          const { error } = await supabase
+            .from('users')
+            .update({ subscription_status: subscriptionStatus, subscription_tier: newTier })
+            .eq('id', userData.id)
 
-        if (error) {
-          console.error('Failed to update subscription status:', error)
+          if (error) {
+            console.error('Failed to update subscription status and tier:', error)
+          } else {
+            console.log(`User ${userData.id} subscription status → ${subscriptionStatus}, tier → ${newTier}`)
+            await supabase.from('tier_history').insert({
+              user_id: userData.id,
+              from_tier: fromTier,
+              to_tier: newTier,
+              changed_by: 'stripe_webhook',
+            })
+          }
         } else {
-          console.log(`User ${userData.id} subscription status → ${subscriptionStatus}`)
+          const { error } = await supabase
+            .from('users')
+            .update({ subscription_status: subscriptionStatus })
+            .eq('id', userData.id)
+
+          if (error) {
+            console.error('Failed to update subscription status:', error)
+          } else {
+            console.log(`User ${userData.id} subscription status → ${subscriptionStatus}`)
+          }
         }
         break
       }
@@ -117,6 +169,13 @@ export async function POST(req: NextRequest) {
           console.error('No user found for stripe_customer_id:', customerId)
           break
         }
+
+        const { data: currentUser } = await supabase
+          .from('users')
+          .select('subscription_tier')
+          .eq('id', userData.id)
+          .single()
+        const fromTier = currentUser?.subscription_tier ?? null
 
         const { data: activeSubs } = await stripe.subscriptions.list({
           customer: customerId,
@@ -141,6 +200,12 @@ export async function POST(req: NextRequest) {
           console.error('Failed to downgrade user on subscription.deleted:', error)
         } else {
           console.log(`User ${userData.id} downgraded to Noob`)
+          await supabase.from('tier_history').insert({
+            user_id: userData.id,
+            from_tier: fromTier,
+            to_tier: 'noob',
+            changed_by: 'stripe_webhook',
+          })
         }
         break
       }

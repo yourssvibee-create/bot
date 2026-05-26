@@ -24,6 +24,12 @@ export default async function AdminPage() {
     .select('id, email, business_name, business_type, subscription_tier, subscription_status, created_at, stripe_customer_id')
     .order('created_at', { ascending: false })
 
+  const { data: tierHistory } = await supabaseAdmin
+    .from('tier_history')
+    .select('id, user_id, from_tier, to_tier, changed_by, created_at')
+    .order('created_at', { ascending: false })
+    .limit(100)
+
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <div className="max-w-7xl mx-auto px-4 py-8">
@@ -35,7 +41,7 @@ export default async function AdminPage() {
         {error ? (
           <p className="text-red-400 text-sm">Failed to load users: {error.message}</p>
         ) : (
-          <AdminClient users={users ?? []} />
+          <AdminClient users={users ?? []} tierHistory={tierHistory ?? []} />
         )}
       </div>
     </div>

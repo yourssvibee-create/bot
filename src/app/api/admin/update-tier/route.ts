@@ -32,6 +32,13 @@ export async function POST(req: NextRequest) {
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
 
+    const { data: currentUser } = await supabaseAdmin
+      .from('users')
+      .select('subscription_tier')
+      .eq('id', userId)
+      .single()
+    const fromTier = currentUser?.subscription_tier ?? null
+
     const { error } = await supabaseAdmin
       .from('users')
       .update({ subscription_tier: tier })
@@ -40,6 +47,17 @@ export async function POST(req: NextRequest) {
     if (error) {
       console.error('Failed to update tier:', error)
       return Response.json({ error: error.message }, { status: 500 })
+    }
+
+    const { error: historyError } = await supabaseAdmin.from('tier_history').insert({
+      user_id: userId,
+      from_tier: fromTier,
+      to_tier: tier,
+      changed_by: 'admin_override',
+    })
+
+    if (historyError) {
+      console.error('Failed to log tier history:', historyError)
     }
 
     return Response.json({ ok: true })

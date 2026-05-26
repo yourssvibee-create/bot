@@ -12,18 +12,41 @@ type User = {
   subscription_status: string
   created_at: string
   stripe_customer_id: string | null
+  last_active_date?: string | null
+}
+
+type TierEvent = {
+  id: string
+  user_id: string
+  from_tier: string | null
+  to_tier: string
+  changed_by: string
+  created_at: string
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue'
 
-export default function AdminClient({ users: initialUsers }: { users: User[] }) {
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'customers', label: 'Customers' },
+  { id: 'tier_movements', label: 'Tier Movements' },
+  { id: 'at_risk', label: 'At-Risk' },
+  { id: 'revenue', label: 'Revenue' },
+]
+
+export default function AdminClient({
+  users: initialUsers,
+  tierHistory,
+}: {
+  users: User[]
+  tierHistory: TierEvent[]
+}) {
   const [users, setUsers] = useState<User[]>(initialUsers)
   const [rowState, setRowState] = useState<Map<string, RowState>>(new Map())
+  const [activeTab, setActiveTab] = useState<Tab>('customers')
 
-  const total = users.length
-  const noobCount = users.filter(u => u.subscription_tier === 'noob').length
-  const chadCount = users.filter(u => u.subscription_tier === 'chad').length
-  const gigachadCount = users.filter(u => u.subscription_tier === 'gigachad').length
+  const userMap = new Map(users.map(u => [u.id, u]))
 
   async function handleTierChange(userId: string, newTier: string, prevTier: string) {
     setUsers(prev => prev.map(u => u.id === userId ? { ...u, subscription_tier: newTier } : u))
@@ -54,81 +77,293 @@ export default function AdminClient({ users: initialUsers }: { users: User[] }) 
     }
   }
 
+  function renderOverview() {
+    const now = new Date()
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+    const thisWeek = users.filter(u => new Date(u.created_at) >= sevenDaysAgo).length
+    const paying = users.filter(u => u.subscription_tier !== 'noob').length
+    const noobCount = users.filter(u => u.subscription_tier === 'noob').length
+    const chadCount = users.filter(u => u.subscription_tier === 'chad').length
+    const gigachadCount = users.filter(u => u.subscription_tier === 'gigachad').length
+
+    const recentActivity = tierHistory.slice(0, 10)
+
+    return (
+      <div>
+        <div className="grid grid-cols-3 gap-3 mb-6">
+          {[
+            { label: 'Total Users', value: users.length, gold: false },
+            { label: 'Paying Users', value: paying, gold: false },
+            { label: 'Noob Users', value: noobCount, gold: false },
+            { label: 'Chad Users', value: chadCount, gold: true },
+            { label: 'GigaChad Users', value: gigachadCount, gold: true },
+            { label: "This Week's Signups", value: thisWeek, gold: false },
+          ].map(({ label, value, gold }) => (
+            <div key={label} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{label}</p>
+              <p className={`text-2xl font-semibold ${gold ? 'text-[#F5B84B]' : 'text-white'}`}>{value}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 bg-white/[0.07]">
+            <p className="text-xs text-gray-400 uppercase tracking-wide">Recent Activity</p>
+          </div>
+          {recentActivity.length === 0 ? (
+            <p className="text-center text-gray-500 py-8">No tier changes yet.</p>
+          ) : (
+            recentActivity.map((event, i) => {
+              const u = userMap.get(event.user_id)
+              const isLast = i === recentActivity.length - 1
+              return (
+                <div
+                  key={event.id}
+                  className={`flex justify-between items-center px-4 py-2 text-sm ${isLast ? '' : 'border-b border-white/5'}`}
+                >
+                  <span className="font-mono text-gray-300 truncate max-w-[200px]">{u?.email ?? event.user_id}</span>
+                  <span className="text-gray-300 mx-4">{event.from_tier ?? '—'} → {event.to_tier}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${event.changed_by === 'admin_override' ? 'bg-[#F5B84B]/20 text-[#F5B84B]' : 'bg-white/10 text-gray-400'}`}>
+                    {event.changed_by === 'admin_override' ? 'Admin' : 'Stripe'}
+                  </span>
+                  <span className="text-xs text-gray-500 ml-4">{new Date(event.created_at).toISOString().slice(0, 10)}</span>
+                </div>
+              )
+            })
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  function renderCustomers() {
+    const total = users.length
+    const noobCount = users.filter(u => u.subscription_tier === 'noob').length
+    const chadCount = users.filter(u => u.subscription_tier === 'chad').length
+    const gigachadCount = users.filter(u => u.subscription_tier === 'gigachad').length
+
+    return (
+      <div>
+        <div className="grid grid-cols-4 gap-3 mb-6">
+          {[
+            { label: 'Total Users', value: total, gold: false },
+            { label: 'Noob', value: noobCount, gold: false },
+            { label: 'Chad', value: chadCount, gold: true },
+            { label: 'GigaChad', value: gigachadCount, gold: true },
+          ].map(({ label, value, gold }) => (
+            <div key={label} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{label}</p>
+              <p className={`text-2xl font-semibold ${gold ? 'text-[#F5B84B]' : 'text-white'}`}>{value}</p>
+            </div>
+          ))}
+        </div>
+
+        {users.length === 0 ? (
+          <p className="text-center text-gray-500 py-16">No users yet.</p>
+        ) : (
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-white/[0.07]">
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Email</th>
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Business</th>
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Type</th>
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Tier</th>
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Status</th>
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Signed Up</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((user, i) => {
+                  const state = rowState.get(user.id) ?? 'idle'
+                  const isLast = i === users.length - 1
+                  return (
+                    <tr
+                      key={user.id}
+                      className={`hover:bg-white/[0.03] transition-colors ${isLast ? '' : 'border-b border-white/5'}`}
+                    >
+                      <td className="px-4 py-3">
+                        <span className="font-mono text-sm truncate block max-w-[240px]">{user.email}</span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-200">{user.business_name ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs text-gray-400 uppercase">{user.business_type ?? '—'}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={user.subscription_tier}
+                            disabled={state === 'saving'}
+                            onChange={e => handleTierChange(user.id, e.target.value, user.subscription_tier)}
+                            className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-sm text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors disabled:opacity-50"
+                          >
+                            <option value="noob">noob</option>
+                            <option value="chad">chad</option>
+                            <option value="gigachad">gigachad</option>
+                          </select>
+                          {state === 'saving' && <Loader2 size={14} className="text-gray-400 animate-spin" />}
+                          {state === 'saved' && <Check size={14} className="text-green-400" />}
+                          {state === 'error' && <XCircle size={14} className="text-red-400" />}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-400">{user.subscription_status}</td>
+                      <td className="px-4 py-3 text-xs text-gray-500">
+                        {new Date(user.created_at).toISOString().slice(0, 10)}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  function renderTierMovements() {
+    const upgrades = tierHistory.filter(e => e.to_tier === 'chad' || e.to_tier === 'gigachad')
+    const downgrades = tierHistory.filter(e => e.to_tier === 'noob')
+
+    return (
+      <div>
+        <p className="text-xs uppercase tracking-wide text-gray-500 mb-3">Upgrades</p>
+        {upgrades.length === 0 ? (
+          <p className="text-gray-500 text-sm">No upgrades yet.</p>
+        ) : (
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+            {upgrades.map((event, i) => {
+              const u = userMap.get(event.user_id)
+              const isLast = i === upgrades.length - 1
+              return (
+                <div
+                  key={event.id}
+                  className={`flex justify-between items-center px-4 py-3 text-sm hover:bg-white/[0.03] transition-colors ${isLast ? '' : 'border-b border-white/5'}`}
+                >
+                  <span className="font-mono text-gray-300 truncate max-w-[200px]">{u?.email ?? event.user_id}</span>
+                  <span className="text-gray-300 mx-4">{event.from_tier ?? '—'} → {event.to_tier}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${event.changed_by === 'admin_override' ? 'bg-[#F5B84B]/20 text-[#F5B84B]' : 'bg-white/10 text-gray-400'}`}>
+                    {event.changed_by === 'admin_override' ? 'Admin' : 'Stripe'}
+                  </span>
+                  <span className="text-xs text-gray-500 ml-4">{new Date(event.created_at).toISOString().slice(0, 10)}</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        <p className="text-xs uppercase tracking-wide text-gray-500 mb-3 mt-6">Downgrades / Cancellations</p>
+        {downgrades.length === 0 ? (
+          <p className="text-gray-500 text-sm">No downgrades yet.</p>
+        ) : (
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+            {downgrades.map((event, i) => {
+              const u = userMap.get(event.user_id)
+              const isLast = i === downgrades.length - 1
+              return (
+                <div
+                  key={event.id}
+                  className={`flex justify-between items-center px-4 py-3 text-sm hover:bg-white/[0.03] transition-colors ${isLast ? '' : 'border-b border-white/5'}`}
+                >
+                  <span className="font-mono text-gray-300 truncate max-w-[200px]">{u?.email ?? event.user_id}</span>
+                  <span className="text-gray-300 mx-4">{event.from_tier ?? '—'} → {event.to_tier}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${event.changed_by === 'admin_override' ? 'bg-[#F5B84B]/20 text-[#F5B84B]' : 'bg-white/10 text-gray-400'}`}>
+                    {event.changed_by === 'admin_override' ? 'Admin' : 'Stripe'}
+                  </span>
+                  <span className="text-xs text-gray-500 ml-4">{new Date(event.created_at).toISOString().slice(0, 10)}</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  function renderAtRisk() {
+    const now = new Date()
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+
+    const inactive = users
+      .filter(u => !u.last_active_date || new Date(u.last_active_date) < sevenDaysAgo)
+      .sort((a, b) => {
+        if (!a.last_active_date) return -1
+        if (!b.last_active_date) return 1
+        return new Date(a.last_active_date).getTime() - new Date(b.last_active_date).getTime()
+      })
+
+    return (
+      <div>
+        <p className="text-xs uppercase tracking-wide text-gray-500 mb-3">Inactive 7+ Days</p>
+        {inactive.length === 0 ? (
+          <p className="text-green-400 text-sm">All users active in the last 7 days.</p>
+        ) : (
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden mb-6">
+            {inactive.map(user => (
+              <div
+                key={user.id}
+                className="flex items-center gap-4 px-4 py-3 border-b border-white/5 last:border-0 hover:bg-white/[0.03]"
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="font-mono text-sm text-white truncate">{user.email}</p>
+                </div>
+                <div className="w-40 flex-shrink-0 text-sm text-gray-300 truncate">{user.business_name ?? '—'}</div>
+                <div className="w-24 flex-shrink-0">
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                    user.subscription_tier === 'chad' ? 'bg-[#F5B84B]/15 text-[#F5B84B] border border-[#F5B84B]/30' :
+                    user.subscription_tier === 'gigachad' ? 'bg-[#F5B84B]/25 text-[#F5B84B] border border-[#F5B84B]/50' :
+                    'bg-white/5 text-gray-400 border border-white/10'
+                  }`}>
+                    {user.subscription_tier.toUpperCase()}
+                  </span>
+                </div>
+                <div className="w-32 flex-shrink-0 text-right text-xs text-gray-500">
+                  {user.last_active_date ? new Date(user.last_active_date).toISOString().slice(0, 10) : 'Never'}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <p className="text-xs uppercase tracking-wide text-gray-500 mb-3 mt-6">Noob Users Approaching Reply Limit</p>
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center">
+          <p className="text-white text-sm">Reply usage tracking — available after beta</p>
+          <p className="text-gray-500 text-xs mt-1">Will show Noob users at 4/5 AI replies once real review data flows.</p>
+        </div>
+      </div>
+    )
+  }
+
+  function renderRevenue() {
+    return (
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center">
+        <p className="text-lg font-semibold text-white mb-2">Revenue Analytics</p>
+        <p className="text-gray-400 text-sm">MRR tracking and Stripe revenue data — available after beta launch.</p>
+      </div>
+    )
+  }
+
   return (
     <div>
-      {/* Stats strip */}
-      <div className="grid grid-cols-4 gap-3 mb-6">
-        {[
-          { label: 'Total Users', value: total, gold: false },
-          { label: 'Noob', value: noobCount, gold: false },
-          { label: 'Chad', value: chadCount, gold: true },
-          { label: 'GigaChad', value: gigachadCount, gold: true },
-        ].map(({ label, value, gold }) => (
-          <div key={label} className="bg-white/5 border border-white/10 rounded-2xl p-4">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{label}</p>
-            <p className={`text-2xl font-semibold ${gold ? 'text-[#F5B84B]' : 'text-white'}`}>{value}</p>
-          </div>
+      <div className="flex border-b border-white/10 mb-6">
+        {TABS.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-4 py-2 text-sm font-medium cursor-pointer transition ${
+              activeTab === tab.id
+                ? 'text-white border-b-2 border-[#F5B84B]'
+                : 'text-gray-400 hover:text-gray-200'
+            }`}
+          >
+            {tab.label}
+          </button>
         ))}
       </div>
 
-      {/* Table */}
-      {users.length === 0 ? (
-        <p className="text-center text-gray-500 py-16">No users yet.</p>
-      ) : (
-        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-white/[0.07]">
-                <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Email</th>
-                <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Business</th>
-                <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Type</th>
-                <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Tier</th>
-                <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Status</th>
-                <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Signed Up</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user, i) => {
-                const state = rowState.get(user.id) ?? 'idle'
-                const isLast = i === users.length - 1
-                return (
-                  <tr
-                    key={user.id}
-                    className={`hover:bg-white/[0.03] transition-colors ${isLast ? '' : 'border-b border-white/5'}`}
-                  >
-                    <td className="px-4 py-3">
-                      <span className="font-mono text-sm truncate block max-w-[240px]">{user.email}</span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-200">{user.business_name ?? '—'}</td>
-                    <td className="px-4 py-3 text-xs text-gray-400 uppercase">{user.business_type ?? '—'}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <select
-                          value={user.subscription_tier}
-                          disabled={state === 'saving'}
-                          onChange={e => handleTierChange(user.id, e.target.value, user.subscription_tier)}
-                          className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-sm text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors disabled:opacity-50"
-                        >
-                          <option value="noob">noob</option>
-                          <option value="chad">chad</option>
-                          <option value="gigachad">gigachad</option>
-                        </select>
-                        {state === 'saving' && <Loader2 size={14} className="text-gray-400 animate-spin" />}
-                        {state === 'saved' && <Check size={14} className="text-green-400" />}
-                        {state === 'error' && <XCircle size={14} className="text-red-400" />}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-400">{user.subscription_status}</td>
-                    <td className="px-4 py-3 text-xs text-gray-500">
-                      {new Date(user.created_at).toISOString().slice(0, 10)}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {activeTab === 'overview' && renderOverview()}
+      {activeTab === 'customers' && renderCustomers()}
+      {activeTab === 'tier_movements' && renderTierMovements()}
+      {activeTab === 'at_risk' && renderAtRisk()}
+      {activeTab === 'revenue' && renderRevenue()}
     </div>
   )
 }
