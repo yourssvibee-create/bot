@@ -20,6 +20,7 @@ import Testimonials from '@/components/home/Testimonials';
 import Pricing from '@/components/home/Pricing';
 import FAQ from '@/components/home/FAQ';
 import FloatingReviews from '@/components/home/FloatingReviews';
+import SiteHeader from '@/components/home/SiteHeader';
 
 const Divider = () => (
   <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F5B84B]/40 to-transparent" />
@@ -28,32 +29,7 @@ const Divider = () => (
 export default function Home() {
   return (
     <>
-      {/* NAV */}
-      <nav className="sticky top-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-sm border-b border-white/10 h-16 px-4 sm:px-6 md:px-12 flex justify-between items-center">
-        <Image
-          src="/brand/ominvo-logo-horizontal.svg"
-          alt="Ominvo"
-          width={120}
-          height={32}
-          priority
-        />
-        <div className="flex gap-6 items-center">
-          <a
-            href="#how-it-works"
-            className="text-gray-400 hover:text-white text-sm transition-colors"
-          >
-            How it works
-          </a>
-          <a
-            href="https://forms.gle/WqpgdK7TfBcNyCZ38"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-white text-black text-sm font-semibold px-5 py-2 rounded-full hover:bg-gray-100 transition-colors"
-          >
-            Join the waitlist
-          </a>
-        </div>
-      </nav>
+      <SiteHeader />
 
       <main
         className={instrumentSerif.variable}
