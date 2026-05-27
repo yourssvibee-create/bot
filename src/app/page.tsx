@@ -22,6 +22,7 @@ import FAQ from '@/components/home/FAQ';
 import FloatingReviews from '@/components/home/FloatingReviews';
 import SiteHeader from '@/components/home/SiteHeader';
 import SiteFooter from '@/components/home/SiteFooter';
+import SunEffect from '@/components/home/SunEffect';
 
 const Divider = () => (
   <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F5B84B]/40 to-transparent" />
@@ -38,45 +39,14 @@ export default function Home() {
       >
         {/* HERO */}
         <section className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center bg-[#0A0A0A] pt-24 pb-20 px-4 sm:px-6 md:px-12">
-          {/* Sunray background */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-            style={{ zIndex: 0 }}
-          >
-            {/* Strong radial glow from top center */}
-            <div style={{
-              position: 'absolute',
-              top: '-5%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '800px',
-              height: '600px',
-              background: 'radial-gradient(ellipse at 50% 0%, rgba(245,184,75,0.22) 0%, rgba(245,184,75,0.08) 35%, transparent 70%)',
-            }} />
-            {/* Sunray lines using repeating-conic-gradient */}
-            <div style={{
-              position: 'absolute',
-              top: '-30%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '1200px',
-              height: '1000px',
-              opacity: 0.18,
-              background: `repeating-conic-gradient(
-                from -90deg at 50% 0%,
-                rgba(245,184,75,0.9) 0deg 3deg,
-                transparent 3deg 12deg
-              )`,
-              maskImage: 'radial-gradient(ellipse at 50% 0%, black 0%, transparent 65%)',
-              WebkitMaskImage: 'radial-gradient(ellipse at 50% 0%, black 0%, transparent 65%)',
-            }} />
+          <SunEffect />
+
+          <div className="relative" style={{ zIndex: 10 }}>
+            <FloatingReviews />
           </div>
 
-          <FloatingReviews />
-
           {/* Hero content */}
-          <div className="relative max-w-4xl mx-auto text-center w-full" style={{ zIndex: 1 }}>
+          <div className="relative max-w-4xl mx-auto text-center w-full" style={{ zIndex: 10 }}>
             <p className="font-sans text-xs tracking-[0.2em] uppercase text-[#F5B84B] font-medium mb-8">
               AI REVIEW MANAGEMENT · BETA LAUNCHING JULY 23
             </p>
