@@ -108,15 +108,15 @@ export default function Pricing() {
           </div>
 
           {/* GIGACHAD */}
-          <div className="bg-[#161616] border border-white/[0.08] rounded-2xl p-7 opacity-70">
+          <div className="bg-[#161616] border border-white/[0.08] rounded-2xl p-7 relative">
+            <span className="absolute -top-3 right-6 bg-[#F5B84B]/10 border border-[#F5B84B]/30 text-[#F5B84B] text-xs font-semibold px-3 py-1 rounded-full">
+              Full Power
+            </span>
             <div className="flex justify-between items-start mb-6">
               <div>
                 <p className="text-white font-semibold text-lg mb-1">GigaChad</p>
                 <p className="text-gray-500 text-xs">Full automation</p>
               </div>
-              <span className="bg-white/5 text-gray-500 text-xs px-2 py-1 rounded-full border border-white/10">
-                Coming Soon
-              </span>
             </div>
 
             <div className="mb-6">
@@ -144,9 +144,14 @@ export default function Pricing() {
             </ul>
 
             <div className="mt-8">
-              <div className="block w-full text-center border border-white/10 text-gray-600 rounded-full py-3 text-sm cursor-not-allowed">
-                Launching Month 3
-              </div>
+              <a
+                href="https://forms.gle/WqpgdK7TfBcNyCZ38"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full py-3 text-center rounded-xl bg-[#F5B84B] text-black font-semibold text-sm hover:bg-[#F5B84B]/90 transition-colors"
+              >
+                Join Waitlist — GigaChad
+              </a>
             </div>
           </div>
         </div>

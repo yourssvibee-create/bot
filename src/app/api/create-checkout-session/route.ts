@@ -2,7 +2,19 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe } from '@/lib/stripe'
 
-export async function POST() {
+export async function POST(req: Request) {
+  let tier = 'chad'
+  try {
+    const body = await req.json()
+    tier = body?.tier ?? 'chad'
+  } catch {
+    // no body or non-JSON — default to chad
+  }
+
+  if (tier !== 'chad' && tier !== 'gigachad') {
+    return Response.json({ error: 'Invalid tier' }, { status: 400 })
+  }
+
   const supabase = await createClient()
   const {
     data: { user },
@@ -13,9 +25,12 @@ export async function POST() {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 
-  const priceId = process.env.STRIPE_CHAD_PRICE_ID
+  const priceId = tier === 'gigachad'
+    ? process.env.STRIPE_GIGACHAD_PRICE_ID!
+    : process.env.STRIPE_CHAD_PRICE_ID!
+
   if (!priceId) {
-    console.error('STRIPE_CHAD_PRICE_ID is not set')
+    console.error(`STRIPE_${tier.toUpperCase()}_PRICE_ID is not set`)
     return NextResponse.json({ error: 'server_misconfigured' }, { status: 500 })
   }
 
@@ -30,11 +45,12 @@ export async function POST() {
     return NextResponse.json({ error: 'user_not_found' }, { status: 500 })
   }
 
-  if (
-    userRow.subscription_tier === 'chad' &&
+  const already_subscribed =
+    userRow.subscription_tier === tier &&
     userRow.subscription_status === 'active'
-  ) {
-    return NextResponse.json({ error: 'already_subscribed' }, { status: 400 })
+
+  if (already_subscribed) {
+    return Response.json({ error: `already_subscribed_${tier}` }, { status: 400 })
   }
 
   let customerId = userRow.stripe_customer_id

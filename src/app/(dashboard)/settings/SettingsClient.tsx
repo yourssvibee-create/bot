@@ -98,6 +98,7 @@ export default function SettingsClient({
   const [upgrading, setUpgrading] = useState(false)
   const [upgradeError, setUpgradeError] = useState(false)
   const [managingBilling, setManagingBilling] = useState(false)
+  const [gigachadLoading, setGigachadLoading] = useState(false)
   const [showUpgradedBanner, setShowUpgradedBanner] = useState(false)
 
   useEffect(() => {
@@ -126,6 +127,30 @@ export default function SettingsClient({
     } catch {
       setUpgrading(false)
       setUpgradeError(true)
+    }
+  }
+
+  const handleGigachadUpgrade = async () => {
+    setGigachadLoading(true)
+    try {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier: 'gigachad' }),
+      })
+      const data = await res.json()
+      if (data.url) {
+        window.location.href = data.url
+      } else if (data.error?.startsWith('already_subscribed')) {
+        alert('You already have an active GigaChad subscription.')
+        setGigachadLoading(false)
+      } else {
+        alert('Something went wrong. Please try again.')
+        setGigachadLoading(false)
+      }
+    } catch {
+      alert('Something went wrong. Please try again.')
+      setGigachadLoading(false)
     }
   }
 
@@ -587,11 +612,12 @@ export default function SettingsClient({
             </div>
           </div>
           <button
-            onClick={() => alert('GigaChad checkout coming soon')}
-            className="rounded-full px-6 py-2 text-sm font-semibold transition hover:opacity-90"
+            onClick={handleGigachadUpgrade}
+            disabled={gigachadLoading}
+            className={`rounded-full px-6 py-2 text-sm font-semibold transition hover:opacity-90 ${gigachadLoading ? 'opacity-60 cursor-not-allowed' : ''}`}
             style={{ backgroundColor: '#F5B84B', color: '#000' }}
           >
-            Upgrade to GigaChad — $99/mo
+            {gigachadLoading ? 'Redirecting...' : 'Upgrade to GigaChad — $99/mo'}
           </button>
         </div>
       )}

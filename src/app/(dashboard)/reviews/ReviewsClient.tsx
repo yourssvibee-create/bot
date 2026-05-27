@@ -234,18 +234,19 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                 <div className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1 text-xs text-gray-600 cursor-not-allowed select-none flex-shrink-0">
                   Trustpilot <span className="text-[9px] border border-white/10 rounded-full px-1.5 py-0.5">Soon</span>
                 </div>
-                {subscriptionTier === 'gigachad' && (
-                  <button
-                    onClick={() => setActiveSection('queue')}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium flex-shrink-0 transition-all ${
-                      activeSection === 'queue'
-                        ? 'bg-white text-black'
-                        : 'border border-white/10 text-gray-600 hover:text-gray-400 hover:border-white/20'
-                    }`}
-                  >
-                    Queue
-                  </button>
-                )}
+                <button
+                  onClick={() => setActiveSection('queue')}
+                  className={`inline-flex flex-shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    activeSection === 'queue' && subscriptionTier === 'gigachad'
+                      ? 'bg-[#F5B84B] text-black'
+                      : subscriptionTier !== 'gigachad'
+                      ? 'bg-white/5 text-gray-500 border border-white/10 cursor-pointer'
+                      : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
+                  }`}
+                >
+                  {subscriptionTier !== 'gigachad' && <Lock className="w-3 h-3 flex-shrink-0" />}
+                  Approval Queue
+                </button>
               </div>
             </div>
 
@@ -344,18 +345,19 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-1.5 text-sm text-gray-600 cursor-not-allowed select-none">
                   Trustpilot <span className="text-[10px] border border-white/10 rounded-full px-1.5 py-0.5 text-gray-600">Soon</span>
                 </div>
-                {subscriptionTier === 'gigachad' && (
-                  <button
-                    onClick={() => setActiveSection('queue')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
-                      activeSection === 'queue'
-                        ? 'bg-white text-black'
-                        : 'border border-white/10 text-gray-600 hover:text-gray-400 hover:border-white/20'
-                    }`}
-                  >
-                    Queue
-                  </button>
-                )}
+                <button
+                  onClick={() => setActiveSection('queue')}
+                  className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                    activeSection === 'queue' && subscriptionTier === 'gigachad'
+                      ? 'bg-[#F5B84B] text-black'
+                      : subscriptionTier !== 'gigachad'
+                      ? 'bg-white/5 text-gray-500 border border-white/10 cursor-pointer'
+                      : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
+                  }`}
+                >
+                  {subscriptionTier !== 'gigachad' && <Lock className="w-3 h-3 flex-shrink-0" />}
+                  Approval Queue
+                </button>
               </div>
             </div>
 
@@ -550,14 +552,51 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
             </>
           )}
 
-          {activeSection === 'queue' && subscriptionTier === 'gigachad' && (
-            <div className="bg-white/5 border border-white/10 rounded-2xl py-16 flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-                <Check size={20} className="text-emerald-400" />
+          {activeSection === 'queue' && (
+            subscriptionTier === 'gigachad' ? (
+              <div className="bg-white/5 border border-white/10 rounded-2xl py-16 flex flex-col items-center text-center">
+                <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
+                  <Check size={20} className="text-emerald-400" />
+                </div>
+                <p className="text-white text-sm font-medium mb-2">Reply Queue</p>
+                <p className="text-gray-500 text-sm max-w-xs">Auto-reply scheduling coming soon. Ominvo will queue and post replies at optimal times.</p>
               </div>
-              <p className="text-white text-sm font-medium mb-2">Reply Queue</p>
-              <p className="text-gray-500 text-sm max-w-xs">Auto-reply scheduling coming soon. Ominvo will queue and post replies at optimal times.</p>
-            </div>
+            ) : (
+              <div className="relative rounded-2xl overflow-hidden">
+                {/* Blurred mock queue behind */}
+                <div className="blur-sm pointer-events-none select-none p-6 space-y-3">
+                  {[
+                    { name: 'Sarah M.', stars: 5, preview: 'Amazing experience, will definitely...' },
+                    { name: 'Mike K.', stars: 3, preview: 'Waited longer than expected but...' },
+                    { name: 'Emma R.', stars: 2, preview: 'Disappointed with the service...' },
+                  ].map((item) => (
+                    <div key={item.name}
+                      className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-white">{item.name}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">{item.preview}</p>
+                      </div>
+                      <div className="flex gap-2 flex-shrink-0">
+                        <div className="px-3 py-1.5 bg-[#F5B84B] text-black text-xs font-semibold rounded-full">Approve</div>
+                        <div className="px-3 py-1.5 bg-white/5 border border-white/10 text-gray-400 text-xs rounded-full">Skip</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {/* Lock overlay */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0A0A0A]/60 rounded-2xl">
+                  <Lock className="w-5 h-5 text-gray-400" />
+                  <p className="text-sm text-gray-300 font-medium">GigaChad feature</p>
+                  <p className="text-xs text-gray-500 max-w-xs text-center">
+                    One-tap reply approval for every incoming review
+                  </p>
+                  <Link href="/settings"
+                    className="mt-1 px-4 py-1.5 bg-white text-black text-sm font-medium rounded-full hover:bg-gray-100 transition-colors">
+                    Upgrade to GigaChad
+                  </Link>
+                </div>
+              </div>
+            )
           )}
 
         </>
