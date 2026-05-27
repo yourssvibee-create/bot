@@ -21,6 +21,7 @@ import Pricing from '@/components/home/Pricing';
 import FAQ from '@/components/home/FAQ';
 import FloatingReviews from '@/components/home/FloatingReviews';
 import SiteHeader from '@/components/home/SiteHeader';
+import SiteFooter from '@/components/home/SiteFooter';
 
 const Divider = () => (
   <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F5B84B]/40 to-transparent" />
@@ -500,22 +501,7 @@ export default function Home() {
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="bg-[#0A0A0A] border-t border-white/10 py-8 px-4 sm:px-6 md:px-12">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-600 text-xs">
-            © 2026 YoursVibe LLC. Ominvo is a DBA.
-          </p>
-          <div className="flex gap-6">
-            <a href="/privacy" className="text-gray-600 text-xs hover:text-gray-400 transition-colors">
-              Privacy Policy
-            </a>
-            <a href="/terms" className="text-gray-600 text-xs hover:text-gray-400 transition-colors">
-              Terms of Service
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
