@@ -1,4 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
+import { Resend } from 'resend'
+import { waitlistBetaEmail } from '@/lib/email/templates/waitlist-beta'
+import { waitlistLaunchEmail } from '@/lib/email/templates/waitlist-launch'
 
 export async function POST(request: Request) {
   try {
@@ -46,6 +49,21 @@ export async function POST(request: Request) {
       }
       console.error('Waitlist insert error:', insertError)
       return Response.json({ error: 'Something went wrong' }, { status: 500 })
+    }
+
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY)
+      const template = cohort === 'beta'
+        ? waitlistBetaEmail(name?.trim() || undefined)
+        : waitlistLaunchEmail(name?.trim() || undefined)
+      await resend.emails.send({
+        from: 'Ominvo <alerts@ominvo.com>',
+        to: email.trim(),
+        subject: template.subject,
+        html: template.html,
+      })
+    } catch (emailErr) {
+      console.error('Waitlist confirmation email failed:', emailErr)
     }
 
     return Response.json({ status: 'success', cohort }, { status: 201 })
