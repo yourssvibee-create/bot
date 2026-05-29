@@ -6,7 +6,8 @@ export type StatCard = {
 }
 
 export type ChartDataPoint = {
-  year: string
+  year?: string
+  label?: string
   value: number
 }
 
@@ -30,6 +31,7 @@ export type IndustryData = {
     data: ChartDataPoint[]
     source: string
     unit: string
+    xKey?: string
   }
   barChart2: {
     title: string
@@ -37,6 +39,7 @@ export type IndustryData = {
     data: ChartDataPoint[]
     source: string
     unit: string
+    xKey?: string
   }
   donut: {
     title: string

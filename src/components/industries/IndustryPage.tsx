@@ -94,7 +94,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.barChart1.data} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
                   {CHART_GRID}
-                  <XAxis dataKey="year" {...X_AXIS_PROPS} />
+                  <XAxis dataKey={data.barChart1.xKey ?? 'year'} {...X_AXIS_PROPS} />
                   <YAxis domain={[0, 100]} {...Y_AXIS_PROPS} tickFormatter={(v) => v + '%'} />
                   <Tooltip {...CHART_TOOLTIP} formatter={(v: unknown) => [String(v) + '%', data.barChart1.title]} />
                   <Bar dataKey="value" fill="#F5B84B" radius={[4, 4, 0, 0]}>
@@ -121,7 +121,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.barChart2.data} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
                   {CHART_GRID}
-                  <XAxis dataKey="year" {...X_AXIS_PROPS} />
+                  <XAxis dataKey={data.barChart2.xKey ?? 'year'} {...X_AXIS_PROPS} />
                   <YAxis domain={[0, 100]} {...Y_AXIS_PROPS} tickFormatter={(v) => v + '%'} />
                   <Tooltip {...CHART_TOOLTIP} formatter={(v: unknown) => [String(v) + '%', data.barChart2.title]} />
                   <Bar dataKey="value" fill="rgba(245,184,75,0.8)" radius={[4, 4, 0, 0]}>
@@ -186,6 +186,8 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
 
       <Divider />
 
+      {data.responseExpectation.data.length > 0 && (
+        <>
       {/* SECTION 6 — LINE CHART (response expectation) */}
       <section className="bg-[#080808] py-20 px-4">
         <div className="max-w-6xl mx-auto">
@@ -218,6 +220,8 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       </section>
 
       <Divider />
+        </>
+      )}
 
       {/* SECTION 7 — HOW OMINVO FIXES IT */}
       <section className="bg-[#111111] py-20 px-4">
