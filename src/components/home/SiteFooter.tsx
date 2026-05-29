@@ -46,7 +46,7 @@ export default function SiteFooter() {
           {/* COLUMN 3 — Industries */}
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400 mb-5 pb-2 border-b border-white/[0.06]">Industries</p>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Salons &amp; Barbers</a>
+            <a href="/industries/salons" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Salons &amp; Barbers</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Restaurants &amp; Cafes</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Gyms &amp; Studios</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Dental Offices</a>

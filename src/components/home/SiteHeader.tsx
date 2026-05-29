@@ -119,7 +119,7 @@ export default function SiteHeader() {
               {activeDropdown === 'industries' && (
                 <div className="absolute top-full left-0 mt-1 w-56 bg-[#111111] border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden py-1">
                   {[
-                    { label: 'Salons & Barbers', href: '#' },
+                    { label: 'Salons & Barbers', href: '/industries/salons' },
                     { label: 'Restaurants & Cafes', href: '#' },
                     { label: 'Gyms & Studios', href: '#' },
                     { label: 'Dental Offices', href: '#' },
@@ -186,9 +186,14 @@ export default function SiteHeader() {
               </a>
             ))}
             <p className="py-3 text-sm border-b border-white/[0.04] text-gray-500 font-medium">Industries</p>
-            {['Salons & Barbers', 'Restaurants', 'Gyms', 'Dental Offices'].map(label => (
-              <a key={label} href="#" className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
-                {label}
+            {[
+              { label: 'Salons & Barbers', href: '/industries/salons' },
+              { label: 'Restaurants', href: '#' },
+              { label: 'Gyms', href: '#' },
+              { label: 'Dental Offices', href: '#' },
+            ].map(item => (
+              <a key={item.label} href={item.href} className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
+                {item.label}
               </a>
             ))}
             <a href="#how-it-works" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>

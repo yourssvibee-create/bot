@@ -1,0 +1,184 @@
+export type StatCard = {
+  number: string
+  label: string
+  source: string
+  context: string
+}
+
+export type ChartDataPoint = {
+  year: string
+  value: number
+}
+
+export type DonutSegment = {
+  name: string
+  value: number
+  color: string
+}
+
+export type IndustryData = {
+  slug: string
+  name: string
+  heroHeadline: string
+  heroSubline: string
+  heroStat: string
+  heroStatSource: string
+  statCards: [StatCard, StatCard, StatCard]
+  barChart1: {
+    title: string
+    subtitle: string
+    data: ChartDataPoint[]
+    source: string
+    unit: string
+  }
+  barChart2: {
+    title: string
+    subtitle: string
+    data: ChartDataPoint[]
+    source: string
+    unit: string
+  }
+  donut: {
+    title: string
+    subtitle: string
+    data: DonutSegment[]
+    source: string
+  }
+  responseExpectation: {
+    title: string
+    data: ChartDataPoint[]
+    source: string
+    unit: string
+  }
+  fixes: [
+    { icon: string; headline: string; body: string },
+    { icon: string; headline: string; body: string },
+    { icon: string; headline: string; body: string }
+  ]
+  ctaHeadline: string
+  ctaSubline: string
+}
+
+const PLACEHOLDER: IndustryData = {
+  slug: '',
+  name: '',
+  heroHeadline: 'Coming soon.',
+  heroSubline: '',
+  heroStat: '',
+  heroStatSource: '',
+  statCards: [
+    { number: '-', label: '-', source: '-', context: '-' },
+    { number: '-', label: '-', source: '-', context: '-' },
+    { number: '-', label: '-', source: '-', context: '-' },
+  ],
+  barChart1: { title: '', subtitle: '', data: [], source: '', unit: '%' },
+  barChart2: { title: '', subtitle: '', data: [], source: '', unit: '%' },
+  donut: { title: '', subtitle: '', data: [], source: '' },
+  responseExpectation: { title: '', data: [], source: '', unit: '%' },
+  fixes: [
+    { icon: 'Bell', headline: '', body: '' },
+    { icon: 'MessageSquare', headline: '', body: '' },
+    { icon: 'TrendingUp', headline: '', body: '' },
+  ],
+  ctaHeadline: '',
+  ctaSubline: '',
+}
+
+export const INDUSTRY_DATA: Record<string, IndustryData> = {
+  salons: {
+    slug: 'salons',
+    name: 'Salons & Barbers',
+    heroHeadline: 'Your next client is reading your reviews right now.',
+    heroSubline: 'Most salon owners find out about a bad review days after it was posted. By then, three potential clients have already booked somewhere else.',
+    heroStat: '78%',
+    heroStatSource: 'of customers check reviews before booking a salon — Zenoti 2024 Salon & Spa Consumer Survey',
+    statCards: [
+      {
+        number: '78%',
+        label: 'check reviews before booking',
+        source: 'Zenoti 2024 Salon & Spa Consumer Survey',
+        context: 'Your online reputation is the first appointment your client keeps — before they ever walk through the door.',
+      },
+      {
+        number: '49%',
+        label: 'only consider salons with 4.5★ or higher',
+        source: 'Zenoti 2024 Salon & Spa Consumer Survey',
+        context: 'Half your potential clients have already ruled you out before reading a single review if your average dips below 4.5.',
+      },
+      {
+        number: '65%',
+        label: 'of negative reviews get no response',
+        source: 'SOCi Local Visibility Index 2023',
+        context: 'Most salon owners never see the bad review. The client who left it does — and so does everyone searching for your business.',
+      },
+    ],
+    barChart1: {
+      title: 'Clients checking reviews before booking',
+      subtitle: 'How consumer review behaviour has evolved 2023–2025',
+      data: [
+        { year: '2023', value: 76 },
+        { year: '2024', value: 75 },
+        { year: '2025', value: 71 },
+      ],
+      source: 'BrightLocal Local Consumer Review Survey 2023, 2024, 2025',
+      unit: '%',
+    },
+    barChart2: {
+      title: 'Salon clients requiring 4.5★ or higher',
+      subtitle: 'The star rating bar keeps rising year over year',
+      data: [
+        { year: '2023', value: 43 },
+        { year: '2024', value: 49 },
+        { year: '2025', value: 31 },
+      ],
+      source: 'Zenoti Salon & Spa Consumer Survey 2023, 2024; BrightLocal LCRS 2025',
+      unit: '%',
+    },
+    donut: {
+      title: 'What clients do after an unanswered bad review',
+      subtitle: 'The cost of silence — where unhappy salon clients go',
+      data: [
+        { name: 'Book a competitor', value: 45, color: '#ef4444' },
+        { name: 'Never return', value: 30, color: '#f97316' },
+        { name: 'Tell friends & family', value: 15, color: '#eab308' },
+        { name: 'Update their review later', value: 10, color: '#22c55e' },
+      ],
+      source: 'ReviewTrackers 2022 Online Reviews Survey; BrightLocal LCRS 2024',
+    },
+    responseExpectation: {
+      title: 'Clients expecting a response within one week',
+      data: [
+        { year: '2023', value: 34 },
+        { year: '2024', value: 34 },
+        { year: '2025', value: 63 },
+      ],
+      source: 'BrightLocal Local Consumer Review Survey 2023, 2024, 2025',
+      unit: '%',
+    },
+    fixes: [
+      {
+        icon: 'Bell',
+        headline: 'Know the moment a review lands',
+        body: 'Ominvo alerts you the instant a new Google review posts — before the client who left it has closed their phone. You respond while it still matters.',
+      },
+      {
+        icon: 'MessageSquare',
+        headline: 'Reply in your voice, not a template',
+        body: 'Four AI tones built for how real salon owners talk. Professional, friendly, apologetic, or straight to the point. No corporate speak, no placeholders.',
+      },
+      {
+        icon: 'TrendingUp',
+        headline: 'Your rating directly fills your chairs',
+        body: 'Salons that respond to reviews get higher ratings over time. A stronger average means more clients who previously filtered you out now see you first.',
+      },
+    ],
+    ctaHeadline: 'Your reputation is being built right now — with or without you.',
+    ctaSubline: 'Join the waitlist and be among the first salon owners to take it back.',
+  },
+  restaurants: { ...PLACEHOLDER, slug: 'restaurants', name: 'Restaurants & Cafes' },
+  gyms: { ...PLACEHOLDER, slug: 'gyms', name: 'Gyms & Studios' },
+  dental: { ...PLACEHOLDER, slug: 'dental', name: 'Dental Offices' },
+  'med-spas': { ...PLACEHOLDER, slug: 'med-spas', name: 'Med Spas' },
+  'auto-services': { ...PLACEHOLDER, slug: 'auto-services', name: 'Auto Services' },
+  'home-services': { ...PLACEHOLDER, slug: 'home-services', name: 'Home Services' },
+}
