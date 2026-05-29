@@ -7,7 +7,7 @@ export default function SiteFooter() {
 
       {/* PART 1: MAIN FOOTER GRID */}
       <div className="max-w-7xl mx-auto px-6 md:px-10 pt-16 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-12">
 
           {/* COLUMN 1 — Brand */}
           <div className="md:col-span-1">
@@ -70,7 +70,17 @@ export default function SiteFooter() {
             </a>
           </div>
 
-          {/* COLUMN 5 — Company */}
+          {/* COLUMN 5 — Policies */}
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400 mb-5 pb-2 border-b border-white/[0.06]">Policies</p>
+            <Link href="/privacy" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Privacy Policy</Link>
+            <Link href="/terms" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Terms of Service</Link>
+            <Link href="/security" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Security</Link>
+            <Link href="/acceptable-use" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Acceptable Use</Link>
+            <Link href="/legal" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Legal Hub</Link>
+          </div>
+
+          {/* COLUMN 6 — Company */}
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400 mb-5 pb-2 border-b border-white/[0.06]">Company</p>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">About</a>
@@ -78,7 +88,6 @@ export default function SiteFooter() {
             <a href="#faq" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">FAQ</a>
             <a href="mailto:support@ominvo.com" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Contact</a>
             <a href="mailto:support@ominvo.com" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Support</a>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Security</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Affiliate Program</a>
           </div>
         </div>
@@ -179,7 +188,7 @@ export default function SiteFooter() {
           <div className="flex items-start gap-3">
             <span className="text-[#F5B84B] text-xs font-bold flex-shrink-0 mt-0.5">6</span>
             <p className="text-xs text-gray-500 leading-relaxed">
-              Payments are processed by <span className="text-gray-400 underline">Stripe</span>. Ominvo does not store full card details. Cancel anytime from your account; remaining-month refunds are not provided after the first 14 days.
+              Payments are processed by <span className="text-gray-400 underline">Stripe</span>. Ominvo does not store full card details. All payments are final and non-refundable. Cancel anytime from your account to stop future billing.
             </p>
           </div>
         </div>
@@ -189,7 +198,7 @@ export default function SiteFooter() {
           <div>
             <p className="text-xs font-semibold text-gray-400">YoursVibe LLC</p>
             <p className="text-xs text-gray-500">
-              Registered in Delaware, USA ·{' '}
+              Registered in Wyoming, USA ·{' '}
               <a href="mailto:support@ominvo.com" className="hover:text-gray-300 transition-colors">support@ominvo.com</a>
             </p>
           </div>

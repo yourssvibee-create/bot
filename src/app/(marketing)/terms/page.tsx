@@ -16,7 +16,7 @@ type Section =
 const sections: Section[] = [
   {
     title: "1. Acceptance of Terms",
-    body: "By creating an account or using Ominvo, you agree to these Terms. If you do not agree, do not use the service. These Terms form a binding agreement between you and Ominvo Inc., a Wyoming LLC.",
+    body: "By creating an account or using Ominvo, you agree to these Terms. If you do not agree, do not use the service. These Terms form a binding agreement between you and YoursVibe LLC, a Wyoming LLC, operating under the trade name Ominvo.",
   },
   {
     title: "2. Description of Service",
@@ -75,7 +75,7 @@ const sections: Section[] = [
   },
   {
     title: "10. Intellectual Property",
-    body: "Ominvo and its design, code, and branding are owned by Ominvo Inc. Your business data remains yours. You grant Ominvo a limited license to process your data to provide the service. You may not use our branding without written permission.",
+    body: "Ominvo and its design, code, and branding are owned by YoursVibe LLC (operating as Ominvo). Your business data remains yours. You grant Ominvo a limited license to process your data to provide the service. You may not use our branding without written permission.",
   },
   {
     title: "11. Limitation of Liability",
@@ -89,7 +89,7 @@ const sections: Section[] = [
   },
   {
     title: "13. Indemnification",
-    body: "You agree to indemnify and hold Ominvo Inc. harmless from any claims, losses, or damages arising from your use of the service, violation of these Terms, or infringement of any third-party rights.",
+    body: "You agree to indemnify and hold YoursVibe LLC (operating as Ominvo) harmless from any claims, losses, or damages arising from your use of the service, violation of these Terms, or infringement of any third-party rights.",
   },
   {
     title: "14. Termination",
@@ -131,7 +131,7 @@ export default function TermsPage() {
           <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Legal</p>
           <h1 className="text-3xl font-semibold text-white mb-2">Terms of Service</h1>
           <p className="text-gray-500 text-sm mb-12">
-            Effective date: June 1, 2025 &nbsp;·&nbsp; Last updated: June 1, 2025
+            Effective date: July 1, 2026 &nbsp;·&nbsp; Last updated: July 1, 2026
           </p>
 
           <div className="space-y-10">
@@ -168,14 +168,14 @@ export default function TermsPage() {
 
                 {"contact" in section && section.contact && (
                   <div className="text-gray-300 text-sm leading-relaxed space-y-1">
-                    <p>Ominvo Inc.</p>
+                    <p>YoursVibe LLC (operating as Ominvo)</p>
                     <p>
                       Email:{" "}
                       <a
-                        href="mailto:nishantaduttaa@gmail.com"
+                        href="mailto:support@ominvo.com"
                         className="text-white underline underline-offset-2 hover:text-gray-300 transition-colors"
                       >
-                        nishantaduttaa@gmail.com
+                        support@ominvo.com
                       </a>
                     </p>
                     <p>

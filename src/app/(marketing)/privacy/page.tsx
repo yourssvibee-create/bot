@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "1. Introduction",
-    body: `Ominvo Inc. ("Ominvo", "we", "us") operates ominvo.com. This policy explains how we collect, use, store, and protect your data. By using Ominvo, you agree to this policy.`,
+    body: `YoursVibe LLC (operating as Ominvo) ("Ominvo", "we", "us") operates ominvo.com. This policy explains how we collect, use, store, and protect your data. By using Ominvo, you agree to this policy.`,
   },
   {
     title: "2. Information We Collect",
@@ -57,7 +57,7 @@ const sections = [
       "Account and billing data: retained while your account is active and for 7 years after closure for legal/tax purposes",
       "Review and AI response data: retained while your account is active; deleted within 90 days of account deletion",
       "Usage logs: retained for 24 months",
-      "You may request deletion by emailing nishantaduttaa@gmail.com; we will respond within 30 days",
+      "You may request deletion by emailing support@ominvo.com; we will respond within 30 days",
     ],
   },
   {
@@ -78,7 +78,7 @@ const sections = [
       "Right to data portability",
       "Right to withdraw consent",
     ],
-    footer: "To exercise any right, email nishantaduttaa@gmail.com.",
+    footer: "To exercise any right, email support@ominvo.com.",
   },
   {
     title: "9. Children's Privacy",
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
           <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Legal</p>
           <h1 className="text-3xl font-semibold text-white mb-2">Privacy Policy</h1>
           <p className="text-gray-500 text-sm mb-12">
-            Effective date: June 1, 2025 &nbsp;·&nbsp; Last updated: June 1, 2025
+            Effective date: July 1, 2026 &nbsp;·&nbsp; Last updated: July 1, 2026
           </p>
 
           <div className="space-y-10">
@@ -146,14 +146,14 @@ export default function PrivacyPage() {
                 )}
                 {"contact" in section && section.contact && (
                   <div className="text-gray-300 text-sm leading-relaxed space-y-1">
-                    <p>Ominvo Inc.</p>
+                    <p>YoursVibe LLC (operating as Ominvo)</p>
                     <p>
                       Email:{" "}
                       <a
-                        href="mailto:nishantaduttaa@gmail.com"
+                        href="mailto:support@ominvo.com"
                         className="text-white underline underline-offset-2 hover:text-gray-300 transition-colors"
                       >
-                        nishantaduttaa@gmail.com
+                        support@ominvo.com
                       </a>
                     </p>
                     <p>
