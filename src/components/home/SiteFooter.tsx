@@ -47,7 +47,7 @@ export default function SiteFooter() {
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400 mb-5 pb-2 border-b border-white/[0.06]">Industries</p>
             <a href="/industries/salons" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Salons &amp; Barbers</a>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Restaurants &amp; Cafes</a>
+            <a href="/industries/restaurants" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Restaurants &amp; Cafes</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Gyms &amp; Studios</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Dental Offices</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Med Spas</a>

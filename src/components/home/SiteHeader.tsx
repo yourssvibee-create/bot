@@ -120,7 +120,7 @@ export default function SiteHeader() {
                 <div className="absolute top-full left-0 mt-1 w-56 bg-[#111111] border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden py-1">
                   {[
                     { label: 'Salons & Barbers', href: '/industries/salons' },
-                    { label: 'Restaurants & Cafes', href: '#' },
+                    { label: 'Restaurants & Cafes', href: '/industries/restaurants' },
                     { label: 'Gyms & Studios', href: '#' },
                     { label: 'Dental Offices', href: '#' },
                     { label: 'Med Spas', href: '#' },
@@ -188,7 +188,7 @@ export default function SiteHeader() {
             <p className="py-3 text-sm border-b border-white/[0.04] text-gray-500 font-medium">Industries</p>
             {[
               { label: 'Salons & Barbers', href: '/industries/salons' },
-              { label: 'Restaurants', href: '#' },
+              { label: 'Restaurants', href: '/industries/restaurants' },
               { label: 'Gyms', href: '#' },
               { label: 'Dental Offices', href: '#' },
             ].map(item => (
