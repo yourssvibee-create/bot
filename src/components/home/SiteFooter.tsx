@@ -83,7 +83,7 @@ export default function SiteFooter() {
           {/* COLUMN 6 — Company */}
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400 mb-5 pb-2 border-b border-white/[0.06]">Company</p>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">About</a>
+            <a href="/about" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">About</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Blog</a>
             <a href="#faq" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">FAQ</a>
             <a href="mailto:support@ominvo.com" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Contact</a>
