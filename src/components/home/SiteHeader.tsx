@@ -121,7 +121,7 @@ export default function SiteHeader() {
                   {[
                     { label: 'Salons & Barbers', href: '/industries/salons' },
                     { label: 'Restaurants & Cafes', href: '/industries/restaurants' },
-                    { label: 'Gyms & Studios', href: '#' },
+                    { label: 'Gyms & Studios', href: '/industries/gyms' },
                     { label: 'Dental Offices', href: '#' },
                     { label: 'Med Spas', href: '#' },
                     { label: 'Auto Services', href: '#' },
@@ -189,7 +189,7 @@ export default function SiteHeader() {
             {[
               { label: 'Salons & Barbers', href: '/industries/salons' },
               { label: 'Restaurants', href: '/industries/restaurants' },
-              { label: 'Gyms', href: '#' },
+              { label: 'Gyms', href: '/industries/gyms' },
               { label: 'Dental Offices', href: '#' },
             ].map(item => (
               <a key={item.label} href={item.href} className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
