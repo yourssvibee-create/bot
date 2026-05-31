@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
+import { getBusinessContext } from '@/lib/business'
 import NavLinks from '@/components/dashboard/NavLinks'
 import DashboardClient from '@/components/dashboard/DashboardClient'
 
@@ -17,19 +18,24 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
+  const ctx = await getBusinessContext(supabase)
+  if (!ctx) {
+    redirect('/onboarding')
+  }
+
   const { count: totalPostedReplies } = await supabase
     .from('ai_responses')
     .select('id', { count: 'exact', head: true })
-    .eq('user_id', user.id)
+    .eq('business_id', ctx.businessId)
     .eq('status', 'posted')
 
-  const { data: userRow } = await supabase
-    .from('users')
+  const { data: businessRow } = await supabase
+    .from('businesses')
     .select('subscription_tier')
-    .eq('id', user.id)
+    .eq('id', ctx.businessId)
     .single()
 
-  const subscriptionTier = userRow?.subscription_tier ?? 'noob'
+  const subscriptionTier = businessRow?.subscription_tier ?? 'noob'
 
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">

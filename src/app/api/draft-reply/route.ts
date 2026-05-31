@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
+import { getBusinessContext } from '@/lib/business'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -10,25 +11,30 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // Paywall check
-  const { data: userRow, error: userRowError } = await supabase
-    .from('users')
-    .select('subscription_tier')
-    .eq('id', user.id)
-    .single()
-
-  if (userRowError || !userRow) {
-    return NextResponse.json({ error: 'user_not_found' }, { status: 500 })
+  const ctx = await getBusinessContext(supabase)
+  if (!ctx) {
+    return NextResponse.json({ error: 'no_business' }, { status: 403 })
   }
 
-  if (userRow.subscription_tier === 'noob') {
+  // Paywall check — read tier from businesses table
+  const { data: businessRow, error: businessRowError } = await supabase
+    .from('businesses')
+    .select('subscription_tier')
+    .eq('id', ctx.businessId)
+    .single()
+
+  if (businessRowError || !businessRow) {
+    return NextResponse.json({ error: 'business_not_found' }, { status: 500 })
+  }
+
+  if (businessRow.subscription_tier === 'noob') {
     const now = new Date()
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
 
     const { count, error: countError } = await supabase
       .from('ai_responses')
       .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
+      .eq('business_id', ctx.businessId)
       .gte('created_at', monthStart)
 
     if (countError) {
@@ -131,6 +137,7 @@ Review: ${reviewText}`,
       .from('ai_responses')
       .insert({
         user_id: user.id,
+        business_id: ctx.businessId,
         review_id: typeof reviewId === 'string' && UUID_RE.test(reviewId) ? reviewId : null,
         draft_text: reply,
         status: 'draft',

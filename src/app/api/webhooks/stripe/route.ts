@@ -3,12 +3,6 @@ import { stripe } from '@/lib/stripe'
 import { createClient } from '@supabase/supabase-js'
 import Stripe from 'stripe'
 
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-}
-
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -21,6 +15,41 @@ function getSupabaseAdmin() {
 const TIER_MAP: Record<string, string> = {
   [process.env.STRIPE_CHAD_PRICE_ID ?? '']: 'chad',
   [process.env.STRIPE_GIGACHAD_PRICE_ID ?? '']: 'gigachad',
+}
+
+type SupabaseAdminClient = ReturnType<typeof getSupabaseAdmin>
+
+/**
+ * Resolves a Stripe checkout session's supabase_user_id metadata to the user's business_id.
+ * Returns null if user has no business membership.
+ */
+async function getBusinessIdForUser(
+  supabase: SupabaseAdminClient,
+  userId: string
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('business_members')
+    .select('business_id')
+    .eq('user_id', userId)
+    .single()
+  if (error || !data) return null
+  return data.business_id as string
+}
+
+/**
+ * Looks up a business by its stripe_customer_id.
+ */
+async function getBusinessByStripeCustomer(
+  supabase: SupabaseAdminClient,
+  customerId: string
+): Promise<{ id: string; subscription_tier: string } | null> {
+  const { data, error } = await supabase
+    .from('businesses')
+    .select('id, subscription_tier')
+    .eq('stripe_customer_id', customerId)
+    .single()
+  if (error || !data) return null
+  return data as { id: string; subscription_tier: string }
 }
 
 export async function POST(req: NextRequest) {
@@ -55,34 +84,42 @@ export async function POST(req: NextRequest) {
           break
         }
 
+        // Find this user's business
+        const businessId = await getBusinessIdForUser(supabase, supabaseUserId)
+        if (!businessId) {
+          console.error('No business found for user:', supabaseUserId)
+          break
+        }
+
         const subscriptionId = session.subscription as string
         const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId)
         const priceId = stripeSubscription.items.data[0]?.price.id ?? ''
         const newTier = TIER_MAP[priceId] ?? 'chad'
 
-        const { data: currentUser } = await supabase
-          .from('users')
+        // Get current tier from businesses table for history log
+        const { data: currentBusiness } = await supabase
+          .from('businesses')
           .select('subscription_tier')
-          .eq('id', supabaseUserId)
+          .eq('id', businessId)
           .single()
-        const fromTier = currentUser?.subscription_tier ?? null
+        const fromTier = currentBusiness?.subscription_tier ?? null
 
         const { error } = await supabase
-          .from('users')
+          .from('businesses')
           .update({
             subscription_tier: newTier,
             subscription_status: 'active',
             stripe_customer_id: customerId,
-            billing_interval: 'monthly',
           })
-          .eq('id', supabaseUserId)
+          .eq('id', businessId)
 
         if (error) {
-          console.error('Failed to update user on checkout.session.completed:', error)
+          console.error('Failed to update business on checkout.session.completed:', error)
         } else {
-          console.log(`User ${supabaseUserId} upgraded to ${newTier}`)
+          console.log(`Business ${businessId} upgraded to ${newTier}`)
           await supabase.from('tier_history').insert({
             user_id: supabaseUserId,
+            business_id: businessId,
             from_tier: fromTier,
             to_tier: newTier,
             changed_by: 'stripe_webhook',
@@ -95,24 +132,13 @@ export async function POST(req: NextRequest) {
         const subscription = event.data.object as Stripe.Subscription
         const customerId = subscription.customer as string
 
-        const { data: userData, error: lookupError } = await supabase
-          .from('users')
-          .select('id')
-          .eq('stripe_customer_id', customerId)
-          .single()
-
-        if (lookupError || !userData) {
-          console.error('No user found for stripe_customer_id:', customerId)
+        const business = await getBusinessByStripeCustomer(supabase, customerId)
+        if (!business) {
+          console.error('No business found for stripe_customer_id:', customerId)
           break
         }
 
-        const { data: currentUser } = await supabase
-          .from('users')
-          .select('subscription_tier')
-          .eq('id', userData.id)
-          .single()
-        const fromTier = currentUser?.subscription_tier ?? null
-
+        const fromTier = business.subscription_tier
         const priceId = subscription.items.data[0]?.price.id ?? ''
         const newTier = TIER_MAP[priceId] ?? null
 
@@ -125,16 +151,41 @@ export async function POST(req: NextRequest) {
 
         if (status === 'active' && newTier !== null && newTier !== fromTier) {
           const { error } = await supabase
-            .from('users')
+            .from('businesses')
             .update({ subscription_status: subscriptionStatus, subscription_tier: newTier })
-            .eq('id', userData.id)
+            .eq('id', business.id)
 
           if (error) {
-            console.error('Failed to update subscription status and tier:', error)
+            console.error('Failed to update business status and tier:', error)
           } else {
-            console.log(`User ${userData.id} subscription status → ${subscriptionStatus}, tier → ${newTier}`)
+            console.log(`Business ${business.id} status → ${subscriptionStatus}, tier → ${newTier}`)
+
+            // INSTANT CUTOFF: if downgrading from gigachad to chad/noob, remove all member rows
+            // (Day 23 decision: no grace period)
+            if (fromTier === 'gigachad' && newTier !== 'gigachad') {
+              const { error: removeError } = await supabase
+                .from('business_members')
+                .delete()
+                .eq('business_id', business.id)
+                .eq('role', 'member')
+              if (removeError) {
+                console.error('Failed to remove members on downgrade:', removeError)
+              } else {
+                console.log(`Removed all members from business ${business.id} (downgraded from gigachad)`)
+              }
+            }
+
+            // Log tier change — need a user_id, grab any owner of this business
+            const { data: ownerRow } = await supabase
+              .from('business_members')
+              .select('user_id')
+              .eq('business_id', business.id)
+              .eq('role', 'owner')
+              .single()
+
             await supabase.from('tier_history').insert({
-              user_id: userData.id,
+              user_id: ownerRow?.user_id ?? null,
+              business_id: business.id,
               from_tier: fromTier,
               to_tier: newTier,
               changed_by: 'stripe_webhook',
@@ -142,14 +193,14 @@ export async function POST(req: NextRequest) {
           }
         } else {
           const { error } = await supabase
-            .from('users')
+            .from('businesses')
             .update({ subscription_status: subscriptionStatus })
-            .eq('id', userData.id)
+            .eq('id', business.id)
 
           if (error) {
-            console.error('Failed to update subscription status:', error)
+            console.error('Failed to update business status:', error)
           } else {
-            console.log(`User ${userData.id} subscription status → ${subscriptionStatus}`)
+            console.log(`Business ${business.id} status → ${subscriptionStatus}`)
           }
         }
         break
@@ -159,23 +210,13 @@ export async function POST(req: NextRequest) {
         const subscription = event.data.object as Stripe.Subscription
         const customerId = subscription.customer as string
 
-        const { data: userData, error: lookupError } = await supabase
-          .from('users')
-          .select('id')
-          .eq('stripe_customer_id', customerId)
-          .single()
-
-        if (lookupError || !userData) {
-          console.error('No user found for stripe_customer_id:', customerId)
+        const business = await getBusinessByStripeCustomer(supabase, customerId)
+        if (!business) {
+          console.error('No business found for stripe_customer_id:', customerId)
           break
         }
 
-        const { data: currentUser } = await supabase
-          .from('users')
-          .select('subscription_tier')
-          .eq('id', userData.id)
-          .single()
-        const fromTier = currentUser?.subscription_tier ?? null
+        const fromTier = business.subscription_tier
 
         const { data: activeSubs } = await stripe.subscriptions.list({
           customer: customerId,
@@ -184,24 +225,46 @@ export async function POST(req: NextRequest) {
         })
 
         if (activeSubs && activeSubs.length > 0) {
-          console.log(`User ${userData.id} still has ${activeSubs.length} active subscription(s), skipping downgrade`)
+          console.log(`Business ${business.id} still has ${activeSubs.length} active subscription(s), skipping downgrade`)
           break
         }
 
         const { error } = await supabase
-          .from('users')
+          .from('businesses')
           .update({
             subscription_tier: 'noob',
             subscription_status: 'inactive',
           })
-          .eq('id', userData.id)
+          .eq('id', business.id)
 
         if (error) {
-          console.error('Failed to downgrade user on subscription.deleted:', error)
+          console.error('Failed to downgrade business on subscription.deleted:', error)
         } else {
-          console.log(`User ${userData.id} downgraded to Noob`)
+          console.log(`Business ${business.id} downgraded to Noob`)
+
+          // INSTANT CUTOFF: if was gigachad, remove all member rows
+          if (fromTier === 'gigachad') {
+            const { error: removeError } = await supabase
+              .from('business_members')
+              .delete()
+              .eq('business_id', business.id)
+              .eq('role', 'member')
+            if (removeError) {
+              console.error('Failed to remove members on cancellation:', removeError)
+            }
+          }
+
+          // Log tier history
+          const { data: ownerRow } = await supabase
+            .from('business_members')
+            .select('user_id')
+            .eq('business_id', business.id)
+            .eq('role', 'owner')
+            .single()
+
           await supabase.from('tier_history').insert({
-            user_id: userData.id,
+            user_id: ownerRow?.user_id ?? null,
+            business_id: business.id,
             from_tier: fromTier,
             to_tier: 'noob',
             changed_by: 'stripe_webhook',

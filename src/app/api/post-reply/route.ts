@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import levenshtein from 'fast-levenshtein'
 import { createClient } from '@/lib/supabase/server'
+import { getBusinessContext } from '@/lib/business'
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const ctx = await getBusinessContext(supabase)
+  if (!ctx) {
+    return NextResponse.json({ error: 'no_business' }, { status: 403 })
+  }
 
   let ai_response_id: string, posted_text: string
   try {
@@ -21,7 +27,7 @@ export async function POST(request: NextRequest) {
 
   const { data: row, error: fetchError } = await supabase
     .from('ai_responses')
-    .select('id, user_id, review_id, draft_text, status')
+    .select('id, business_id, review_id, draft_text, status')
     .eq('id', ai_response_id)
     .single()
 
@@ -29,7 +35,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Response not found' }, { status: 404 })
   }
 
-  if (row.user_id !== user.id) {
+  // Ownership check: row must belong to the user's business
+  if (row.business_id !== ctx.businessId) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
@@ -64,7 +71,6 @@ export async function POST(request: NextRequest) {
       .from('reviews')
       .update({ is_replied: true })
       .eq('id', row.review_id)
-
     if (reviewUpdateError) {
       console.error('Failed to update review replied status:', reviewUpdateError)
     }

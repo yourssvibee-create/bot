@@ -11,6 +11,7 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 interface Props {
   userId: string
+  businessId: string
   email: string
   hasPassword: boolean
   businessName: string
@@ -54,6 +55,7 @@ function isValidBusinessType(value: string): value is BusinessType {
 
 export default function SettingsClient({
   userId,
+  businessId,
   email,
   hasPassword,
   businessName: initialBusinessName,
@@ -170,14 +172,19 @@ export default function SettingsClient({
     setBizStatus('saving')
     setBizError('')
     const { error } = await supabase
-      .from('users')
-      .update({ business_name: businessName.trim(), business_type: businessType })
-      .eq('id', userId)
+      .from('businesses')
+      .update({ name: businessName.trim(), business_type: businessType })
+      .eq('id', businessId)
     if (error) {
       setBizStatus('error')
       setBizError(error.message)
       setTimeout(() => setBizStatus('idle'), 3000)
     } else {
+      // Also keep users.business_name in sync for backwards compat (deprecated)
+      await supabase
+        .from('users')
+        .update({ business_name: businessName.trim(), business_type: businessType })
+        .eq('id', userId)
       setBizStatus('saved')
       setTimeout(() => setBizStatus('idle'), 3000)
     }

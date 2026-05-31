@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
+import { getBusinessContext } from '@/lib/business'
 import NavLinks from '@/components/dashboard/NavLinks'
 import ReviewsClient from './ReviewsClient'
 
@@ -17,13 +18,18 @@ export default async function ReviewsPage() {
     redirect('/login')
   }
 
-  const { data: userRow } = await supabase
-    .from('users')
+  const ctx = await getBusinessContext(supabase)
+  if (!ctx) {
+    redirect('/onboarding')
+  }
+
+  const { data: businessRow } = await supabase
+    .from('businesses')
     .select('subscription_tier')
-    .eq('id', user.id)
+    .eq('id', ctx.businessId)
     .single()
 
-  const subscriptionTier = (userRow?.subscription_tier as string) ?? 'noob'
+  const subscriptionTier = (businessRow?.subscription_tier as string) ?? 'noob'
 
   let aiRepliesUsed = 0
   if (subscriptionTier === 'noob') {
@@ -32,7 +38,7 @@ export default async function ReviewsPage() {
     const { count } = await supabase
       .from('ai_responses')
       .select('id', { count: 'exact', head: true })
-      .eq('user_id', user.id)
+      .eq('business_id', ctx.businessId)
       .gte('created_at', monthStart)
     aiRepliesUsed = count ?? 0
   }

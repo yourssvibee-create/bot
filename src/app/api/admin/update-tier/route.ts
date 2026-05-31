@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 
 const ADMIN_EMAIL = 'nishantaduttaa@gmail.com'
+
 const VALID_TIERS = ['noob', 'chad', 'gigachad'] as const
 type Tier = typeof VALID_TIERS[number]
 
@@ -32,25 +33,52 @@ export async function POST(req: NextRequest) {
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
 
-    const { data: currentUser } = await supabaseAdmin
-      .from('users')
-      .select('subscription_tier')
-      .eq('id', userId)
+    // Find the user's business
+    const { data: membership, error: lookupError } = await supabaseAdmin
+      .from('business_members')
+      .select('business_id')
+      .eq('user_id', userId)
       .single()
-    const fromTier = currentUser?.subscription_tier ?? null
+
+    if (lookupError || !membership) {
+      return Response.json({ error: 'No business found for this user' }, { status: 404 })
+    }
+
+    const businessId = membership.business_id
+
+    // Read current tier for history log
+    const { data: currentBusiness } = await supabaseAdmin
+      .from('businesses')
+      .select('subscription_tier')
+      .eq('id', businessId)
+      .single()
+    const fromTier = currentBusiness?.subscription_tier ?? null
 
     const { error } = await supabaseAdmin
-      .from('users')
+      .from('businesses')
       .update({ subscription_tier: tier })
-      .eq('id', userId)
+      .eq('id', businessId)
 
     if (error) {
-      console.error('Failed to update tier:', error)
+      console.error('Failed to update business tier:', error)
       return Response.json({ error: error.message }, { status: 500 })
+    }
+
+    // INSTANT CUTOFF: if downgrading from gigachad, remove members
+    if (fromTier === 'gigachad' && tier !== 'gigachad') {
+      const { error: removeError } = await supabaseAdmin
+        .from('business_members')
+        .delete()
+        .eq('business_id', businessId)
+        .eq('role', 'member')
+      if (removeError) {
+        console.error('Failed to remove members on admin downgrade:', removeError)
+      }
     }
 
     const { error: historyError } = await supabaseAdmin.from('tier_history').insert({
       user_id: userId,
+      business_id: businessId,
       from_tier: fromTier,
       to_tier: tier,
       changed_by: 'admin_override',

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
+import { getBusinessContext } from '@/lib/business'
 import NavLinks from '@/components/dashboard/NavLinks'
 import SettingsClient from './SettingsClient'
 
@@ -18,11 +19,35 @@ export default async function SettingsPage() {
     redirect('/login')
   }
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('id, business_name, business_type, subscription_tier, email_alerts_enabled, email_alert_filter, email_digest_preference, email_digest_time, email_digest_day')
-    .eq('id', user.id)
-    .single()
+  const ctx = await getBusinessContext(supabase)
+  if (!ctx) {
+    redirect('/onboarding')
+  }
+
+  // Email preferences live on users (per-user); business info lives on businesses
+  const [{ data: userProfile }, { data: businessProfile }] = await Promise.all([
+    supabase
+      .from('users')
+      .select('email_alerts_enabled, email_alert_filter, email_digest_preference, email_digest_time, email_digest_day')
+      .eq('id', user.id)
+      .single(),
+    supabase
+      .from('businesses')
+      .select('name, business_type, subscription_tier')
+      .eq('id', ctx.businessId)
+      .single(),
+  ])
+
+  const profile = {
+    business_name: businessProfile?.name ?? '',
+    business_type: businessProfile?.business_type ?? 'other',
+    subscription_tier: businessProfile?.subscription_tier ?? 'noob',
+    email_alerts_enabled: userProfile?.email_alerts_enabled ?? true,
+    email_alert_filter: userProfile?.email_alert_filter ?? 'all',
+    email_digest_preference: userProfile?.email_digest_preference ?? 'instant',
+    email_digest_time: userProfile?.email_digest_time ?? '20:00',
+    email_digest_day: userProfile?.email_digest_day ?? 'monday',
+  }
 
   const hasPassword = (user.identities ?? []).some(
     (identity) => identity.provider === 'email'
@@ -95,16 +120,17 @@ export default async function SettingsPage() {
           <Suspense>
             <SettingsClient
               userId={user.id}
+              businessId={ctx.businessId}
               email={user.email ?? ''}
               hasPassword={hasPassword}
-              businessName={(profile?.business_name as string) ?? ''}
-              businessType={(profile?.business_type as string) ?? 'other'}
-              subscriptionTier={(profile?.subscription_tier as string) ?? 'noob'}
-              emailAlertsEnabled={(profile?.email_alerts_enabled as boolean) ?? true}
-              emailAlertFilter={(profile?.email_alert_filter as string) ?? 'all'}
-              emailDigestPreference={(profile?.email_digest_preference as string) ?? 'instant'}
-              emailDigestTime={(profile?.email_digest_time as string) ?? '20:00'}
-              emailDigestDay={(profile?.email_digest_day as string) ?? 'monday'}
+              businessName={profile.business_name as string}
+              businessType={profile.business_type as string}
+              subscriptionTier={profile.subscription_tier as string}
+              emailAlertsEnabled={profile.email_alerts_enabled as boolean}
+              emailAlertFilter={profile.email_alert_filter as string}
+              emailDigestPreference={profile.email_digest_preference as string}
+              emailDigestTime={profile.email_digest_time as string}
+              emailDigestDay={profile.email_digest_day as string}
             />
           </Suspense>
         </div>

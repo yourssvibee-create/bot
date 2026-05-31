@@ -3,6 +3,7 @@ import { Resend } from 'resend'
 import { createHmac } from 'crypto'
 import { createClient } from '@/lib/supabase/server'
 import { newReviewAlertEmail } from '@/lib/email/templates/new-review-alert'
+import { getBusinessContext } from '@/lib/business'
 
 function generateUnsubToken(userId: string): string {
   const secret = process.env.UNSUBSCRIBE_SECRET ?? 'ominvo-unsub-secret'
@@ -16,14 +17,20 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  const ctx = await getBusinessContext(supabase)
+  if (!ctx) {
+    return NextResponse.json({ error: 'no_business' }, { status: 403 })
+  }
+
   try {
-    const { data: profile } = await supabase
-      .from('users')
-      .select('business_name')
-      .eq('id', user.id)
+    // Read business name from businesses table
+    const { data: businessRow } = await supabase
+      .from('businesses')
+      .select('name')
+      .eq('id', ctx.businessId)
       .single()
 
-    const businessName = profile?.business_name || 'Your Business'
+    const businessName = businessRow?.name || 'Your Business'
 
     let body: Record<string, unknown> = {}
     try { body = await request.json() } catch { /* empty body is fine */ }
@@ -31,7 +38,6 @@ export async function POST(request: NextRequest) {
     const reviewerName = (body.reviewerName as string) || 'James Kowalski'
     const rating = (body.rating as number) || 2
     const reviewText = (body.reviewText as string) || 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.'
-
     const userId = user.id
     const unsubscribeUrl = `${process.env.NEXT_PUBLIC_APP_URL}/unsubscribe?uid=${userId}&token=${generateUnsubToken(userId)}`
 

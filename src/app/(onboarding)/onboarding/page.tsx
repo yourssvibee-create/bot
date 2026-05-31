@@ -43,38 +43,53 @@ export default function OnboardingPage() {
     setError('')
     const supabase = createClient()
 
-    // Get current user email for upsert (required column)
-    const { data: { user: currentUser } } = await supabase.auth.getUser()
-    if (!currentUser) {
+    // Find this user's business via business_members
+    const { data: membership, error: memberError } = await supabase
+      .from('business_members')
+      .select('business_id')
+      .eq('user_id', userId)
+      .single()
+
+    if (memberError || !membership) {
       setLoading(false)
-      setError('Session expired. Please log in again.')
+      setError('No business found for this account. Please contact support.')
       return
     }
 
-    // Upsert: insert if row missing, update if present
-    const { error: upsertError } = await supabase
+    const businessId = membership.business_id as string
+
+    // Update the business row
+    const { error: businessUpdateError } = await supabase
+      .from('businesses')
+      .update({
+        name: businessName.trim(),
+        business_type: businessType,
+      })
+      .eq('id', businessId)
+
+    if (businessUpdateError) {
+      setLoading(false)
+      setError(`Save failed: ${businessUpdateError.message}`)
+      return
+    }
+
+    // Also update users.business_name + business_type for backwards compat (deprecated, but still read in some places)
+    await supabase
       .from('users')
-      .upsert({
-        id: userId,
-        email: currentUser.email,
+      .update({
         business_name: businessName.trim(),
         business_type: businessType,
-      }, { onConflict: 'id' })
-
-    if (upsertError) {
-      setLoading(false)
-      setError(`Save failed: ${upsertError.message}`)
-      return
-    }
+      })
+      .eq('id', userId)
 
     // Verify the save actually persisted
     const { data: verify, error: verifyError } = await supabase
-      .from('users')
-      .select('business_name, business_type')
-      .eq('id', userId)
+      .from('businesses')
+      .select('name, business_type')
+      .eq('id', businessId)
       .single()
 
-    if (verifyError || !verify?.business_name || !verify?.business_type) {
+    if (verifyError || !verify?.name || !verify?.business_type) {
       setLoading(false)
       setError('Save appeared to succeed but data was not persisted. Please try again or contact support.')
       return
@@ -119,7 +134,6 @@ export default function OnboardingPage() {
           </div>
 
           <form onSubmit={handleSubmit} noValidate>
-            {/* Business Name */}
             <div className="mb-6">
               <label htmlFor="business-name" className="block text-sm text-gray-400 mb-1.5">
                 Business Name
@@ -135,7 +149,6 @@ export default function OnboardingPage() {
               />
             </div>
 
-            {/* Business Type */}
             <div className="mb-8">
               <p className="text-sm text-gray-400 mb-3">Business Type</p>
               <div className="grid grid-cols-2 gap-3">

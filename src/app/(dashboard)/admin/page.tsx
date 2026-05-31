@@ -5,6 +5,26 @@ import AdminClient from './AdminClient'
 
 const ADMIN_EMAIL = 'nishantaduttaa@gmail.com'
 
+type RawBusinessMember = {
+  user_id: string
+  role: string
+  business: {
+    id: string
+    name: string | null
+    business_type: string | null
+    subscription_tier: string
+    subscription_status: string
+    stripe_customer_id: string | null
+  } | null
+}
+
+type RawUser = {
+  id: string
+  email: string
+  created_at: string
+  last_active_date: string | null
+}
+
 export default async function AdminPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -19,10 +39,49 @@ export default async function AdminPage() {
     { auth: { autoRefreshToken: false, persistSession: false } }
   )
 
-  const { data: users, error } = await supabaseAdmin
+  // Fetch all users with their business membership (one query each — small DB, no perf concern)
+  const { data: rawUsers, error: usersError } = await supabaseAdmin
     .from('users')
-    .select('id, email, business_name, business_type, subscription_tier, subscription_status, created_at, stripe_customer_id')
+    .select('id, email, created_at, last_active_date')
     .order('created_at', { ascending: false })
+
+  const { data: rawMemberships } = await supabaseAdmin
+    .from('business_members')
+    .select(`
+      user_id,
+      role,
+      business:businesses (
+        id,
+        name,
+        business_type,
+        subscription_tier,
+        subscription_status,
+        stripe_customer_id
+      )
+    `)
+
+  // Index memberships by user_id (each user has exactly one — no multi-business switcher)
+  const membershipByUser = new Map<string, RawBusinessMember>()
+  for (const m of (rawMemberships ?? []) as unknown as RawBusinessMember[]) {
+    membershipByUser.set(m.user_id, m)
+  }
+
+  // Shape into the existing AdminClient User type
+  const users = ((rawUsers ?? []) as RawUser[]).map(u => {
+    const mem = membershipByUser.get(u.id)
+    const biz = mem?.business
+    return {
+      id: u.id,
+      email: u.email,
+      business_name: biz?.name ?? null,
+      business_type: biz?.business_type ?? null,
+      subscription_tier: biz?.subscription_tier ?? 'noob',
+      subscription_status: biz?.subscription_status ?? 'inactive',
+      created_at: u.created_at,
+      stripe_customer_id: biz?.stripe_customer_id ?? null,
+      last_active_date: u.last_active_date ?? null,
+    }
+  })
 
   const { data: tierHistory } = await supabaseAdmin
     .from('tier_history')
@@ -37,11 +96,10 @@ export default async function AdminPage() {
           <h1 className="font-serif text-3xl text-white">Admin</h1>
           <p className="font-sans text-sm text-gray-500 mt-1">Internal — not visible to customers</p>
         </div>
-
-        {error ? (
-          <p className="text-red-400 text-sm">Failed to load users: {error.message}</p>
+        {usersError ? (
+          <p className="text-red-400 text-sm">Failed to load users: {usersError.message}</p>
         ) : (
-          <AdminClient users={users ?? []} tierHistory={tierHistory ?? []} />
+          <AdminClient users={users} tierHistory={tierHistory ?? []} />
         )}
       </div>
     </div>
