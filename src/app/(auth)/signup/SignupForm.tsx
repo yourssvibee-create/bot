@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
+import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import { createClient } from '@/lib/supabase/client'
 
 export default function SignupForm() {
@@ -13,6 +14,15 @@ export default function SignupForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const turnstileRef = useRef<TurnstileInstance | null>(null)
+
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''
+
+  function resetCaptcha() {
+    turnstileRef.current?.reset()
+    setCaptchaToken(null)
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -22,8 +32,12 @@ export default function SignupForm() {
       setError('All fields are required.')
       return
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.')
+    if (password.length < 12) {
+      setError('Password must be at least 12 characters.')
+      return
+    }
+    if (!captchaToken) {
+      setError('Please complete the captcha.')
       return
     }
 
@@ -33,6 +47,7 @@ export default function SignupForm() {
       email,
       password,
       options: {
+        captchaToken,
         data: { business_name: businessName.trim() },
       },
     })
@@ -40,10 +55,25 @@ export default function SignupForm() {
 
     if (authError) {
       setError(authError.message)
+      resetCaptcha()
       return
     }
 
     router.push('/onboarding')
+  }
+
+  async function handleGoogleSignIn() {
+    setError('')
+    const supabase = createClient()
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    })
+    if (oauthError) {
+      setError(oauthError.message)
+    }
   }
 
   return (
@@ -59,13 +89,7 @@ export default function SignupForm() {
         {/* Google SSO */}
         <button
           type="button"
-          onClick={() => {
-            const supabase = createClient()
-            supabase.auth.signInWithOAuth({
-              provider: 'google',
-              options: { redirectTo: `${window.location.origin}/auth/callback` },
-            })
-          }}
+          onClick={handleGoogleSignIn}
           className="w-full flex items-center justify-center gap-3 rounded-lg bg-white text-black font-medium text-sm px-4 py-3 hover:bg-gray-100 transition-colors mb-6"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -153,9 +177,9 @@ export default function SignupForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                minLength={8}
+                minLength={12}
                 className="w-full rounded-lg border border-white/20 bg-transparent px-4 py-3 pr-10 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-white/40 transition-colors"
-                placeholder="Min. 8 characters"
+                placeholder="Min. 12 characters"
               />
               <button
                 type="button"
@@ -166,6 +190,21 @@ export default function SignupForm() {
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
+          </div>
+
+          {/* Turnstile captcha */}
+          <div className="flex justify-center pt-2">
+            <Turnstile
+              ref={turnstileRef}
+              siteKey={siteKey}
+              onSuccess={(token) => setCaptchaToken(token)}
+              onError={() => {
+                setCaptchaToken(null)
+                setError('Captcha failed to load. Please refresh and try again.')
+              }}
+              onExpire={() => setCaptchaToken(null)}
+              options={{ theme: 'dark', size: 'normal' }}
+            />
           </div>
 
           {error && (
@@ -179,7 +218,7 @@ export default function SignupForm() {
             disabled={loading}
             className="w-full rounded-lg border border-white/30 bg-transparent text-white font-medium text-sm px-4 py-3 hover:bg-white/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Creating account…' : 'Create my account →'}
+            {loading ? 'Creating account...' : 'Create my account →'}
           </button>
         </form>
 
