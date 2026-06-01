@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe } from '@/lib/stripe'
+import { getBusinessContext } from '@/lib/business'
 
 export async function POST() {
   const supabase = await createClient()
@@ -13,21 +14,26 @@ export async function POST() {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 
-  const { data: userRow, error: userError } = await supabase
-    .from('users')
-    .select('stripe_customer_id, subscription_tier')
-    .eq('id', user.id)
-    .single()
-
-  if (userError || !userRow) {
-    return NextResponse.json({ error: 'user_not_found' }, { status: 500 })
+  const ctx = await getBusinessContext(supabase)
+  if (!ctx) {
+    return NextResponse.json({ error: 'no_business' }, { status: 403 })
   }
 
-  if (!userRow.stripe_customer_id) {
+  const { data: businessRow, error: businessError } = await supabase
+    .from('businesses')
+    .select('stripe_customer_id, subscription_tier')
+    .eq('id', ctx.businessId)
+    .single()
+
+  if (businessError || !businessRow) {
+    return NextResponse.json({ error: 'business_not_found' }, { status: 500 })
+  }
+
+  if (!businessRow.stripe_customer_id) {
     return NextResponse.json({ error: 'no_customer' }, { status: 400 })
   }
 
-  if (userRow.subscription_tier === 'noob') {
+  if (businessRow.subscription_tier === 'noob') {
     return NextResponse.json({ error: 'not_subscribed' }, { status: 400 })
   }
 
@@ -35,7 +41,7 @@ export async function POST() {
 
   try {
     const session = await stripe.billingPortal.sessions.create({
-      customer: userRow.stripe_customer_id,
+      customer: businessRow.stripe_customer_id,
       return_url: `${appUrl}/settings`,
     })
 
