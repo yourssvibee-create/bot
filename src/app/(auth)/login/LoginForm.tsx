@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Eye, EyeOff } from 'lucide-react'
+import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import { createClient } from '@/lib/supabase/client'
 
 export default function LoginForm() {
@@ -13,8 +14,17 @@ export default function LoginForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
+  const turnstileRef = useRef<TurnstileInstance | null>(null)
+
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''
+
+  function resetCaptcha() {
+    turnstileRef.current?.reset()
+    setCaptchaToken(null)
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -28,16 +38,23 @@ export default function LoginForm() {
       return
     }
 
+    if (!captchaToken) {
+      setError('Please complete the captcha.')
+      return
+    }
+
     setLoading(true)
     const supabase = createClient()
     const { data, error: authError } = await supabase.auth.signInWithPassword({
       email: emailVal,
       password: passwordVal,
+      options: { captchaToken },
     })
 
     if (authError) {
       setLoading(false)
       setError(authError.message)
+      resetCaptcha()
       return
     }
 
@@ -163,6 +180,21 @@ export default function LoginForm() {
             </div>
           </div>
 
+          {/* Turnstile captcha */}
+          <div className="flex justify-center pt-2">
+            <Turnstile
+              ref={turnstileRef}
+              siteKey={siteKey}
+              onSuccess={(token) => setCaptchaToken(token)}
+              onError={() => {
+                setCaptchaToken(null)
+                setError('Captcha failed to load. Please refresh and try again.')
+              }}
+              onExpire={() => setCaptchaToken(null)}
+              options={{ theme: 'dark', size: 'normal' }}
+            />
+          </div>
+
           {error && (
             <p role="alert" className="text-red-400 text-sm">
               {error}
@@ -174,7 +206,7 @@ export default function LoginForm() {
             disabled={loading}
             className="w-full rounded-lg border border-white/30 bg-transparent text-white font-medium text-sm px-4 py-3 hover:bg-white/5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Signing in…' : 'Sign in →'}
+            {loading ? 'Signing in...' : 'Sign in →'}
           </button>
         </form>
 
