@@ -22,8 +22,37 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'no_business' }, { status: 403 })
   }
 
+  // Parse and validate body — all fields required, no fake defaults
+  let body: Record<string, unknown>
   try {
-    // Read business name from businesses table
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+  }
+
+  const reviewerName = body.reviewerName
+  const rating = body.rating
+  const reviewText = body.reviewText
+
+  if (typeof reviewerName !== 'string' || !reviewerName.trim()) {
+    return NextResponse.json({ error: 'reviewerName is required' }, { status: 400 })
+  }
+  if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return NextResponse.json({ error: 'rating must be an integer 1-5' }, { status: 400 })
+  }
+  if (typeof reviewText !== 'string' || !reviewText.trim()) {
+    return NextResponse.json({ error: 'reviewText is required' }, { status: 400 })
+  }
+
+  // Bound the inputs — reviews shouldn't be book-length, names shouldn't be paragraphs
+  if (reviewerName.length > 200) {
+    return NextResponse.json({ error: 'reviewerName too long' }, { status: 400 })
+  }
+  if (reviewText.length > 5000) {
+    return NextResponse.json({ error: 'reviewText too long' }, { status: 400 })
+  }
+
+  try {
     const { data: businessRow } = await supabase
       .from('businesses')
       .select('name')
@@ -31,21 +60,14 @@ export async function POST(request: NextRequest) {
       .single()
 
     const businessName = businessRow?.name || 'Your Business'
-
-    let body: Record<string, unknown> = {}
-    try { body = await request.json() } catch { /* empty body is fine */ }
-
-    const reviewerName = (body.reviewerName as string) || 'James Kowalski'
-    const rating = (body.rating as number) || 2
-    const reviewText = (body.reviewText as string) || 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.'
     const userId = user.id
     const unsubscribeUrl = `${process.env.NEXT_PUBLIC_APP_URL}/unsubscribe?uid=${userId}&token=${generateUnsubToken(userId)}`
 
     const { subject, html, text } = newReviewAlertEmail({
       businessName,
-      reviewerName,
+      reviewerName: reviewerName.trim(),
       rating,
-      reviewText,
+      reviewText: reviewText.trim(),
       dashboardUrl: `${process.env.NEXT_PUBLIC_APP_URL}/reviews`,
       unsubscribeUrl,
     })
@@ -63,7 +85,6 @@ export async function POST(request: NextRequest) {
       console.error('Resend error:', error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
-
     return NextResponse.json({ success: true, id: data?.id })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to send'
