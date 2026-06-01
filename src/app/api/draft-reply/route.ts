@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 import { getBusinessContext } from '@/lib/business'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const RATE_LIMITS: Record<string, { hourly: number; daily: number }> = {
+  chad: { hourly: 50, daily: 200 },
+  gigachad: { hourly: 80, daily: 500 },
+}
+
+const RATE_LIMIT_MESSAGES: Record<string, string> = {
+  chad: 'Daily limit reached. Resets at midnight UTC. If you need more, upgrade to GigaChad for higher limits.',
+  gigachad: 'Daily limit reached. This catches automation — if you\'re hitting it legitimately, email support@ominvo.com and we\'ll raise your cap.',
+}
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
@@ -27,7 +38,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'business_not_found' }, { status: 500 })
   }
 
-  if (businessRow.subscription_tier === 'noob') {
+  const tier = businessRow.subscription_tier as string
+
+  // Noob monthly cap — unchanged
+  if (tier === 'noob') {
     const now = new Date()
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
 
@@ -47,6 +61,48 @@ export async function POST(request: NextRequest) {
         { error: 'limit_reached', limit: 5, used: count },
         { status: 403 }
       )
+    }
+  }
+
+  // Chad + GigaChad hourly + daily rate limits
+  if (tier === 'chad' || tier === 'gigachad') {
+    const limits = RATE_LIMITS[tier]
+    const nowUtc = new Date()
+    const todayUtc = nowUtc.toISOString().slice(0, 10) // '2026-06-01'
+    const currentHour = nowUtc.getUTCHours()
+
+    // Use service role for api_usage — this table is RLS-locked to service_role only
+    const serviceSupabase = createServiceClient()
+
+    // Fetch existing row for today
+    const { data: usageRow, error: usageError } = await serviceSupabase
+      .from('api_usage')
+      .select('hourly_count, daily_count, hour_bucket')
+      .eq('business_id', ctx.businessId)
+      .eq('date', todayUtc)
+      .maybeSingle()
+
+    if (usageError) {
+      console.error('Failed to read api_usage:', usageError)
+      // Fail open — don't block user if usage table has an error
+    } else {
+      const isNewHour = !usageRow || usageRow.hour_bucket !== currentHour
+      const hourlyCount = isNewHour ? 0 : (usageRow?.hourly_count ?? 0)
+      const dailyCount = usageRow?.daily_count ?? 0
+
+      if (dailyCount >= limits.daily) {
+        return NextResponse.json(
+          { error: 'rate_limit_daily', message: RATE_LIMIT_MESSAGES[tier] },
+          { status: 429 }
+        )
+      }
+
+      if (hourlyCount >= limits.hourly) {
+        return NextResponse.json(
+          { error: 'rate_limit_hourly', message: 'Hourly limit reached. Resets at the top of the hour (UTC).' },
+          { status: 429 }
+        )
+      }
     }
   }
 
@@ -149,6 +205,40 @@ Review: ${reviewText}`,
     if (insertError || !insertedRow) {
       console.error('Failed to insert ai_response:', insertError)
       return NextResponse.json({ error: 'Failed to save draft' }, { status: 500 })
+    }
+
+    // Increment api_usage AFTER successful Claude call
+    if (tier === 'chad' || tier === 'gigachad') {
+      const nowUtc = new Date()
+      const todayUtc = nowUtc.toISOString().slice(0, 10)
+      const currentHour = nowUtc.getUTCHours()
+
+      const serviceSupabase = createServiceClient()
+
+      const { data: existingRow } = await serviceSupabase
+        .from('api_usage')
+        .select('hourly_count, daily_count, hour_bucket')
+        .eq('business_id', ctx.businessId)
+        .eq('date', todayUtc)
+        .maybeSingle()
+
+      const isNewHour = !existingRow || existingRow.hour_bucket !== currentHour
+      const newHourly = isNewHour ? 1 : (existingRow?.hourly_count ?? 0) + 1
+      const newDaily = (existingRow?.daily_count ?? 0) + 1
+
+      await serviceSupabase
+        .from('api_usage')
+        .upsert(
+          {
+            business_id: ctx.businessId,
+            date: todayUtc,
+            hour_bucket: currentHour,
+            hourly_count: newHourly,
+            daily_count: newDaily,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'business_id,date' }
+        )
     }
 
     return NextResponse.json({ reply, id: insertedRow.id })
