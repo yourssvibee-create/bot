@@ -144,7 +144,7 @@ export default function AdminClient({
 
     return (
       <div>
-        <div className="grid grid-cols-4 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
             { label: 'Total Users', value: total, gold: false },
             { label: 'Noob', value: noobCount, gold: false },
@@ -161,8 +161,8 @@ export default function AdminClient({
         {users.length === 0 ? (
           <p className="text-center text-gray-500 py-16">No users yet.</p>
         ) : (
-          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
-            <table className="w-full">
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-x-auto">
+            <table className="w-full min-w-[640px]">
               <thead>
                 <tr className="bg-white/[0.07]">
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Email</th>
@@ -343,12 +343,12 @@ export default function AdminClient({
 
   return (
     <div>
-      <div className="flex border-b border-white/10 mb-6">
+      <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
         {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 text-sm font-medium cursor-pointer transition ${
+            className={`px-4 py-2 text-sm font-medium cursor-pointer transition whitespace-nowrap flex-shrink-0 ${
               activeTab === tab.id
                 ? 'text-white border-b-2 border-[#F5B84B]'
                 : 'text-gray-400 hover:text-gray-200'
