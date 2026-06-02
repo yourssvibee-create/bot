@@ -50,7 +50,7 @@ export default function SiteFooter() {
             <a href="/industries/restaurants" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Restaurants &amp; Cafes</a>
             <a href="/industries/gyms" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Gyms &amp; Studios</a>
             <a href="/industries/dental" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Dental Offices</a>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Med Spas</a>
+            <a href="/industries/med-spas" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Med Spas</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Auto Services</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Home Services</a>
           </div>
