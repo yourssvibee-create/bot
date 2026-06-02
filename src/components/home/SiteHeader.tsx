@@ -142,7 +142,7 @@ export default function SiteHeader() {
             <a href="#how-it-works" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
               How it works
             </a>
-            <a href="#pricing" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
+            <a href="/pricing" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
               Pricing
             </a>
             <a href="#faq" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
@@ -199,7 +199,7 @@ export default function SiteHeader() {
             <a href="#how-it-works" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
               How it works
             </a>
-            <a href="#pricing" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
+            <a href="/pricing" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
               Pricing
             </a>
             <a href="#faq" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>

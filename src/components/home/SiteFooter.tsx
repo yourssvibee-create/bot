@@ -59,7 +59,7 @@ export default function SiteFooter() {
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400 mb-5 pb-2 border-b border-white/[0.06]">Resources</p>
             <a href="#how-it-works" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">How it works</a>
-            <a href="#pricing" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Pricing</a>
+            <Link href="/pricing" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Pricing</Link>
             <a href="#roi-calculator" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">ROI Calculator</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Review Reply Playbook</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Help Center</a>

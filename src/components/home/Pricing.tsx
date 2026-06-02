@@ -44,12 +44,10 @@ export default function Pricing() {
 
             <div className="mt-8">
               <a
-                href="/waitlist"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/pricing"
                 className="block w-full text-center border border-white/20 text-white rounded-full py-3 text-sm font-medium hover:bg-white/5 transition-colors"
               >
-                Join waitlist
+                See full details
               </a>
             </div>
           </div>
@@ -97,12 +95,10 @@ export default function Pricing() {
 
             <div className="mt-8">
               <a
-                href="/waitlist"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/pricing"
                 className="block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
               >
-                Join waitlist — Chad
+                See full details
               </a>
             </div>
           </div>
@@ -145,12 +141,10 @@ export default function Pricing() {
 
             <div className="mt-8">
               <a
-                href="/waitlist"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/pricing"
                 className="block w-full py-3 text-center rounded-xl bg-[#F5B84B] text-black font-semibold text-sm hover:bg-[#F5B84B]/90 transition-colors"
               >
-                Join Waitlist — GigaChad
+                See full details
               </a>
             </div>
           </div>
