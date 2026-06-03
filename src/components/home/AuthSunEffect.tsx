@@ -111,7 +111,7 @@ export default function AuthSunEffect() {
       <div style={{
         position: 'absolute',
         left: '50%',
-        top: 'calc(100% + 600px)',
+        top: '55%',
         width: isMobile ? '800px' : '1400px',
         height: isMobile ? '800px' : '1400px',
         background: 'radial-gradient(circle, rgba(245,184,75,0.28) 0%, rgba(245,184,75,0.12) 22%, rgba(245,184,75,0.05) 38%, transparent 60%)',
@@ -122,7 +122,7 @@ export default function AuthSunEffect() {
       <div style={{
         position: 'absolute',
         left: '50%',
-        top: 'calc(100% + 600px)',
+        top: '55%',
         width: isMobile ? '200px' : '340px',
         height: isMobile ? '200px' : '340px',
         transform: 'translate(-50%, -50%)',
@@ -138,7 +138,7 @@ export default function AuthSunEffect() {
         style={{
           position: 'absolute',
           left: '50%',
-          top: 'calc(100% + 600px)',
+          top: '55%',
           width: svgSize,
           height: svgSize,
           animation: 'ominvoRaySpin1 90s linear infinite',
@@ -162,7 +162,7 @@ export default function AuthSunEffect() {
         style={{
           position: 'absolute',
           left: '50%',
-          top: 'calc(100% + 600px)',
+          top: '55%',
           width: svgSize,
           height: svgSize,
           animation: 'ominvoRaySpin2 140s linear infinite',
@@ -177,7 +177,7 @@ export default function AuthSunEffect() {
       <div style={{
         position: 'absolute',
         left: '50%',
-        top: 'calc(100% + 600px)',
+        top: '55%',
         width: isMobile ? '70px' : '110px',
         height: isMobile ? '70px' : '110px',
         transform: 'translate(-50%, -50%)',
