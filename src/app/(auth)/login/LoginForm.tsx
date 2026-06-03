@@ -73,7 +73,7 @@ export default function LoginForm() {
 
   return (
     <div className="w-full max-w-sm">
-      <div className="rounded-xl border border-white/[0.12] bg-white/[0.03] px-8 py-10">
+      <div className="rounded-xl border border-white/[0.12] bg-[#161616] px-8 py-10">
         <h2 className="font-serif text-2xl font-semibold text-white mb-1">
           Welcome back
         </h2>

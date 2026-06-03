@@ -8,7 +8,7 @@ export const metadata = { title: 'Set new password — Ominvo' }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-ominvo-black flex flex-col relative">
+    <div className="min-h-screen bg-ominvo-black flex flex-col relative overflow-hidden">
       <AuthSunEffect />
 
       {/* Nav */}

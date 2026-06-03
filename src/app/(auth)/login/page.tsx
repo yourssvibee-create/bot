@@ -7,7 +7,7 @@ export const metadata = { title: 'Sign in — Ominvo' }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-ominvo-black flex flex-col relative">
+    <div className="min-h-screen bg-ominvo-black flex flex-col relative overflow-hidden">
       <AuthSunEffect />
 
       {/* Nav */}
