@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import LoginForm from './LoginForm'
-import SunEffect from '@/components/home/SunEffect'
+import AuthSunEffect from '@/components/home/AuthSunEffect'
 
 export const metadata = { title: 'Sign in — Ominvo' }
 
 export default function LoginPage() {
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col relative">
-      <SunEffect />
+      <AuthSunEffect />
 
       {/* Nav */}
       <header className="relative z-10 flex items-center justify-between px-6 py-5 md:px-12">

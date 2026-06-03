@@ -1,14 +1,14 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import ForgotPasswordForm from './ForgotPasswordForm'
-import SunEffect from '@/components/home/SunEffect'
+import AuthSunEffect from '@/components/home/AuthSunEffect'
 
 export const metadata = { title: 'Reset password — Ominvo' }
 
 export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col relative">
-      <SunEffect />
+      <AuthSunEffect />
 
       {/* Nav */}
       <header className="relative z-10 flex items-center justify-between px-6 py-5 md:px-12">

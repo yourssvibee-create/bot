@@ -2,14 +2,14 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import ResetPasswordForm from './ResetPasswordForm'
-import SunEffect from '@/components/home/SunEffect'
+import AuthSunEffect from '@/components/home/AuthSunEffect'
 
 export const metadata = { title: 'Set new password — Ominvo' }
 
 export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col relative">
-      <SunEffect />
+      <AuthSunEffect />
 
       {/* Nav */}
       <header className="relative z-10 flex items-center justify-between px-6 py-5 md:px-12">
