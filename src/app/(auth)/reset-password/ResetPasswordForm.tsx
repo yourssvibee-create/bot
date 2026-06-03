@@ -1,13 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 export default function ResetPasswordForm() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -19,16 +18,17 @@ export default function ResetPasswordForm() {
   const [exchangeFailed, setExchangeFailed] = useState(false)
 
   useEffect(() => {
-    const code = searchParams.get('code')
-    if (!code) {
+    const tokenHash = searchParams.get('token_hash')
+    const type = searchParams.get('type')
+    if (!tokenHash || type !== 'recovery') {
       setExchanging(false)
       setExchangeFailed(true)
       return
     }
 
     const supabase = createClient()
-    supabase.auth.exchangeCodeForSession(code).then(({ error: exchangeError }) => {
-      if (exchangeError) {
+    supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash }).then(({ error: verifyError }) => {
+      if (verifyError) {
         setExchanging(false)
         setExchangeFailed(true)
       } else {
