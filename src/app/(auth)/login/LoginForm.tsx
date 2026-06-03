@@ -150,12 +150,12 @@ export default function LoginForm() {
               <label htmlFor="login-password" className="text-sm text-gray-400">
                 Password
               </label>
-              <a
-                href="#"
+              <Link
+                href="/forgot-password"
                 className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
               >
                 Forgot password?
-              </a>
+              </Link>
             </div>
             <div className="relative">
               <input
