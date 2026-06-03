@@ -191,8 +191,8 @@ export default function SettingsClient({
   }
 
   async function savePassword() {
-    if (newPassword.length < 8) {
-      setPwError('Password must be at least 8 characters')
+    if (newPassword.length < 12) {
+      setPwError('Password must be at least 12 characters')
       return
     }
     if (newPassword !== confirmPassword) {
@@ -381,9 +381,54 @@ export default function SettingsClient({
               </div>
             </div>
           ) : (
-            <p className="text-gray-300 text-sm border-t border-white/[0.08] pt-4">
-              You signed in with Google. Manage your password through your Google account.
-            </p>
+            <div className="border-t border-white/[0.08] pt-4 space-y-4">
+              <div>
+                <p className="text-white text-sm font-medium mb-1">Set a backup password</p>
+                <p className="text-gray-500 text-sm">
+                  You signed in with Google. Add a password so you can also sign in with email.
+                </p>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-400 mb-1.5">New password</label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => { setNewPassword(e.target.value); setPwError('') }}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+                  placeholder="Min. 12 characters"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-400 mb-1.5">Confirm password</label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => { setConfirmPassword(e.target.value); setPwError('') }}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+                  placeholder="Repeat password"
+                />
+              </div>
+              {pwError && <p className="text-red-400 text-sm">{pwError}</p>}
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={savePassword}
+                  disabled={pwStatus === 'saving'}
+                  className="inline-flex items-center gap-2 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {pwStatus === 'saving' ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    'Set password'
+                  )}
+                </button>
+                {pwStatus === 'saved' && (
+                  <span className="text-green-400 text-sm">Password set</span>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </div>
