@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getBusinessContext } from '@/lib/business'
 import NavLinks from '@/components/dashboard/NavLinks'
 import DashboardClient from '@/components/dashboard/DashboardClient'
+import ActivityPing from '@/components/dashboard/ActivityPing'
 
 export const metadata = { title: 'Dashboard — Ominvo' }
 
@@ -39,6 +40,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
+      <ActivityPing />
 
       {/* Top nav */}
       <header className="flex items-center justify-between px-6 py-5 md:px-12 border-b border-white/[0.08]">
