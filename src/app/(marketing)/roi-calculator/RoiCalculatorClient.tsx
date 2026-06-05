@@ -48,7 +48,8 @@ export default function RoiCalculatorClient() {
         {/* [1] HERO */}
         <section className="max-w-4xl mx-auto px-6 pt-20 pb-0">
           <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-6">ROI Calculator</p>
-          <h1 className="font-serif text-4xl md:text-6xl text-white leading-tight">
+          <h1 className="font-serif text-3xl md:text-5xl leading-tight"
+              style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
             See exactly what review management is worth to your {industryName.toLowerCase()}.
           </h1>
           <p className="mt-6 text-lg text-gray-400 max-w-2xl leading-relaxed">
@@ -151,7 +152,7 @@ export default function RoiCalculatorClient() {
 
         {/* [4] WAITLIST CTA */}
         <section className="mt-20 py-16 text-center border-y border-white/[0.06] px-4">
-          <h2 className="font-serif text-3xl text-white">Be among the first to make this real.</h2>
+          <h2 className="font-serif text-3xl" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Be among the first to make this real.</h2>
           <p className="mt-3 text-base text-gray-400 max-w-md mx-auto">
             We&apos;re inviting the first 20 owners into private beta in July. Founding pricing locked for life.
           </p>

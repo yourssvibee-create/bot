@@ -41,7 +41,8 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
         <span className="inline-block text-xs font-medium text-[#F5B84B] bg-[#F5B84B]/10 rounded-full px-3 py-1 mb-6">
           Industry Insights
         </span>
-        <h1 className="text-4xl md:text-5xl font-serif text-white max-w-3xl leading-tight">
+        <h1 className="text-4xl md:text-5xl font-serif max-w-3xl leading-tight"
+            style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
           {data.heroHeadline}
         </h1>
         <p className="text-lg text-gray-400 max-w-2xl mt-4 leading-relaxed">
@@ -67,7 +68,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       <section className="bg-[#080808] py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <p className="text-xs uppercase tracking-[0.15em] text-gray-500 mb-3">The data</p>
-          <h2 className="text-3xl font-serif text-white mb-3">The problem in numbers</h2>
+          <h2 className="text-3xl font-serif mb-3" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>The problem in numbers</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
             {data.statCards.map((card, i) => (
               <div key={i} className="bg-[#161616] border border-white/[0.12] rounded-2xl p-7">
@@ -87,7 +88,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       <section className="bg-[#0A0A0A] py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <p className="text-xs uppercase tracking-[0.15em] text-gray-500 mb-3">Trend</p>
-          <h2 className="text-3xl font-serif text-white mb-1">{data.barChart1.title}</h2>
+          <h2 className="text-3xl font-serif mb-1" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{data.barChart1.title}</h2>
           <p className="text-gray-400 text-base mb-8">{data.barChart1.subtitle}</p>
           <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-6">
             <div className="h-[300px]">
@@ -114,7 +115,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       <section className="bg-[#080808] py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <p className="text-xs uppercase tracking-[0.15em] text-gray-500 mb-3">Rising bar</p>
-          <h2 className="text-3xl font-serif text-white mb-1">{data.barChart2.title}</h2>
+          <h2 className="text-3xl font-serif mb-1" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{data.barChart2.title}</h2>
           <p className="text-gray-400 text-base mb-8">{data.barChart2.subtitle}</p>
           <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-6">
             <div className="h-[300px]">
@@ -141,7 +142,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       <section className="bg-[#0A0A0A] py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <p className="text-xs uppercase tracking-[0.15em] text-gray-500 mb-3">The cost of silence</p>
-          <h2 className="text-3xl font-serif text-white mb-1">{data.donut.title}</h2>
+          <h2 className="text-3xl font-serif mb-1" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{data.donut.title}</h2>
           <p className="text-gray-400 text-base mb-8">{data.donut.subtitle}</p>
           <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-6">
             <div className="flex flex-col md:flex-row items-center gap-8">
@@ -192,7 +193,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       <section className="bg-[#080808] py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <p className="text-xs uppercase tracking-[0.15em] text-gray-500 mb-3">Expectations</p>
-          <h2 className="text-3xl font-serif text-white mb-8">{data.responseExpectation.title}</h2>
+          <h2 className="text-3xl font-serif mb-8" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{data.responseExpectation.title}</h2>
           <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-6">
             <div className="h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -227,7 +228,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       <section className="bg-[#111111] py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <p className="text-xs uppercase tracking-[0.15em] text-gray-500 mb-3">The fix</p>
-          <h2 className="text-3xl font-serif text-white mb-10">
+          <h2 className="text-3xl font-serif mb-10" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
             How Ominvo fixes it for {data.name}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -250,7 +251,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
       {/* SECTION 8 — CTA */}
       <section className="bg-[#0A0A0A] py-24 px-4 text-center">
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-3xl font-serif text-white">{data.ctaHeadline}</h2>
+          <h2 className="text-3xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{data.ctaHeadline}</h2>
           <p className="text-base text-gray-400 mt-3">{data.ctaSubline}</p>
           <a
             href="/waitlist"

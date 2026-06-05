@@ -126,7 +126,7 @@ export default function WaitlistForm() {
         {formState === 'success_beta' && (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
             <CheckCircle2 size={48} className="text-[#F5B84B]" />
-            <h1 className="text-2xl font-serif text-white">You&apos;re in the beta.</h1>
+            <h1 className="text-2xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>You&apos;re in the beta.</h1>
             <p className="text-sm text-gray-400">
               We&apos;ll reach out before July 23rd with everything you need to get started. Keep
               building something great.
@@ -139,7 +139,7 @@ export default function WaitlistForm() {
         {formState === 'success_launch' && (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
             <Clock size={48} className="text-[#F5B84B]" />
-            <h1 className="text-2xl font-serif text-white">You&apos;re on the launch list.</h1>
+            <h1 className="text-2xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>You&apos;re on the launch list.</h1>
             <p className="text-sm text-gray-400">
               The 20 beta spots filled up, but you&apos;re first in line when we open to everyone.
               We&apos;ll email you before public launch with early access and beta pricing.
@@ -194,7 +194,7 @@ export default function WaitlistForm() {
         {formState === 'already_registered' && (
           <div className="flex flex-col items-center gap-4 py-4 text-center">
             <Star size={48} className="text-[#F5B84B]" />
-            <h1 className="text-2xl font-serif text-white">You&apos;re already on the list.</h1>
+            <h1 className="text-2xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>You&apos;re already on the list.</h1>
             <p className="text-sm text-gray-400">
               We already have your details. We&apos;ll be in touch before launch.
             </p>
@@ -208,7 +208,7 @@ export default function WaitlistForm() {
               <span className="inline-block text-xs font-medium text-[#F5B84B] bg-[#F5B84B]/10 rounded-full px-3 py-1 mb-3">
                 Private Beta
               </span>
-              <h1 className="text-2xl font-serif text-white mb-2">
+              <h1 className="text-2xl font-serif mb-2" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
                 Get early access to Ominvo
               </h1>
               <p className="text-sm text-gray-400">

@@ -128,7 +128,7 @@ export default function PricingClient() {
             <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-3">
               Compare
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl text-white mb-3">
+            <h2 className="font-serif text-3xl sm:text-4xl mb-3" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
               Every feature, side by side.
             </h2>
             <p className="text-gray-400 text-sm sm:text-base">
@@ -252,7 +252,7 @@ export default function PricingClient() {
             <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-3">
               Get Started
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl text-white">
+            <h2 className="font-serif text-3xl sm:text-4xl" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
               Up and running in 3 steps.
             </h2>
           </div>
@@ -287,7 +287,7 @@ export default function PricingClient() {
             <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-3">
               Questions
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl text-white">
+            <h2 className="font-serif text-3xl sm:text-4xl" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
               Common questions.
             </h2>
           </div>
@@ -324,7 +324,7 @@ export default function PricingClient() {
       {/* FINAL CTA */}
       <section className="px-4 sm:px-6 md:px-12 py-20 sm:py-28">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-white mb-5">
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl mb-5" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
             Ready to take control of your reviews?
           </h2>
           <p className="text-gray-400 text-base sm:text-lg mb-10">

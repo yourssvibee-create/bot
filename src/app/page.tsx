@@ -50,10 +50,11 @@ export default function Home() {
             <p className="font-sans text-xs tracking-[0.2em] uppercase text-[#F5B84B] font-medium mb-8">
               AI REVIEW MANAGEMENT · BETA LAUNCHING JULY 23
             </p>
-            <h1 className="font-serif text-5xl md:text-7xl font-bold leading-tight">
+            <h1 className="font-serif text-4xl md:text-5xl font-bold leading-tight"
+                style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
               Every review answered.
               <br />
-              <span className="text-white/70">Every customer won back.</span>
+              <span style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', opacity: 0.7 }}>Every customer won back.</span>
             </h1>
             <p className="font-sans text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mt-6 leading-relaxed">
               Ominvo watches your Google reviews around the clock, drafts AI replies in your voice, and posts them in one click. Built for salons, restaurants, gyms, and dentists.
