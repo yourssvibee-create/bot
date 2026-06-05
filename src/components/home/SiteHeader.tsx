@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { ChevronDown, Menu, X } from 'lucide-react'
 
 export default function SiteHeader() {
@@ -145,6 +146,9 @@ export default function SiteHeader() {
             <a href="/pricing" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
               Pricing
             </a>
+            <Link href="/roi-calculator" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
+              ROI
+            </Link>
             <a href="#faq" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
               FAQ
             </a>
@@ -205,6 +209,9 @@ export default function SiteHeader() {
             <a href="/pricing" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
               Pricing
             </a>
+            <Link href="/roi-calculator" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
+              ROI
+            </Link>
             <a href="#faq" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
               FAQ
             </a>
