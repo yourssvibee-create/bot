@@ -7,7 +7,7 @@ excerpt: "An At-Risk tab in admin that quietly didn't work for the first 30 days
 tags: ["supabase", "rls", "admin"]
 ---
 
-The admin dashboard has an At-Risk tab. It's supposed to show users who haven't opened the app in 7+ days — the leading indicator of churn before churn actually happens. It's been there since Day 19.
+The admin dashboard has an At-Risk tab. It's supposed to show users who haven't opened the app in 7+ days — the leading indicator of [churn before churn actually happens](/roi-calculator). It's been there since Day 19.
 
 It didn't work.
 
@@ -76,11 +76,11 @@ That's the entire route. No JSON response, no body. 204 means "I did the thing, 
 
 Three things, in descending order of importance.
 
-The first is that **a feature with no write path is worse than no feature at all.** The At-Risk tab existed for thirty days. Every time I opened admin and glanced at it, my brain registered "yep, the at-risk system is in place" — and moved on. The tab was lying to me by being there. If it hadn't existed, I'd have built it on Day 19 when I needed it. Instead I had a placebo for a month. The cost wasn't the code; the cost was the false sense of completeness.
+The first is that **a feature with no write path is worse than no feature at all.** The At-Risk tab existed for thirty days. Every time I opened admin and glanced at it, my brain registered "yep, the at-risk system is in place" — and moved on. The tab was lying to me by being there. If it hadn't existed, I'd have built it on Day 19 when I needed it. Instead I had a placebo for a month. The cost wasn't the code; the cost was the false sense of completeness. The [product itself](/pricing) ships every day; the supporting tools have to ship too.
 
 The second is that **fire-and-forget is a real design pattern, not laziness.** There's a strong urge as a non-coder building a SaaS to make every action robust — retries, error handling, user-facing feedback, telemetry. For most things that's right. For analytics-grade signals where individual misses don't matter, the right move is the cheap one. If the ping fails, the user is still logged in, still using the product, and tomorrow's ping will succeed. The aggregate signal stays clean.
 
-The third is that **RLS is a gift if you build for it.** The reason this fix took forty lines instead of four hundred is that the existing "users can update their own row" policy already permitted exactly what I needed. I didn't add a policy, didn't elevate permissions, didn't escalate to service-role. I used the security model that was already there. Every time I reach for service-role first, I'm leaving a foot-gun for future me. Every time I let RLS do the work, the code gets smaller.
+The third is that **[RLS is a gift if you build for it](/security).** The reason this fix took forty lines instead of four hundred is that the existing "users can update their own row" policy already permitted exactly what I needed. I didn't add a policy, didn't elevate permissions, didn't escalate to service-role. I used the security model that was already there. Every time I reach for service-role first, I'm leaving a foot-gun for future me. Every time I let RLS do the work, the code gets smaller.
 
 ---
 

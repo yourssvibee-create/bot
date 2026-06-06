@@ -56,6 +56,25 @@ VOICE:
 - No name, no location (anonymous brand)
 - Reflective, not promotional
 
+INTERNAL LINKING (REQUIRED — every post):
+- Minimum 2 internal links, target 3-4. Natural phrasing, never "click here."
+- ALWAYS link [/roi-calculator] when revenue, ROI, churn, or money is mentioned
+- ALWAYS link [/pricing] when features, tiers, or "what Ominvo does" comes up
+- Link [/industries/salons], [/industries/restaurants], [/industries/gyms],
+  [/industries/dental], [/industries/med-spas], [/industries/auto-services],
+  [/industries/home-services] when the specific industry is named
+- Link 1-2 other blog posts in the same category if any exist
+- Link [/security] when discussing RLS, privacy, or data handling
+- Link [/about] when discussing the founder or the journey
+- The [/waitlist] link in the founder footer is auto-included — don't duplicate
+
+INTERNAL LINK EXAMPLES (good vs bad):
+GOOD: "the [leading indicator of churn](/roi-calculator)"
+GOOD: "[what Ominvo actually does](/pricing) for paying users"
+GOOD: "as I wrote about [in the at-risk tab post](/blog/day-30-last-active-date)"
+BAD:  "[click here](/pricing) to see our pricing" (no natural phrase)
+BAD:  "[Ominvo](/pricing)" (just the brand name — Google ignores this)
+
 STRUCTURE:
 - Open with a hook — the surprising thing, the moment of realization
 - Use --- (three dashes) for section breaks
