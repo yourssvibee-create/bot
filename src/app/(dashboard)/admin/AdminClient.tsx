@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Loader2, Check, XCircle } from 'lucide-react'
 
 type User = {
@@ -24,6 +24,14 @@ type TierEvent = {
   created_at: string
 }
 
+type RevenueData = {
+  mrr: number
+  arpu: number
+  totalPaying: number
+  breakdown: { chad: number; gigachad: number; unknown: number }
+  fetchedAt: string
+}
+
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
 type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue'
 
@@ -45,8 +53,23 @@ export default function AdminClient({
   const [users, setUsers] = useState<User[]>(initialUsers)
   const [rowState, setRowState] = useState<Map<string, RowState>>(new Map())
   const [activeTab, setActiveTab] = useState<Tab>('customers')
+  const [revenueData, setRevenueData] = useState<RevenueData | null>(null)
+  const [revenueLoading, setRevenueLoading] = useState(false)
+  const [revenueError, setRevenueError] = useState<string | null>(null)
 
   const userMap = new Map(users.map(u => [u.id, u]))
+
+  // Fetch revenue data once when the tab is first opened
+  useEffect(() => {
+    if (activeTab !== 'revenue' || revenueData !== null || revenueLoading) return
+    setRevenueLoading(true)
+    setRevenueError(null)
+    fetch('/api/admin/revenue')
+      .then(res => res.ok ? res.json() : res.json().then(d => Promise.reject(d.error ?? 'Error')))
+      .then((data: RevenueData) => setRevenueData(data))
+      .catch(err => setRevenueError(typeof err === 'string' ? err : 'Failed to load revenue data'))
+      .finally(() => setRevenueLoading(false))
+  }, [activeTab, revenueData, revenueLoading])
 
   async function handleTierChange(userId: string, newTier: string, prevTier: string) {
     setUsers(prev => prev.map(u => u.id === userId ? { ...u, subscription_tier: newTier } : u))
@@ -333,10 +356,89 @@ export default function AdminClient({
   }
 
   function renderRevenue() {
+    if (revenueLoading) {
+      return (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 size={24} className="text-gray-400 animate-spin" />
+        </div>
+      )
+    }
+
+    if (revenueError) {
+      return (
+        <div className="bg-white/5 border border-red-500/20 rounded-2xl p-8 text-center">
+          <XCircle size={20} className="text-red-400 mx-auto mb-2" />
+          <p className="text-red-400 text-sm">{revenueError}</p>
+        </div>
+      )
+    }
+
+    if (!revenueData) return null
+
+    const { mrr, arpu, totalPaying, breakdown, fetchedAt } = revenueData
+
     return (
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center">
-        <p className="text-lg font-semibold text-white mb-2">Revenue Analytics</p>
-        <p className="text-gray-400 text-sm">MRR tracking and Stripe revenue data — available after beta launch.</p>
+      <div>
+        {/* Top stat cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          {[
+            { label: 'MRR', value: `$${mrr.toLocaleString()}`, gold: true },
+            { label: 'Paying Users', value: totalPaying, gold: false },
+            { label: 'ARPU', value: `$${arpu}`, gold: false },
+            { label: 'Chad Subs', value: breakdown.chad, gold: true },
+          ].map(({ label, value, gold }) => (
+            <div key={label} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{label}</p>
+              <p className={`text-2xl font-semibold ${gold ? 'text-[#F5B84B]' : 'text-white'}`}>{value}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Plan breakdown */}
+        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden mb-4">
+          <div className="px-4 py-3 bg-white/[0.07]">
+            <p className="text-xs text-gray-400 uppercase tracking-wide">Plan Breakdown</p>
+          </div>
+          {[
+            { label: 'Noob (Free)', count: null, mrr: 0, note: 'free forever' },
+            { label: 'Chad ($30/mo)', count: breakdown.chad, mrr: breakdown.chad * 30, note: null },
+            { label: 'GigaChad ($99/mo)', count: breakdown.gigachad, mrr: breakdown.gigachad * 99, note: null },
+          ].map(({ label, count, mrr: planMrr, note }, i, arr) => (
+            <div
+              key={label}
+              className={`flex items-center justify-between px-4 py-3 text-sm ${i < arr.length - 1 ? 'border-b border-white/5' : ''}`}
+            >
+              <span className="text-gray-300">{label}</span>
+              <div className="flex items-center gap-6">
+                {count !== null && (
+                  <span className="text-gray-400 text-xs">{count} sub{count !== 1 ? 's' : ''}</span>
+                )}
+                {note && <span className="text-gray-500 text-xs italic">{note}</span>}
+                <span className={`font-semibold text-sm w-16 text-right ${planMrr > 0 ? 'text-[#F5B84B]' : 'text-gray-500'}`}>
+                  {planMrr > 0 ? `$${planMrr}/mo` : '—'}
+                </span>
+              </div>
+            </div>
+          ))}
+          {/* Total row */}
+          <div className="flex items-center justify-between px-4 py-3 bg-white/[0.04] border-t border-white/10">
+            <span className="text-white font-medium text-sm">Total MRR</span>
+            <span className="text-[#F5B84B] font-bold text-lg">${mrr.toLocaleString()}/mo</span>
+          </div>
+        </div>
+
+        {/* Last refreshed */}
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-gray-600">
+            Live from Stripe · Last fetched {new Date(fetchedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+          </p>
+          <button
+            onClick={() => { setRevenueData(null); setRevenueError(null) }}
+            className="text-xs text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
     )
   }
