@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Loader2, Check, XCircle } from 'lucide-react'
+import { useState, useEffect, type ReactElement } from 'react'
+import { Loader2, Check, XCircle, Database, CreditCard, Mail, Zap, RefreshCw, Activity } from 'lucide-react'
 
 type User = {
   id: string
@@ -32,8 +32,30 @@ type RevenueData = {
   fetchedAt: string
 }
 
+type HealthStatus = 'ok' | 'degraded' | 'down'
+type HealthEntry = {
+  id: string
+  service: string
+  status: HealthStatus
+  response_time_ms: number | null
+  checked_at: string
+}
+type HealthData = {
+  services: {
+    service: string
+    status: HealthStatus
+    response_time_ms: number | null
+    checked_at: string | null
+    uptime_24h: number
+    uptime_90d: number
+  }[]
+  overallStatus: HealthStatus
+  recentLogs: HealthEntry[]
+  fetchedAt: string
+}
+
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -41,6 +63,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'tier_movements', label: 'Tier Movements' },
   { id: 'at_risk', label: 'At-Risk' },
   { id: 'revenue', label: 'Revenue' },
+  { id: 'health', label: 'Health' },
 ]
 
 export default function AdminClient({
@@ -56,6 +79,9 @@ export default function AdminClient({
   const [revenueData, setRevenueData] = useState<RevenueData | null>(null)
   const [revenueLoading, setRevenueLoading] = useState(false)
   const [revenueError, setRevenueError] = useState<string | null>(null)
+  const [healthData, setHealthData] = useState<HealthData | null>(null)
+  const [healthLoading, setHealthLoading] = useState(false)
+  const [healthError, setHealthError] = useState<string | null>(null)
 
   const userMap = new Map(users.map(u => [u.id, u]))
 
@@ -70,6 +96,26 @@ export default function AdminClient({
       .catch(err => setRevenueError(typeof err === 'string' ? err : 'Failed to load revenue data'))
       .finally(() => setRevenueLoading(false))
   }, [activeTab, revenueData, revenueLoading])
+
+  // Fetch health data once when the tab is first opened (uses public /api/status — no admin auth needed)
+  useEffect(() => {
+    if (activeTab !== 'health' || healthData !== null || healthLoading) return
+    setHealthLoading(true)
+    setHealthError(null)
+    fetch('/api/status')
+      .then(res => res.ok ? res.json() : res.json().then(d => Promise.reject(d.error ?? 'Error')))
+      .then((data: { overallStatus: HealthStatus; services: HealthData['services']; fetched_at: string }) =>
+        setHealthData({
+          services: data.services,
+          overallStatus: data.overallStatus,
+          recentLogs: [],
+          // Note: raw logs require /api/admin/health-logs — Day 33
+          fetchedAt: data.fetched_at,
+        })
+      )
+      .catch(err => setHealthError(typeof err === 'string' ? err : 'Failed to load health data'))
+      .finally(() => setHealthLoading(false))
+  }, [activeTab, healthData, healthLoading])
 
   async function handleTierChange(userId: string, newTier: string, prevTier: string) {
     setUsers(prev => prev.map(u => u.id === userId ? { ...u, subscription_tier: newTier } : u))
@@ -443,6 +489,145 @@ export default function AdminClient({
     )
   }
 
+  function renderHealth() {
+    if (healthLoading) {
+      return (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 size={24} className="text-gray-400 animate-spin" />
+        </div>
+      )
+    }
+
+    if (healthError) {
+      return (
+        <div className="bg-white/5 border border-red-500/20 rounded-2xl p-8 text-center">
+          <XCircle size={20} className="text-red-400 mx-auto mb-2" />
+          <p className="text-red-400 text-sm">{healthError}</p>
+        </div>
+      )
+    }
+
+    if (!healthData) return null
+
+    const { services, overallStatus, fetchedAt } = healthData
+
+    const SERVICE_DISPLAY: Record<string, { label: string; icon: ReactElement }> = {
+      supabase: { label: 'Database', icon: <Database className="w-4 h-4" /> },
+      stripe: { label: 'Payments', icon: <CreditCard className="w-4 h-4" /> },
+      resend: { label: 'Email Delivery', icon: <Mail className="w-4 h-4" /> },
+      anthropic: { label: 'AI Engine', icon: <Zap className="w-4 h-4" /> },
+    }
+
+    function statusDot(s: HealthStatus): string {
+      if (s === 'ok') return 'bg-[#F5B84B]'
+      if (s === 'degraded') return 'bg-[#F59E0B]'
+      return 'bg-[#EF4444]'
+    }
+
+    function statusLabel(s: HealthStatus): string {
+      if (s === 'ok') return 'Operational'
+      if (s === 'degraded') return 'Degraded'
+      return 'Down'
+    }
+
+    const overallLabel =
+      overallStatus === 'ok' ? 'All Systems Operational' :
+      overallStatus === 'degraded' ? 'Degraded Performance' :
+      'Service Disruption'
+
+    const overallDotClass = statusDot(overallStatus)
+    const overallTextClass =
+      overallStatus === 'ok' ? 'text-[#F5B84B]' :
+      overallStatus === 'degraded' ? 'text-[#F59E0B]' :
+      'text-[#EF4444]'
+
+    return (
+      <div>
+        {/* OVERALL STATUS BANNER */}
+        <div className="flex items-center justify-between mb-5 bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3">
+          <div className="flex items-center gap-3">
+            <span className={`w-2.5 h-2.5 rounded-full ${overallDotClass}`} />
+            <span className={`font-medium text-sm ${overallTextClass}`}>{overallLabel}</span>
+            <span className="text-xs text-gray-500">
+              · Last checked {new Date(fetchedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          </div>
+          <button
+            onClick={() => { setHealthData(null); setHealthError(null) }}
+            className="text-xs text-gray-500 hover:text-gray-300 transition-colors cursor-pointer flex items-center gap-1"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Refresh
+          </button>
+        </div>
+
+        {/* SERVICE CARDS — 2×2 grid, tight admin sizing */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          {services.map(svc => {
+            const display = SERVICE_DISPLAY[svc.service]
+            if (!display) return null
+            return (
+              <div key={svc.service} className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2 text-gray-400">
+                    {display.icon}
+                    <span className="text-sm font-medium text-white">{display.label}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className={`w-2 h-2 rounded-full ${statusDot(svc.status)}`} />
+                    <span className={`text-xs font-medium ${
+                      svc.status === 'ok' ? 'text-[#F5B84B]' :
+                      svc.status === 'degraded' ? 'text-[#F59E0B]' : 'text-[#EF4444]'
+                    }`}>{statusLabel(svc.status)}</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs mb-2">
+                  <span className="text-gray-500">Response</span>
+                  <span className="font-mono text-gray-300">
+                    {svc.response_time_ms != null ? `${svc.response_time_ms}ms` : '—'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-gray-400">
+                    24h: {svc.uptime_24h.toFixed(1)}%
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-gray-400">
+                    90d: {svc.uptime_90d.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* RAW LOG TABLE */}
+        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 bg-white/[0.07] flex items-center gap-2">
+            <Activity className="w-3.5 h-3.5 text-gray-400" />
+            <p className="text-xs text-gray-400 uppercase tracking-wide">Recent Health Checks</p>
+          </div>
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-white/5">
+                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Service</th>
+                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Status</th>
+                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Response Time</th>
+                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Checked At</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colSpan={4} className="px-4 py-6 text-center text-xs text-gray-600 italic">
+                  Raw log table requires /api/admin/health-logs — scheduled Day 33
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div>
       <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
@@ -466,6 +651,7 @@ export default function AdminClient({
       {activeTab === 'tier_movements' && renderTierMovements()}
       {activeTab === 'at_risk' && renderAtRisk()}
       {activeTab === 'revenue' && renderRevenue()}
+      {activeTab === 'health' && renderHealth()}
     </div>
   )
 }
