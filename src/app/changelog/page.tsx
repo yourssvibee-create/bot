@@ -1,0 +1,154 @@
+import { Instrument_Serif } from 'next/font/google'
+import SiteHeader from '@/components/home/SiteHeader'
+import SiteFooter from '@/components/home/SiteFooter'
+import SunEffect from '@/components/home/SunEffect'
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-instrument',
+})
+
+type Entry = {
+  date: string
+  day: string
+  title: string
+  changes: string[]
+}
+
+const ENTRIES: Entry[] = [
+  {
+    date: 'June 7, 2026',
+    day: 'Day 33',
+    title: 'Monitoring, social links, and bundled fixes',
+    changes: [
+      'UptimeRobot external monitoring live on /api/health',
+      'Footer social icons updated: X, Facebook, Instagram, Pinterest with correct profile URLs',
+      '/api/health auth gate removed (public endpoint, no sensitive data)',
+    ],
+  },
+  {
+    date: 'June 6, 2026',
+    day: 'Day 32',
+    title: 'Status page, admin Health tab, and social batch',
+    changes: [
+      '/status public page live with 4 service cards, uptime bars, auto-refresh',
+      '/admin Health tab (6th tab) with lazy fetch and per-service status cards',
+      '28 Canva social designs scheduled June 8–14',
+    ],
+  },
+  {
+    date: 'June 5, 2026',
+    day: 'Day 31',
+    title: 'Blog system, health monitoring, and revenue tab',
+    changes: [
+      'Blog live at /blog with MDX, 5 categories, RSS feed, syntax highlighting',
+      '/api/health worker pings 4 services, logs to service_health_log',
+      'Revenue tab in /admin shows live MRR from Stripe',
+    ],
+  },
+  {
+    date: 'June 4, 2026',
+    day: 'Day 30',
+    title: 'Heading gradients and last_active_date fix',
+    changes: [
+      'Sitewide white-to-gold heading gradient applied',
+      'Hero H1 sizes reduced across all pages',
+      'last_active_date now stamped on every dashboard load (At-Risk tab fix)',
+    ],
+  },
+  {
+    date: 'May 31, 2026',
+    day: 'Day 29',
+    title: 'ROI Calculator',
+    changes: [
+      '/roi-calculator live with industry-specific lift percentages',
+      'Transparent math, no black box',
+      'Wired into header and footer',
+    ],
+  },
+  {
+    date: 'May 30, 2026',
+    day: 'Day 28',
+    title: 'All 7 industry pages + email logo',
+    changes: [
+      'All 7 industry pages live: Salons, Restaurants, Gyms, Dental, Med Spas, Auto Services, Home Services',
+      'Logo PNG added for transactional email templates',
+    ],
+  },
+]
+
+export default function ChangelogPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main
+        className={instrumentSerif.variable}
+        style={{ '--font-serif': 'var(--font-instrument)' } as React.CSSProperties}
+      >
+        {/* HERO */}
+        <section className="relative overflow-hidden bg-[#0A0A0A] pt-24 pb-16 px-4 sm:px-6 md:px-12 text-center">
+          <SunEffect />
+          <div className="relative" style={{ zIndex: 10 }}>
+            <p className="font-sans text-xs tracking-[0.2em] uppercase text-[#F5B84B] font-medium mb-4">
+              PRODUCT UPDATES
+            </p>
+            <h1
+              className="font-serif text-5xl md:text-6xl font-bold"
+              style={{
+                background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+              }}
+            >
+              Changelog
+            </h1>
+            <p className="font-sans text-gray-400 text-lg mt-4 max-w-lg mx-auto">
+              Every update, fix, and feature shipped — in order.
+            </p>
+          </div>
+        </section>
+
+        {/* ENTRIES */}
+        <section className="bg-[#0A0A0A] py-16 px-4 sm:px-6 md:px-12">
+          <div className="max-w-2xl mx-auto">
+            {ENTRIES.map((entry, i) => (
+              <div key={entry.day} className="flex gap-6">
+                {/* Timeline spine */}
+                <div className="flex flex-col items-center">
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#F5B84B] mt-1 flex-shrink-0" />
+                  {i < ENTRIES.length - 1 && (
+                    <div className="w-px flex-1 bg-white/[0.08] mt-2 min-h-[40px]" />
+                  )}
+                </div>
+
+                {/* Content */}
+                <div className="pb-12 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="text-xs font-bold tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2.5 py-1 rounded-full">
+                      {entry.day}
+                    </span>
+                    <span className="font-sans text-xs text-gray-500">{entry.date}</span>
+                  </div>
+                  <h2 className="font-serif text-xl text-white font-semibold mb-3 leading-snug">
+                    {entry.title}
+                  </h2>
+                  <ul className="flex flex-col gap-2">
+                    {entry.changes.map((change, j) => (
+                      <li key={j} className="flex items-start gap-2.5">
+                        <span className="text-[#F5B84B]/50 mt-[3px] flex-shrink-0 text-xs leading-none">▸</span>
+                        <span className="font-sans text-sm text-gray-400 leading-relaxed">{change}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
+  )
+}

@@ -64,10 +64,10 @@ export default function SiteFooter() {
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Review Reply Playbook</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Help Center</a>
             <Link href="/status" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Status</Link>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">
+            <Link href="/changelog" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">
               Changelog
               <span className="ml-2 text-[9px] font-bold tracking-wide text-gray-300 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-full align-middle">NEW</span>
-            </a>
+            </Link>
           </div>
 
           {/* COLUMN 5 — Policies */}
