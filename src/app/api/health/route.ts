@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import Stripe from 'stripe'
 import { Resend } from 'resend'
@@ -87,14 +87,7 @@ async function checkAnthropic(): Promise<void> {
   await anthropic.models.list({ limit: 1 })
 }
 
-export async function GET(req: NextRequest) {
-  // Auth gate: only requests with the right token can trigger a log write
-  const token = req.headers.get('x-ominvo-monitor-token')
-  const expected = process.env.OMINVO_MONITOR_TOKEN
-  if (!expected || token !== expected) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
+export async function GET() {
   // Run all checks in parallel
   const results = await Promise.all([
     runCheck('supabase', checkSupabase),
