@@ -1,10 +1,12 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
+import { isSafeRedirect } from '@/lib/safe-redirect'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
+  const redirectTo = isSafeRedirect(searchParams.get('redirectTo'))
 
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=auth_failed`)
@@ -40,6 +42,9 @@ export async function GET(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
   if (user) {
+    if (redirectTo) {
+      return NextResponse.redirect(`${origin}${redirectTo}`)
+    }
     const { data: profile } = await supabase
       .from('users')
       .select('business_name')

@@ -7,7 +7,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import { createClient } from '@/lib/supabase/client'
 
-export default function LoginForm() {
+export default function LoginForm({ redirectTo }: { redirectTo?: string | null }) {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -65,7 +65,11 @@ export default function LoginForm() {
         .select('business_name')
         .eq('id', user.id)
         .single()
-      router.push(profile?.business_name ? '/dashboard' : '/onboarding')
+      if (redirectTo) {
+        router.push(redirectTo)
+      } else {
+        router.push(profile?.business_name ? '/dashboard' : '/onboarding')
+      }
     } else {
       router.push('/onboarding')
     }
@@ -86,9 +90,11 @@ export default function LoginForm() {
           type="button"
           onClick={() => {
             const supabase = createClient()
+            const callbackUrl = new URL('/auth/callback', window.location.origin)
+            if (redirectTo) callbackUrl.searchParams.set('redirectTo', redirectTo)
             supabase.auth.signInWithOAuth({
               provider: 'google',
-              options: { redirectTo: `${window.location.origin}/auth/callback` },
+              options: { redirectTo: callbackUrl.toString() },
             })
           }}
           className="w-full flex items-center justify-center gap-3 rounded-lg bg-white text-black font-medium text-sm px-4 py-3 hover:bg-gray-100 transition-colors mb-6"
