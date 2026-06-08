@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getAllPostsMeta } from '@/lib/blog'
+import { getAllArticlePaths } from '@/lib/help'
+import { HELP_CATEGORIES, type HelpCategory } from '@/lib/help-types'
 
 const SITE_URL = 'https://ominvo.com'
 
@@ -139,5 +141,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }))
 
-  return [...staticPages, ...blogPosts]
+  // Help center static entries
+  const helpStatic: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/help`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    },
+    ...(Object.keys(HELP_CATEGORIES) as HelpCategory[]).map(cat => ({
+      url: `${SITE_URL}/help/${cat}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ]
+
+  // Dynamic help article URLs from MDX files in content/help/
+  const helpArticles: MetadataRoute.Sitemap = getAllArticlePaths().map(({ category, slug }) => ({
+    url: `${SITE_URL}/help/${category}/${slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly' as const,
+    priority: 0.5,
+  }))
+
+  return [...staticPages, ...blogPosts, ...helpStatic, ...helpArticles]
 }
