@@ -54,6 +54,21 @@ type HealthData = {
   fetchedAt: string
 }
 
+interface HealthLogRow {
+  id: string
+  service: 'supabase' | 'stripe' | 'resend' | 'anthropic'
+  status: 'ok' | 'degraded' | 'down'
+  response_time_ms: number | null
+  error_message: string | null
+  checked_at: string
+}
+interface HealthLogsResponse {
+  logs: HealthLogRow[]
+  count: number
+  filters: { limit: number; service: string | null; status: string | null; since: string | null }
+  fetchedAt: string
+}
+
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
 type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health'
 
@@ -65,6 +80,19 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'revenue', label: 'Revenue' },
   { id: 'health', label: 'Health' },
 ]
+
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime()
+  const s = Math.floor(diff / 1000)
+  if (s < 10) return 'Just now'
+  if (s < 60) return `${s}s ago`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m} min ago`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}h ago`
+  const d = Math.floor(h / 24)
+  return `${d}d ago`
+}
 
 export default function AdminClient({
   users: initialUsers,
@@ -82,6 +110,13 @@ export default function AdminClient({
   const [healthData, setHealthData] = useState<HealthData | null>(null)
   const [healthLoading, setHealthLoading] = useState(false)
   const [healthError, setHealthError] = useState<string | null>(null)
+  const [logsData, setLogsData] = useState<HealthLogsResponse | null>(null)
+  const [logsLoading, setLogsLoading] = useState(false)
+  const [logsError, setLogsError] = useState<string | null>(null)
+  const [logsServiceFilter, setLogsServiceFilter] = useState<string>('all')
+  const [logsStatusFilter, setLogsStatusFilter] = useState<string>('all')
+  const [logsLimit, setLogsLimit] = useState<number>(100)
+  const [logsRange, setLogsRange] = useState<'1h' | '6h' | '24h' | 'all'>('6h')
 
   const userMap = new Map(users.map(u => [u.id, u]))
 
@@ -116,6 +151,44 @@ export default function AdminClient({
       .catch(err => setHealthError(typeof err === 'string' ? err : 'Failed to load health data'))
       .finally(() => setHealthLoading(false))
   }, [activeTab, healthData, healthLoading])
+
+  async function loadHealthLogs() {
+    setLogsLoading(true)
+    setLogsError(null)
+    try {
+      const params = new URLSearchParams()
+      params.set('limit', String(logsLimit))
+      if (logsServiceFilter !== 'all') params.set('service', logsServiceFilter)
+      if (logsStatusFilter !== 'all') params.set('status', logsStatusFilter)
+      if (logsRange !== 'all') {
+        const rangeMs: Record<string, number> = { '1h': 3.6e6, '6h': 2.16e7, '24h': 8.64e7 }
+        const ms = rangeMs[logsRange]
+        if (ms) params.set('since', new Date(Date.now() - ms).toISOString())
+      }
+      const res = await fetch(`/api/admin/health-logs?${params.toString()}`)
+      if (!res.ok) throw new Error(`Failed: ${res.status}`)
+      const json = await res.json()
+      setLogsData(json)
+    } catch (e) {
+      setLogsError(e instanceof Error ? e.message : 'Failed to load logs')
+    } finally {
+      setLogsLoading(false)
+    }
+  }
+
+  // Load logs when Health tab first opened
+  useEffect(() => {
+    if (activeTab !== 'health' || logsData !== null || logsLoading) return
+    loadHealthLogs()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, logsData, logsLoading])
+
+  // Reload when filters change (only after initial load)
+  useEffect(() => {
+    if (activeTab !== 'health' || logsData === null) return
+    loadHealthLogs()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [logsServiceFilter, logsStatusFilter, logsLimit, logsRange])
 
   async function handleTierChange(userId: string, newTier: string, prevTier: string) {
     setUsers(prev => prev.map(u => u.id === userId ? { ...u, subscription_tier: newTier } : u))
@@ -606,23 +679,130 @@ export default function AdminClient({
             <Activity className="w-3.5 h-3.5 text-gray-400" />
             <p className="text-xs text-gray-400 uppercase tracking-wide">Recent Health Checks</p>
           </div>
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-white/5">
-                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Service</th>
-                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Status</th>
-                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Response Time</th>
-                <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Checked At</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-xs text-gray-600 italic">
-                  Raw log table requires /api/admin/health-logs — scheduled Day 33
-                </td>
-              </tr>
-            </tbody>
-          </table>
+
+          {/* Filter row */}
+          <div className="px-4 py-3 border-b border-white/5 flex flex-wrap gap-3 items-center">
+            <select
+              value={logsRange}
+              onChange={e => setLogsRange(e.target.value as '1h' | '6h' | '24h' | 'all')}
+              className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors"
+            >
+              <option value="1h">Last 1h</option>
+              <option value="6h">Last 6h</option>
+              <option value="24h">Last 24h</option>
+              <option value="all">All time</option>
+            </select>
+            <select
+              value={logsServiceFilter}
+              onChange={e => setLogsServiceFilter(e.target.value)}
+              className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors"
+            >
+              <option value="all">All services</option>
+              <option value="supabase">Supabase</option>
+              <option value="stripe">Stripe</option>
+              <option value="resend">Resend</option>
+              <option value="anthropic">Anthropic</option>
+            </select>
+            <select
+              value={logsStatusFilter}
+              onChange={e => setLogsStatusFilter(e.target.value)}
+              className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors"
+            >
+              <option value="all">All statuses</option>
+              <option value="ok">OK</option>
+              <option value="degraded">Degraded</option>
+              <option value="down">Down</option>
+            </select>
+            <select
+              value={logsLimit}
+              onChange={e => setLogsLimit(Number(e.target.value))}
+              className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors"
+            >
+              <option value={50}>50 rows</option>
+              <option value={100}>100 rows</option>
+              <option value={200}>200 rows</option>
+            </select>
+            <button
+              onClick={() => loadHealthLogs()}
+              disabled={logsLoading}
+              className="px-3 py-1.5 text-xs bg-[#F5B84B] text-black font-medium rounded-lg hover:bg-[#F5B84B]/90 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Refresh
+            </button>
+          </div>
+
+          {logsLoading && (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 size={18} className="text-gray-400 animate-spin" />
+            </div>
+          )}
+          {!logsLoading && logsError && (
+            <div className="px-4 py-4 flex items-center gap-2 text-sm text-red-400">
+              <XCircle size={14} />
+              <span>{logsError}</span>
+            </div>
+          )}
+          {!logsLoading && !logsError && logsData && logsData.logs.length === 0 && (
+            <p className="px-4 py-8 text-center text-sm text-gray-500">No logs match these filters.</p>
+          )}
+          {!logsLoading && !logsError && logsData && logsData.logs.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px]">
+                <thead>
+                  <tr className="border-b border-white/5">
+                    <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Time</th>
+                    <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Service</th>
+                    <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Status</th>
+                    <th className="text-right text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Response</th>
+                    <th className="text-left text-xs text-gray-500 uppercase tracking-wide px-4 py-2">Error</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {logsData.logs.map((log, i) => {
+                    const isLast = i === logsData.logs.length - 1
+                    const rtMs = log.response_time_ms
+                    const rtColor = rtMs === null ? 'text-gray-500' : rtMs <= 500 ? 'text-green-400' : rtMs <= 2000 ? 'text-[#F5B84B]' : 'text-red-400'
+                    const dotColor = log.status === 'ok' ? 'bg-[#16A34A]' : log.status === 'degraded' ? 'bg-[#F5B84B]' : 'bg-[#DC2626]'
+                    const textColor = log.status === 'ok' ? 'text-green-500' : log.status === 'degraded' ? 'text-[#F5B84B]' : 'text-[#DC2626]'
+                    const statusLabel = log.status === 'ok' ? 'OK' : log.status === 'degraded' ? 'Degraded' : 'Down'
+                    const truncErr = log.error_message
+                      ? log.error_message.length > 60 ? log.error_message.slice(0, 60) + '…' : log.error_message
+                      : null
+                    return (
+                      <tr key={log.id} className={`hover:bg-white/[0.03] transition-colors ${isLast ? '' : 'border-b border-white/5'}`}>
+                        <td className="px-4 py-2 text-xs text-gray-300 whitespace-nowrap" title={log.checked_at}>
+                          {timeAgo(log.checked_at)}
+                        </td>
+                        <td className="px-4 py-2 text-xs text-gray-200">
+                          {log.service.charAt(0).toUpperCase() + log.service.slice(1)}
+                        </td>
+                        <td className="px-4 py-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+                            <span className={`text-xs font-medium ${textColor}`}>{statusLabel}</span>
+                          </div>
+                        </td>
+                        <td className={`px-4 py-2 text-xs font-mono text-right ${rtColor}`}>
+                          {rtMs !== null ? `${rtMs} ms` : '—'}
+                        </td>
+                        <td className="px-4 py-2 text-xs text-gray-400" title={log.error_message ?? undefined}>
+                          {truncErr ?? '—'}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {logsData && (
+            <div className="px-4 py-2 border-t border-white/5">
+              <p className="text-xs text-gray-600">
+                Showing {logsData.logs.length} entries · Range: {logsRange === 'all' ? 'all' : `last ${logsRange}`} · Fetched {timeAgo(logsData.fetchedAt)}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     )
