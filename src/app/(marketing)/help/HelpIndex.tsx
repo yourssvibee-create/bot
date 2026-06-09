@@ -23,7 +23,7 @@ type Props = {
   featuredArticles: HelpArticleMeta[]
 }
 
-export default function HelpIndexClient({ articleCounts, featuredArticles }: Props) {
+export default function HelpIndex({ articleCounts, featuredArticles }: Props) {
   return (
     <>
       {/* Category grid */}

@@ -4,7 +4,7 @@ import SiteFooter from '@/components/home/SiteFooter'
 import SunEffect from '@/components/home/SunEffect'
 import { getArticlesByCategory, getFeaturedArticles } from '@/lib/help'
 import { HELP_CATEGORIES, type HelpCategory } from '@/lib/help-types'
-import HelpIndexClient from './HelpIndexClient'
+import HelpIndex from './HelpIndex'
 
 export const metadata: Metadata = {
   title: 'Help center — Ominvo',
@@ -64,7 +64,7 @@ export default function HelpIndexPage() {
         </div>
       </section>
 
-      <HelpIndexClient articleCounts={articleCounts} featuredArticles={featuredArticles} />
+      <HelpIndex articleCounts={articleCounts} featuredArticles={featuredArticles} />
 
       <SiteFooter />
     </div>
