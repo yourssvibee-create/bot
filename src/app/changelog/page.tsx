@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 10, 2026',
+    day: 'Day 36',
+    title: 'Help Center complete — 6 articles, thumbs feedback wired',
+    changes: [
+      '6 Help Center articles added: integrations (connecting GBP, Meta roadmap, webhooks & API) + account-and-security (changing password, data deletion, who can see your data)',
+      'HelpIndexClient.tsx renamed to HelpIndex.tsx (naming fix)',
+      'help_feedback table added to Supabase',
+      'New /api/help/feedback endpoint — unauthenticated, rate-limited, persists thumbs y/n votes',
+      'ArticleFooter thumbs buttons now fire-and-forget POST on click',
+    ],
+  },
+  {
     date: 'June 9, 2026',
     day: 'Day 35',
     title: 'Help Center content expansion and auth redirect sweep',
