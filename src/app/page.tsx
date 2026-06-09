@@ -388,7 +388,7 @@ export default function Home() {
                 <Zap size={22} className="text-[#F5B84B] mb-4" />
                 <h3 className="text-white font-semibold text-base mb-2">AI replies in your voice</h3>
                 <p className="text-gray-400 text-sm leading-relaxed">
-                  Claude AI reads the review, understands the context, and drafts a reply that sounds like you wrote it — not a robot. Personalised, professional, and ready to post. Edit anything or post straight away.
+                  AI reads the review, understands the context, and drafts a reply that sounds like you wrote it — not a robot. Personalised, professional, and ready to post. Edit anything or post straight away.
                 </p>
                 <div className="border-t border-white/5 mt-5 pt-4 flex items-center gap-2">
                   <span className="text-[#F5B84B] font-bold text-lg font-serif">8–12 sec</span>

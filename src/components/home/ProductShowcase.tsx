@@ -104,7 +104,7 @@ export default function ProductShowcase() {
               <p className="text-xs uppercase tracking-[0.15em] text-purple-400 mb-2">AI REPLIES</p>
               <h3 className="font-serif text-xl text-white mb-2">Replies that sound like you.</h3>
               <p className="text-gray-400 text-sm leading-relaxed">
-                Claude AI reads the full review context and drafts a personalised reply in your voice — not a generic template. Post in one click or edit in seconds.
+                AI reads the full review context and drafts a personalised reply in your voice — not a generic template. Post in one click or edit in seconds.
               </p>
             </div>
           </div>

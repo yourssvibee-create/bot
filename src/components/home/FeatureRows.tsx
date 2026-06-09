@@ -105,7 +105,7 @@ export default function FeatureRows() {
               Replies that sound like you. Ready in 10 seconds.
             </h3>
             <p className="text-gray-400 text-base leading-relaxed mb-6">
-              Claude AI reads the review, understands the context — complaint, compliment, or question — and writes a reply in your tone. It references specific details from the review, not a generic template. Edit one word or post it straight. Either way, it takes under a minute.
+              AI reads the review, understands the context — complaint, compliment, or question — and writes a reply in your tone. It references specific details from the review, not a generic template. Edit one word or post it straight. Either way, it takes under a minute.
             </p>
             <div className="flex items-baseline gap-2">
               <span className="text-[#F5B84B] font-bold text-3xl font-serif">8–12</span>
