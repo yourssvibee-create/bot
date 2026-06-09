@@ -18,6 +18,20 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 9, 2026',
+    day: 'Day 37',
+    title: 'Annual billing toggle live + first feature landing page',
+    changes: [
+      'Pricing page: Monthly/Annual toggle added, defaults to Annual',
+      'Chad annual: $24/mo (billed $288/yr, save $72) — GigaChad annual: $79/mo (billed $948/yr, save $240)',
+      'Stripe annual price IDs created in test mode: STRIPE_CHAD_ANNUAL_PRICE_ID + STRIPE_GIGACHAD_ANNUAL_PRICE_ID',
+      'Hero badge updated: "Save 20% with annual billing — now available"',
+      'Pricing page FAQ updated with annual billing Q&A and concrete prices',
+      '/features/instant-alerts launched — first Product dropdown item with a real destination',
+      'SiteHeader: Instant Alerts href wired desktop + mobile',
+    ],
+  },
+  {
     date: 'June 10, 2026',
     day: 'Day 36',
     title: 'Help Center complete — 6 articles, thumbs feedback wired',
