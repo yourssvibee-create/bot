@@ -1,7 +1,28 @@
 'use client'
 
 import { useState, Fragment } from 'react'
+import Link from 'next/link'
 import { ChevronDown, Shield, Lock, Clock, Heart } from 'lucide-react'
+
+type Tier = 'noob' | 'chad' | 'gigachad'
+type BillingInterval = 'monthly' | 'annual'
+
+function getCTAHref(tier: Tier, preLaunch: boolean): string {
+  if (preLaunch) return '/waitlist'
+  if (tier === 'noob') return '/signup?plan=noob'
+  return `/signup?plan=${tier}`
+}
+
+function getCTALabel(tier: Tier, preLaunch: boolean): string {
+  if (preLaunch) {
+    if (tier === 'noob') return 'Join the waitlist'
+    if (tier === 'chad') return 'Join waitlist — Chad'
+    return 'Join waitlist — GigaChad'
+  }
+  if (tier === 'noob') return 'Start free'
+  if (tier === 'chad') return 'Get Chad'
+  return 'Get GigaChad'
+}
 
 type FeatureRow = {
   name: string
@@ -80,8 +101,8 @@ const FAQS: { q: string; a: string }[] = [
     a: "Noob is free forever — 10 reviews and 5 AI replies per month, no credit card required. It's the trial. Upgrade to Chad or GigaChad whenever you're ready.",
   },
   {
-    q: 'When will annual billing be available?',
-    a: "After public launch. Annual billing will save up to 33% compared to monthly. Join the waitlist to be notified when it's ready.",
+    q: 'Do you offer annual billing?',
+    a: "Yes. Switch to annual on the pricing page and save 20% compared to monthly — Chad drops to $24/mo (billed $288/yr), GigaChad drops to $79/mo (billed $948/yr). You can switch between monthly and annual from your account settings.",
   },
   {
     q: 'What payment methods do you accept?',
@@ -115,12 +136,216 @@ function FeatureCell({ value }: { value: string | boolean }) {
   return <span className="text-gray-300 text-xs sm:text-sm">{value}</span>
 }
 
-export default function PricingClient() {
+export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>('annual')
   const [compareOpen, setCompareOpen] = useState(false)
   const [openFAQ, setOpenFAQ] = useState<number | null>(null)
 
   return (
     <>
+      {/* PLAN CARDS */}
+      <section className="px-4 sm:px-6 md:px-12 py-14 sm:py-20">
+        <div className="max-w-6xl mx-auto">
+
+          {/* Billing interval toggle */}
+          <div className="flex justify-center mb-10">
+            <div className="inline-flex items-center bg-[#161616] border border-white/[0.12] rounded-full p-1">
+              <button
+                onClick={() => setBillingInterval('monthly')}
+                className={
+                  billingInterval === 'monthly'
+                    ? 'bg-[#F5B84B] text-black font-semibold rounded-full px-5 py-1.5 text-sm'
+                    : 'text-gray-400 px-5 py-1.5 text-sm hover:text-white transition-colors rounded-full'
+                }
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setBillingInterval('annual')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-sm ${
+                  billingInterval === 'annual'
+                    ? 'bg-[#F5B84B] text-black font-semibold'
+                    : 'text-gray-400 hover:text-white transition-colors'
+                }`}
+              >
+                Annual
+                <span
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                    billingInterval === 'annual'
+                      ? 'bg-black/20 text-black'
+                      : 'bg-[#F5B84B]/15 text-[#F5B84B] border border-[#F5B84B]/30'
+                  }`}
+                >
+                  Save 20%
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Cards grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 items-stretch">
+
+            {/* NOOB */}
+            <div className="bg-[#161616] border border-white/[0.12] rounded-3xl p-7 sm:p-8 flex flex-col">
+              <div className="mb-5">
+                <p className="text-white font-semibold text-xl mb-1.5">Noob</p>
+                <p className="text-gray-500 text-sm leading-relaxed">
+                  For solo owners testing the waters.
+                </p>
+              </div>
+
+              <div className="mb-6">
+                <span className="font-serif text-5xl text-white">$0</span>
+                <span className="text-gray-500 text-sm ml-1.5">/month</span>
+                <p className="text-gray-600 text-xs mt-1.5">Forever free</p>
+              </div>
+
+              <div className="border-t border-white/10 mb-6" />
+
+              <ul className="space-y-3 mb-8 flex-1">
+                {[
+                  '10 reviews per month',
+                  '5 AI replies per month',
+                  'Google reviews only',
+                  'Basic dashboard',
+                  'Email support',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-3">
+                    <span className="text-gray-600 text-sm mt-0.5">✓</span>
+                    <span className="text-gray-400 text-sm leading-relaxed">{f}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={getCTAHref('noob', preLaunch)}
+                className="block w-full text-center border border-white/20 text-white rounded-full py-3 text-sm font-medium hover:bg-white/5 transition-colors"
+              >
+                {getCTALabel('noob', preLaunch)}
+              </Link>
+            </div>
+
+            {/* CHAD — highlighted */}
+            <div className="bg-[#1a1508] border-2 border-[#F5B84B]/45 rounded-3xl p-7 sm:p-8 relative md:scale-[1.03] md:shadow-[0_0_40px_-12px_rgba(245,184,75,0.25)] flex flex-col">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#F5B84B] text-black text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">
+                Most Popular
+              </span>
+
+              <div className="mb-5">
+                <p className="text-white font-semibold text-xl mb-1.5">Chad</p>
+                <p className="text-[#F5B84B]/80 text-sm leading-relaxed">
+                  For the single-location pro.
+                </p>
+              </div>
+
+              <div className="mb-6">
+                {billingInterval === 'annual' ? (
+                  <>
+                    <span className="font-serif text-5xl text-[#F5B84B]">$24</span>
+                    <span className="text-gray-500 text-sm ml-1.5">/mo</span>
+                    <p className="text-[#F5B84B]/70 text-xs mt-1.5">Billed $288/yr · Save $72</p>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-serif text-5xl text-[#F5B84B]">$30</span>
+                    <span className="text-gray-500 text-sm ml-1.5">/month</span>
+                    <p className="text-gray-500 text-xs mt-1.5">Billed monthly. Cancel anytime.</p>
+                  </>
+                )}
+              </div>
+
+              <div className="border-t border-[#F5B84B]/20 mb-6" />
+
+              <ul className="space-y-3 mb-8 flex-1">
+                {[
+                  'Unlimited reviews',
+                  'Unlimited AI replies',
+                  'Google reviews (beta)',
+                  'Email alerts — instant',
+                  'Granular alert preferences',
+                  'Full analytics dashboard',
+                  'AI replies in your voice',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-3">
+                    <span className="text-[#F5B84B] text-sm mt-0.5">✓</span>
+                    <span className="text-gray-200 text-sm leading-relaxed">{f}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={getCTAHref('chad', preLaunch)}
+                className="block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
+              >
+                {getCTALabel('chad', preLaunch)}
+              </Link>
+            </div>
+
+            {/* GIGACHAD */}
+            <div className="bg-[#161616] border border-white/[0.12] rounded-3xl p-7 sm:p-8 relative flex flex-col">
+              <span className="absolute -top-3 right-6 bg-[#F5B84B]/10 border border-[#F5B84B]/30 text-[#F5B84B] text-xs font-semibold px-3 py-1 rounded-full">
+                Best for Teams
+              </span>
+
+              <div className="mb-5">
+                <p className="text-white font-semibold text-xl mb-1.5">GigaChad</p>
+                <p className="text-gray-500 text-sm leading-relaxed">
+                  For multi-staff teams scaling reputation.
+                </p>
+              </div>
+
+              <div className="mb-6">
+                {billingInterval === 'annual' ? (
+                  <>
+                    <span className="font-serif text-5xl text-white">$79</span>
+                    <span className="text-gray-500 text-sm ml-1.5">/mo</span>
+                    <p className="text-[#F5B84B]/70 text-xs mt-1.5">Billed $948/yr · Save $240</p>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-serif text-5xl text-white">$99</span>
+                    <span className="text-gray-500 text-sm ml-1.5">/month</span>
+                    <p className="text-gray-600 text-xs mt-1.5">Billed monthly. Cancel anytime.</p>
+                  </>
+                )}
+              </div>
+
+              <div className="border-t border-white/10 mb-6" />
+
+              <ul className="space-y-3 mb-8 flex-1">
+                {[
+                  'Everything in Chad',
+                  'Review generation (QR + SMS)',
+                  'One-tap mobile approval',
+                  'Competitor tracking',
+                  'Team accounts (3 seats)',
+                  'Monthly report card email',
+                  'AI tone learning',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-3">
+                    <span className="text-[#F5B84B]/70 text-sm mt-0.5">✓</span>
+                    <span className="text-gray-300 text-sm leading-relaxed">{f}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={getCTAHref('gigachad', preLaunch)}
+                className="block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold hover:bg-[#F5B84B]/10 transition-colors"
+              >
+                {getCTALabel('gigachad', preLaunch)}
+              </Link>
+            </div>
+          </div>
+
+          <p className="mt-12 text-center text-gray-600 text-xs px-4">
+            All plans include 14-day review history. No setup fees. Cancel any time.
+            <span className="text-gray-700 mx-2">·</span>
+            Stripe-secured payments.
+          </p>
+        </div>
+      </section>
+
       {/* FEATURE COMPARISON */}
       <section className="px-4 sm:px-6 md:px-12 py-14 sm:py-20 bg-[#080808]">
         <div className="max-w-5xl mx-auto">
