@@ -84,7 +84,7 @@ export default function SiteHeader() {
                 <div className="absolute top-full left-0 mt-1 w-56 bg-[#111111] border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden py-1">
                   {[
                     { label: 'Instant Alerts', href: '/features/instant-alerts' },
-                    { label: 'AI Replies', href: '#' },
+                    { label: 'AI Replies', href: '/features/ai-replies' },
                     { label: 'Analytics Dashboard', href: '#' },
                     { label: 'Smart Filters', href: '#' },
                     { label: 'Alert Preferences', href: '#' },
@@ -186,7 +186,7 @@ export default function SiteHeader() {
             <p className="py-3 text-sm border-b border-white/[0.04] text-gray-500 font-medium">Product</p>
             {[
               { label: 'Instant Alerts', href: '/features/instant-alerts' },
-              { label: 'AI Replies', href: '#' },
+              { label: 'AI Replies', href: '/features/ai-replies' },
               { label: 'Analytics', href: '#' },
               { label: 'Smart Filters', href: '#' },
               { label: 'Alert Preferences', href: '#' },
