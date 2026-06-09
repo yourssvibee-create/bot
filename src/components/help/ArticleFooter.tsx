@@ -30,10 +30,19 @@ export default function ArticleFooter({ prev, next, lastUpdated }: Props) {
   const [feedback, setFeedback] = useState<'thanks-yes' | 'thanks-no' | null>(null)
   const pathname = usePathname()
   const slug = pathname.split('/').pop() || ''
+  const category = pathname.split('/')[2] || ''
 
   function handleFeedback(response: 'yes' | 'no') {
     setFeedback(response === 'yes' ? 'thanks-yes' : 'thanks-no')
-    console.warn('[help] feedback:', { slug, response })
+    try {
+      fetch('/api/help/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ article_slug: slug, category, helpful: response === 'yes' }),
+      }).catch(() => {})
+    } catch {
+      // feedback failure must not break the page
+    }
   }
 
   return (
