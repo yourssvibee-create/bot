@@ -19,7 +19,7 @@ type PriceCompareBarProps = {
   items: { label: string; value: number; max: number; color?: string }[]
 }
 
-export function PriceCompareBar({ items }: PriceCompareBarProps) {
+export function PriceCompareBar({ items = [] }: PriceCompareBarProps) {
   return (
     <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-6 my-6">
       <div className="space-y-4">
@@ -52,7 +52,7 @@ type PieChartProps = {
   title?: string
 }
 
-export function PieChart({ slices, title }: PieChartProps) {
+export function PieChart({ slices = [], title }: PieChartProps) {
   const total = slices.reduce((s, sl) => s + sl.value, 0)
   let cumAngle = -Math.PI / 2
   const computed = slices.map(sl => {
@@ -101,7 +101,7 @@ type LineChartProps = {
   color?: string
 }
 
-export function LineChart({ points, title, color = '#F5B84B' }: LineChartProps) {
+export function LineChart({ points = [], title, color = '#F5B84B' }: LineChartProps) {
   const PL = 40, PR = 20, PT = 30, PB = 35
   const W = 400, H = 200
   const chartW = W - PL - PR
@@ -189,15 +189,12 @@ type CompareTableProps = {
   highlightCol?: number
 }
 
-export function CompareTable({ headers, rows, highlightCol }: CompareTableProps) {
+export function CompareTable({ headers = [], rows = [], highlightCol }: CompareTableProps) {
   return (
     <div className="bg-[#111111] border border-white/[0.08] rounded-2xl overflow-hidden w-full my-6">
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-[#1a1a1a]">
-            <th className="px-4 py-3 text-left text-xs uppercase tracking-wider text-gray-400 font-medium">
-              Feature
-            </th>
             {headers.map((h, i) => (
               <th
                 key={h}
@@ -218,7 +215,7 @@ export function CompareTable({ headers, rows, highlightCol }: CompareTableProps)
             >
               <td className="px-4 py-3 text-sm text-gray-300">{row.label}</td>
               {row.values.map((val, ci) => {
-                const isHighlight = ci === highlightCol
+                const isHighlight = ci + 1 === highlightCol
                 if (typeof val === 'boolean') {
                   return (
                     <td key={ci} className="px-4 py-3">
@@ -252,7 +249,7 @@ type StatCalloutProps = {
   stats: { value: string; label: string; sub?: string }[]
 }
 
-export function StatCallout({ stats }: StatCalloutProps) {
+export function StatCallout({ stats = [] }: StatCalloutProps) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6">
       {stats.map(({ value, label, sub }) => (
