@@ -18,6 +18,29 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 9, 2026',
+    day: 'Day 35',
+    title: 'Help Center content expansion and auth redirect sweep',
+    changes: [
+      '6 Help Center articles: billing (upgrading, cancelling, invoices) + reviews-and-replies (how AI works, editing replies, negative reviews)',
+      'Auth redirect sweep: /dashboard, /settings, /reviews now redirect to /login?redirectTo=<path>',
+      'All 4 protected routes fully wired with safe redirect',
+    ],
+  },
+  {
+    date: 'June 8, 2026',
+    day: 'Day 34',
+    title: 'Help Center foundation, open-redirect fix, and health log table',
+    changes: [
+      '/api/admin/health-logs endpoint with filters (time range, service, status, limit) + raw log table in admin Health tab',
+      'safe-redirect.ts validator — closes open-redirect attack vector on login redirectTo param',
+      '/admin redirectTo wired: signed-out users return to /admin after login',
+      'Help Center foundation: /help, /help/[category], /help/[category]/[slug] routes live',
+      '3 seed articles in getting-started category',
+      'Help Center footer link added',
+    ],
+  },
+  {
     date: 'June 7, 2026',
     day: 'Day 33',
     title: 'Monitoring, social links, and bundled fixes',
