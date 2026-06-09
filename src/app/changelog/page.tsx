@@ -19,6 +19,19 @@ type Entry = {
 const ENTRIES: Entry[] = [
   {
     date: 'June 9, 2026',
+    day: 'Day 38',
+    title: 'Annual billing wired end to end + AI Replies page',
+    changes: [
+      'Annual billing checkout wired — billingInterval param, 4-way price ID map (chad/gigachad × monthly/annual)',
+      'Webhook bug fixed — annual price IDs added to TIER_MAP, prevents incorrect tier assignment on annual subscriptions',
+      'Pricing page CTA buttons converted to onClick handlers — loading state, Stripe redirect, inline error handling',
+      '/features/ai-replies live — hero, 3-step how it works, 6 feature tiles, tier callout, final CTA',
+      'SiteHeader + SiteFooter: AI Replies and Instant Alerts links wired to real destinations',
+      'Copy audit: "AI" replaces brand name references in homepage, FeatureRows, ProductShowcase',
+    ],
+  },
+  {
+    date: 'June 9, 2026',
     day: 'Day 37',
     title: 'Annual billing toggle live + first feature landing page',
     changes: [
