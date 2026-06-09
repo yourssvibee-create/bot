@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 10, 2026',
+    day: 'Day 39',
+    title: 'MRR calculation fixed + analytics dashboard feature page',
+    changes: [
+      'Admin revenue API: all 4 Stripe price IDs moved from hardcoded strings to env vars — no code changes needed at live-mode cutover',
+      'Annual MRR fix: annual subscription amounts now divided by 12 for correct MRR contribution (was counting full $288/$948 annual amount)',
+      'Revenue amounts now read from Stripe price object directly — self-corrects if pricing changes',
+      'Annual subs now correctly increment chadCount/gigachadCount instead of falling through to unknownCount',
+      '/features/analytics-dashboard launched — rating trend, response rate, velocity, star distribution, competitor tracking (GigaChad), tier comparison',
+      'SiteHeader + SiteFooter: Analytics Dashboard nav links wired desktop, mobile, and footer',
+    ],
+  },
+  {
     date: 'June 9, 2026',
     day: 'Day 38',
     title: 'Annual billing wired end to end + AI Replies page',

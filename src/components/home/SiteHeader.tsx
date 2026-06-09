@@ -85,7 +85,7 @@ export default function SiteHeader() {
                   {[
                     { label: 'Instant Alerts', href: '/features/instant-alerts' },
                     { label: 'AI Replies', href: '/features/ai-replies' },
-                    { label: 'Analytics Dashboard', href: '#' },
+                    { label: 'Analytics Dashboard', href: '/features/analytics-dashboard' },
                     { label: 'Smart Filters', href: '#' },
                     { label: 'Alert Preferences', href: '#' },
                     { label: 'Review Generation', href: '#', soon: true },
@@ -187,7 +187,7 @@ export default function SiteHeader() {
             {[
               { label: 'Instant Alerts', href: '/features/instant-alerts' },
               { label: 'AI Replies', href: '/features/ai-replies' },
-              { label: 'Analytics', href: '#' },
+              { label: 'Analytics', href: '/features/analytics-dashboard' },
               { label: 'Smart Filters', href: '#' },
               { label: 'Alert Preferences', href: '#' },
             ].map(item => (

@@ -4,11 +4,6 @@ import { createClient } from '@/lib/supabase/server'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-04-22.dahlia' })
 
-const CHAD_PRICE_ID = 'price_1TY610CPOWI5XpKQAvE9q38Y'
-const GIGACHAD_PRICE_ID = 'price_1TbGYrCPOWI5XpKQaAO0AuUi'
-const CHAD_MONTHLY = 30
-const GIGACHAD_MONTHLY = 99
-
 export async function GET() {
   // Admin gate — hardcoded email, consistent with existing admin pattern
   const supabase = await createClient()
@@ -16,6 +11,11 @@ export async function GET() {
   if (!user || user.email !== 'nishantaduttaa@gmail.com') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
+
+  const CHAD_PRICE_ID = process.env.STRIPE_CHAD_PRICE_ID!
+  const GIGACHAD_PRICE_ID = process.env.STRIPE_GIGACHAD_PRICE_ID!
+  const CHAD_ANNUAL_PRICE_ID = process.env.STRIPE_CHAD_ANNUAL_PRICE_ID!
+  const GIGACHAD_ANNUAL_PRICE_ID = process.env.STRIPE_GIGACHAD_ANNUAL_PRICE_ID!
 
   try {
     // Fetch all active subscriptions (auto-paginates up to 100 — fine until scale)
@@ -33,11 +33,18 @@ export async function GET() {
     for (const sub of subscriptions.data) {
       for (const item of sub.items.data) {
         const priceId = item.price.id
+        const unitAmount = item.price.unit_amount ?? 0
         if (priceId === CHAD_PRICE_ID) {
-          mrr += CHAD_MONTHLY
+          mrr += unitAmount / 100
           chadCount++
         } else if (priceId === GIGACHAD_PRICE_ID) {
-          mrr += GIGACHAD_MONTHLY
+          mrr += unitAmount / 100
+          gigachadCount++
+        } else if (priceId === CHAD_ANNUAL_PRICE_ID) {
+          mrr += unitAmount / 100 / 12
+          chadCount++
+        } else if (priceId === GIGACHAD_ANNUAL_PRICE_ID) {
+          mrr += unitAmount / 100 / 12
           gigachadCount++
         } else {
           // Future-proof: count unknown prices but don't guess the amount
@@ -45,6 +52,8 @@ export async function GET() {
         }
       }
     }
+
+    mrr = Math.round(mrr * 100) / 100
 
     const totalPaying = chadCount + gigachadCount
     const arpu = totalPaying > 0 ? Math.round(mrr / totalPaying) : 0
