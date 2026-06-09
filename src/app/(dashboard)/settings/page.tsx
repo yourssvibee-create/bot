@@ -16,7 +16,7 @@ export default async function SettingsPage() {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/login')
+    redirect('/login?redirectTo=/settings')
   }
 
   const ctx = await getBusinessContext(supabase)

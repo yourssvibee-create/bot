@@ -16,7 +16,7 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/login')
+    redirect('/login?redirectTo=/dashboard')
   }
 
   const ctx = await getBusinessContext(supabase)

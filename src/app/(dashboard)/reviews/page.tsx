@@ -15,7 +15,7 @@ export default async function ReviewsPage() {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/login')
+    redirect('/login?redirectTo=/reviews')
   }
 
   const ctx = await getBusinessContext(supabase)
