@@ -50,17 +50,6 @@ export default function HelpIndexPage() {
           <p className="text-gray-400 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
             Guides, answers, and walkthroughs for getting the most out of Ominvo.
           </p>
-
-          {/* Search placeholder */}
-          <div className="mt-8 max-w-2xl mx-auto">
-            <input
-              type="text"
-              placeholder="Search help articles..."
-              disabled
-              className="w-full rounded-xl bg-[#161616] border border-white/[0.12] px-5 py-4 text-sm text-gray-500 placeholder-gray-600 cursor-not-allowed opacity-60 focus:outline-none"
-            />
-            <p className="text-xs text-gray-500 mt-2">Search coming soon</p>
-          </div>
         </div>
       </section>
 
