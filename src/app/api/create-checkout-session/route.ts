@@ -5,15 +5,21 @@ import { getBusinessContext } from '@/lib/business'
 
 export async function POST(req: Request) {
   let tier = 'chad'
+  let billingInterval = 'monthly'
   try {
     const body = await req.json()
     tier = body?.tier ?? 'chad'
+    billingInterval = body?.billingInterval ?? 'monthly'
   } catch {
-    // no body or non-JSON — default to chad
+    // no body or non-JSON — defaults apply
   }
 
   if (tier !== 'chad' && tier !== 'gigachad') {
     return Response.json({ error: 'Invalid tier' }, { status: 400 })
+  }
+
+  if (billingInterval !== 'monthly' && billingInterval !== 'annual') {
+    return Response.json({ error: 'Invalid billingInterval' }, { status: 400 })
   }
 
   const supabase = await createClient()
@@ -31,12 +37,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'no_business' }, { status: 403 })
   }
 
-  const priceId = tier === 'gigachad'
-    ? process.env.STRIPE_GIGACHAD_PRICE_ID!
-    : process.env.STRIPE_CHAD_PRICE_ID!
+  const priceIdMap: Record<string, string | undefined> = {
+    'chad-monthly': process.env.STRIPE_CHAD_PRICE_ID,
+    'chad-annual': process.env.STRIPE_CHAD_ANNUAL_PRICE_ID,
+    'gigachad-monthly': process.env.STRIPE_GIGACHAD_PRICE_ID,
+    'gigachad-annual': process.env.STRIPE_GIGACHAD_ANNUAL_PRICE_ID,
+  }
+  const priceId = priceIdMap[`${tier}-${billingInterval}`]
 
   if (!priceId) {
-    console.error(`STRIPE_${tier.toUpperCase()}_PRICE_ID is not set`)
+    console.error(`Price ID not configured for ${tier}/${billingInterval}`)
     return NextResponse.json({ error: 'server_misconfigured' }, { status: 500 })
   }
 

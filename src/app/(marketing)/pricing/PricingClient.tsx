@@ -140,6 +140,26 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
   const [billingInterval, setBillingInterval] = useState<BillingInterval>('annual')
   const [compareOpen, setCompareOpen] = useState(false)
   const [openFAQ, setOpenFAQ] = useState<number | null>(null)
+  const [checkoutLoading, setCheckoutLoading] = useState<Tier | null>(null)
+  const [checkoutError, setCheckoutError] = useState<Tier | null>(null)
+
+  async function handleCheckout(tier: 'chad' | 'gigachad') {
+    setCheckoutLoading(tier)
+    setCheckoutError(null)
+    try {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier, billingInterval }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.url) throw new Error('checkout_failed')
+      window.location.href = data.url
+    } catch {
+      setCheckoutError(tier)
+      setCheckoutLoading(null)
+    }
+  }
 
   return (
     <>
@@ -273,12 +293,27 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
                 ))}
               </ul>
 
-              <Link
-                href={getCTAHref('chad', preLaunch)}
-                className="block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
-              >
-                {getCTALabel('chad', preLaunch)}
-              </Link>
+              {preLaunch ? (
+                <Link
+                  href="/waitlist"
+                  className="block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
+                >
+                  {getCTALabel('chad', true)}
+                </Link>
+              ) : (
+                <>
+                  <button
+                    onClick={() => handleCheckout('chad')}
+                    disabled={checkoutLoading !== null}
+                    className={`block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold transition-colors ${checkoutLoading !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#e5a93b]'}`}
+                  >
+                    {checkoutLoading === 'chad' ? 'Redirecting…' : 'Get Chad'}
+                  </button>
+                  {checkoutError === 'chad' && (
+                    <p className="text-red-400 text-xs mt-2 text-center">Something went wrong. Please try again.</p>
+                  )}
+                </>
+              )}
             </div>
 
             {/* GIGACHAD */}
@@ -329,12 +364,27 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
                 ))}
               </ul>
 
-              <Link
-                href={getCTAHref('gigachad', preLaunch)}
-                className="block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold hover:bg-[#F5B84B]/10 transition-colors"
-              >
-                {getCTALabel('gigachad', preLaunch)}
-              </Link>
+              {preLaunch ? (
+                <Link
+                  href="/waitlist"
+                  className="block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold hover:bg-[#F5B84B]/10 transition-colors"
+                >
+                  {getCTALabel('gigachad', true)}
+                </Link>
+              ) : (
+                <>
+                  <button
+                    onClick={() => handleCheckout('gigachad')}
+                    disabled={checkoutLoading !== null}
+                    className={`block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold transition-colors ${checkoutLoading !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#F5B84B]/10'}`}
+                  >
+                    {checkoutLoading === 'gigachad' ? 'Redirecting…' : 'Get GigaChad'}
+                  </button>
+                  {checkoutError === 'gigachad' && (
+                    <p className="text-red-400 text-xs mt-2 text-center">Something went wrong. Please try again.</p>
+                  )}
+                </>
+              )}
             </div>
           </div>
 

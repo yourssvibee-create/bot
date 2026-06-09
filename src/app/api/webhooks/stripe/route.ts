@@ -15,6 +15,8 @@ function getSupabaseAdmin() {
 const TIER_MAP: Record<string, string> = {
   [process.env.STRIPE_CHAD_PRICE_ID ?? '']: 'chad',
   [process.env.STRIPE_GIGACHAD_PRICE_ID ?? '']: 'gigachad',
+  [process.env.STRIPE_CHAD_ANNUAL_PRICE_ID ?? '']: 'chad',
+  [process.env.STRIPE_GIGACHAD_ANNUAL_PRICE_ID ?? '']: 'gigachad',
 }
 
 type SupabaseAdminClient = ReturnType<typeof getSupabaseAdmin>
