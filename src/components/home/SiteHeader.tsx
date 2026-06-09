@@ -83,7 +83,7 @@ export default function SiteHeader() {
               {activeDropdown === 'product' && (
                 <div className="absolute top-full left-0 mt-1 w-56 bg-[#111111] border border-white/[0.08] rounded-xl shadow-2xl overflow-hidden py-1">
                   {[
-                    { label: 'Instant Alerts', href: '#' },
+                    { label: 'Instant Alerts', href: '/features/instant-alerts' },
                     { label: 'AI Replies', href: '#' },
                     { label: 'Analytics Dashboard', href: '#' },
                     { label: 'Smart Filters', href: '#' },
@@ -184,9 +184,15 @@ export default function SiteHeader() {
         {mobileOpen && (
           <div className="absolute top-full left-0 right-0 bg-[#0A0A0A] border-b border-white/[0.06] pb-4 px-6 md:hidden">
             <p className="py-3 text-sm border-b border-white/[0.04] text-gray-500 font-medium">Product</p>
-            {['Instant Alerts', 'AI Replies', 'Analytics', 'Smart Filters', 'Alert Preferences'].map(label => (
-              <a key={label} href="#" className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
-                {label}
+            {[
+              { label: 'Instant Alerts', href: '/features/instant-alerts' },
+              { label: 'AI Replies', href: '#' },
+              { label: 'Analytics', href: '#' },
+              { label: 'Smart Filters', href: '#' },
+              { label: 'Alert Preferences', href: '#' },
+            ].map(item => (
+              <a key={item.label} href={item.href} className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
+                {item.label}
               </a>
             ))}
             <p className="py-3 text-sm border-b border-white/[0.04] text-gray-500 font-medium">Industries</p>
