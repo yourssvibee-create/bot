@@ -18,7 +18,22 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
-    date: 'June 10, 2026',
+    date: 'June 13, 2026',
+    day: 'Day 39',
+    title: 'MRR math fix, analytics dashboard page, /why-us comparison page',
+    changes: [
+      'Admin revenue API: all 4 Stripe price IDs moved from hardcoded strings to env vars — no code changes needed at live-mode cutover',
+      'Annual MRR fix: annual subscription amounts now divided by 12 (was counting full $288/$948 as MRR contribution)',
+      'Revenue amounts read directly from Stripe price object (unit_amount / 100) — self-corrects if pricing changes',
+      'Annual subs correctly increment chadCount/gigachadCount instead of falling through to unknownCount',
+      '/features/analytics-dashboard launched — 10 sections: rating trend, response rate, velocity, star distribution, competitor tracking (GigaChad), tier comparison',
+      '/why-us launched — Ominvo GigaChad vs Birdeye Growth positioning, full HTML/CSS dashboard mock, SVG trend chart, donut chart, feature comparison table, bar chart',
+      'SiteHeader + SiteFooter: Analytics Dashboard + Why Ominvo nav links wired desktop, mobile, footer',
+      'Engineering dead-end logged: MDX chart system (BlogCharts.tsx + 5000-word Birdeye blog post) built and reverted — next-mdx-remote/rsc does not reliably evaluate multiline JSX array props during prerender',
+    ],
+  },
+  {
+    date: 'June 12, 2026',
     day: 'Day 39',
     title: 'MRR calculation fixed + analytics dashboard feature page',
     changes: [
@@ -31,7 +46,7 @@ const ENTRIES: Entry[] = [
     ],
   },
   {
-    date: 'June 9, 2026',
+    date: 'June 11, 2026',
     day: 'Day 38',
     title: 'Annual billing wired end to end + AI Replies page',
     changes: [
@@ -44,7 +59,7 @@ const ENTRIES: Entry[] = [
     ],
   },
   {
-    date: 'June 9, 2026',
+    date: 'June 10, 2026',
     day: 'Day 37',
     title: 'Annual billing toggle live + first feature landing page',
     changes: [
