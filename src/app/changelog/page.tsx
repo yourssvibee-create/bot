@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 10, 2026',
+    day: 'Day 40',
+    title: 'Annual billing E2E passes; DKIM + settings rebuild + smart filters',
+    changes: [
+      'Fixed Resend DKIM record in Hostinger DNS — email signup unblocked after 29 days of silent failure',
+      'Rebuilt /settings upgrade flow — Monthly/Annual toggle, tier-aware cards (Noob sees Chad+GigaChad, Chad sees GigaChad), real Stripe Checkout',
+      'Annual billing end-to-end test passed: $288 Chad annual → webhook → tier flip noob→chad → MRR $84 → cancel-at-period-end',
+      'Added /features/smart-filters page with static HTML/CSS star-rating filter mock (GigaChad-only positioning)',
+      'Wired Smart Filters in Product dropdown (desktop + mobile) and footer',
+    ],
+  },
+  {
     date: 'June 13, 2026',
     day: 'Day 39',
     title: 'MRR math fix, analytics dashboard page, /why-us comparison page',
