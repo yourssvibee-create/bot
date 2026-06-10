@@ -9,7 +9,6 @@ import { getPostBySlug, getAllSlugs, getAdjacentPosts, CATEGORIES } from '@/lib/
 
 // highlight.js GitHub Dark theme — loaded once at module level
 import 'highlight.js/styles/github-dark.css'
-import { PriceCompareBar, PieChart, LineChart, CompareTable, StatCallout } from '@/components/blog/BlogCharts'
 
 type PageProps = {
   params: Promise<{ slug: string }>
@@ -111,13 +110,10 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="blog-prose">
           <MDXRemote
             source={post.content}
-            options={{ mdxOptions: { rehypePlugins: [rehypeHighlight] } }}
-            components={{
-              PriceCompareBar,
-              PieChart,
-              LineChart,
-              CompareTable,
-              StatCallout,
+            options={{
+              mdxOptions: {
+                rehypePlugins: [rehypeHighlight],
+              },
             }}
           />
         </div>
