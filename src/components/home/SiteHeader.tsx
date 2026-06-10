@@ -86,7 +86,7 @@ export default function SiteHeader() {
                     { label: 'Instant Alerts', href: '/features/instant-alerts' },
                     { label: 'AI Replies', href: '/features/ai-replies' },
                     { label: 'Analytics Dashboard', href: '/features/analytics-dashboard' },
-                    { label: 'Smart Filters', href: '#' },
+                    { label: 'Smart Filters', href: '/features/smart-filters' },
                     { label: 'Alert Preferences', href: '#' },
                     { label: 'Review Generation', href: '#', soon: true },
                     { label: 'Competitor Tracking', href: '#', soon: true },
@@ -191,7 +191,7 @@ export default function SiteHeader() {
               { label: 'Instant Alerts', href: '/features/instant-alerts' },
               { label: 'AI Replies', href: '/features/ai-replies' },
               { label: 'Analytics', href: '/features/analytics-dashboard' },
-              { label: 'Smart Filters', href: '#' },
+              { label: 'Smart Filters', href: '/features/smart-filters' },
               { label: 'Alert Preferences', href: '#' },
             ].map(item => (
               <a key={item.label} href={item.href} className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">

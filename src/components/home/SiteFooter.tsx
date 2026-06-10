@@ -31,7 +31,7 @@ export default function SiteFooter() {
             <a href="/features/instant-alerts" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Instant Alerts</a>
             <a href="/features/ai-replies" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">AI Replies</a>
             <a href="/features/analytics-dashboard" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Analytics Dashboard</a>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Smart Filters</a>
+            <a href="/features/smart-filters" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Smart Filters</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Alert Preferences</a>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">
               Review Generation
