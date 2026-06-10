@@ -99,11 +99,10 @@ export default function SettingsClient({
 
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [upgrading, setUpgrading] = useState(false)
-  const [upgradeError, setUpgradeError] = useState(false)
   const [managingBilling, setManagingBilling] = useState(false)
-  const [gigachadLoading, setGigachadLoading] = useState(false)
   const [showUpgradedBanner, setShowUpgradedBanner] = useState(false)
+  const [billingInterval, setBillingInterval] = useState<'monthly' | 'annual'>('annual')
+  const [loadingTier, setLoadingTier] = useState<'chad' | 'gigachad' | null>(null)
 
   useEffect(() => {
     if (searchParams.get('upgraded') === 'true') {
@@ -116,45 +115,33 @@ export default function SettingsClient({
     }
   }, [searchParams, router])
 
-  async function handleUpgrade() {
-    setUpgrading(true)
-    setUpgradeError(false)
-    try {
-      const res = await fetch('/api/create-checkout-session', { method: 'POST' })
-      if (!res.ok) throw new Error('non-ok response')
-      const data = await res.json()
-      if (data.url) {
-        window.location.href = data.url
-        return
-      }
-      throw new Error('no url in response')
-    } catch {
-      setUpgrading(false)
-      setUpgradeError(true)
-    }
-  }
-
-  const handleGigachadUpgrade = async () => {
-    setGigachadLoading(true)
+  const handleUpgrade = async (tier: 'chad' | 'gigachad') => {
+    setLoadingTier(tier)
     try {
       const res = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier: 'gigachad' }),
+        body: JSON.stringify({ tier, billingInterval })
       })
-      const data = await res.json()
-      if (data.url) {
-        window.location.href = data.url
-      } else if (data.error?.startsWith('already_subscribed')) {
-        alert('You already have an active GigaChad subscription.')
-        setGigachadLoading(false)
-      } else {
-        alert('Something went wrong. Please try again.')
-        setGigachadLoading(false)
+      if (!res.ok) {
+        const errText = await res.text()
+        console.error('Checkout session creation failed:', res.status, errText)
+        alert('Could not start checkout. Please try again.')
+        setLoadingTier(null)
+        return
       }
-    } catch {
-      alert('Something went wrong. Please try again.')
-      setGigachadLoading(false)
+      const data = await res.json()
+      if (data?.url) {
+        window.location.href = data.url
+      } else {
+        console.error('Checkout response missing url:', data)
+        alert('Could not start checkout. Please try again.')
+        setLoadingTier(null)
+      }
+    } catch (err) {
+      console.error('Checkout error:', err)
+      alert('Could not start checkout. Please try again.')
+      setLoadingTier(null)
     }
   }
 
@@ -647,25 +634,8 @@ export default function SettingsClient({
         </span>
         <p className="text-gray-400 text-sm mt-4">{TIER_BENEFITS[tier]}</p>
         {showUpgradedBanner && (
-          <div className="mb-4 rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-sm font-medium text-yellow-400">
+          <div className="mt-4 rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-sm font-medium text-yellow-400">
             Welcome to Chad! Your account has been upgraded.
-          </div>
-        )}
-
-        {tier === 'noob' && (
-          <div className="mt-4 flex flex-col gap-2">
-            <div>
-              <button
-                onClick={handleUpgrade}
-                disabled={upgrading}
-                className="rounded-full bg-white px-6 py-2 text-sm font-medium text-black transition hover:bg-gray-100 disabled:opacity-50"
-              >
-                {upgrading ? 'Redirecting...' : 'Upgrade to Chad — $30/mo'}
-              </button>
-            </div>
-            {upgradeError && (
-              <p className="text-red-400 text-sm">Something went wrong. Please try again.</p>
-            )}
           </div>
         )}
 
@@ -673,10 +643,126 @@ export default function SettingsClient({
           <button
             onClick={handleManageBilling}
             disabled={managingBilling}
-            className="rounded-full border border-white/20 px-6 py-2 text-sm font-medium text-white transition hover:bg-white/5 disabled:opacity-50"
+            className="mt-4 rounded-full border border-white/20 px-6 py-2 text-sm font-medium text-white transition hover:bg-white/5 disabled:opacity-50"
           >
             {managingBilling ? 'Redirecting...' : 'Manage billing'}
           </button>
+        )}
+
+        {tier === 'gigachad' ? (
+          <p className="text-gray-400 text-sm mt-6">You&apos;re on the top plan.</p>
+        ) : (
+          <div className="mt-6">
+            {/* Billing interval toggle */}
+            <div className="flex justify-start mb-5">
+              <div className="inline-flex items-center bg-[#161616] border border-white/[0.12] rounded-full p-1">
+                <button
+                  onClick={() => setBillingInterval('monthly')}
+                  className={
+                    billingInterval === 'monthly'
+                      ? 'bg-[#F5B84B] text-black font-semibold rounded-full px-5 py-1.5 text-sm'
+                      : 'text-gray-400 px-5 py-1.5 text-sm hover:text-white transition-colors rounded-full'
+                  }
+                >
+                  Monthly
+                </button>
+                <button
+                  onClick={() => setBillingInterval('annual')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-sm ${
+                    billingInterval === 'annual'
+                      ? 'bg-[#F5B84B] text-black font-semibold'
+                      : 'text-gray-400 hover:text-white transition-colors'
+                  }`}
+                >
+                  Annual
+                  <span
+                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                      billingInterval === 'annual'
+                        ? 'bg-black/20 text-black'
+                        : 'bg-[#F5B84B]/15 text-[#F5B84B] border border-[#F5B84B]/30'
+                    }`}
+                  >
+                    Save 20%
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Upgrade cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Chad card — noob only */}
+              {tier === 'noob' && (
+                <div className="bg-[#1a1508] border-2 border-[#F5B84B]/45 rounded-3xl p-7 flex flex-col">
+                  <p className="text-white font-semibold text-xl mb-1.5">Chad</p>
+                  <div className="mb-4">
+                    {billingInterval === 'annual' ? (
+                      <>
+                        <span className="font-serif text-4xl text-[#F5B84B]">$24</span>
+                        <span className="text-gray-500 text-sm ml-1.5">/mo</span>
+                        <p className="text-[#F5B84B]/70 text-xs mt-1.5">billed annually ($288/yr)</p>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-serif text-4xl text-[#F5B84B]">$30</span>
+                        <span className="text-gray-500 text-sm ml-1.5">/mo</span>
+                        <p className="text-gray-500 text-xs mt-1.5">billed monthly</p>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-gray-300 text-sm leading-relaxed mb-5 flex-1">
+                    Unlimited reviews, unlimited AI replies, email alerts.
+                  </p>
+                  <button
+                    onClick={() => handleUpgrade('chad')}
+                    disabled={loadingTier !== null}
+                    className={`block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#e5a93b]'}`}
+                  >
+                    {loadingTier === 'chad' ? (
+                      <span className="inline-flex items-center justify-center gap-2">
+                        <Loader2 size={14} className="animate-spin" />
+                        Loading...
+                      </span>
+                    ) : 'Upgrade to Chad'}
+                  </button>
+                </div>
+              )}
+
+              {/* GigaChad card — noob and chad */}
+              <div className="bg-[#161616] border border-white/[0.12] rounded-3xl p-7 flex flex-col">
+                <p className="text-white font-semibold text-xl mb-1.5">GigaChad</p>
+                <div className="mb-4">
+                  {billingInterval === 'annual' ? (
+                    <>
+                      <span className="font-serif text-4xl text-white">$79</span>
+                      <span className="text-gray-500 text-sm ml-1.5">/mo</span>
+                      <p className="text-[#F5B84B]/70 text-xs mt-1.5">billed annually ($948/yr)</p>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-serif text-4xl text-white">$99</span>
+                      <span className="text-gray-500 text-sm ml-1.5">/mo</span>
+                      <p className="text-gray-600 text-xs mt-1.5">billed monthly</p>
+                    </>
+                  )}
+                </div>
+                <p className="text-gray-300 text-sm leading-relaxed mb-5 flex-1">
+                  Everything in Chad, plus QR codes, smart filters, competitor tracking.
+                </p>
+                <button
+                  onClick={() => handleUpgrade('gigachad')}
+                  disabled={loadingTier !== null}
+                  className={`block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#F5B84B]/10'}`}
+                >
+                  {loadingTier === 'gigachad' ? (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <Loader2 size={14} className="animate-spin" />
+                      Loading...
+                    </span>
+                  ) : 'Upgrade to GigaChad'}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
@@ -706,12 +792,17 @@ export default function SettingsClient({
             </div>
           </div>
           <button
-            onClick={handleGigachadUpgrade}
-            disabled={gigachadLoading}
-            className={`rounded-full px-6 py-2 text-sm font-semibold transition hover:opacity-90 ${gigachadLoading ? 'opacity-60 cursor-not-allowed' : ''}`}
+            onClick={() => handleUpgrade('gigachad')}
+            disabled={loadingTier !== null}
+            className={`rounded-full px-6 py-2 text-sm font-semibold transition hover:opacity-90 ${loadingTier !== null ? 'opacity-60 cursor-not-allowed' : ''}`}
             style={{ backgroundColor: '#F5B84B', color: '#000' }}
           >
-            {gigachadLoading ? 'Redirecting...' : 'Upgrade to GigaChad — $99/mo'}
+            {loadingTier === 'gigachad' ? (
+              <span className="inline-flex items-center gap-2">
+                <Loader2 size={14} className="animate-spin" />
+                Loading...
+              </span>
+            ) : 'Upgrade to GigaChad'}
           </button>
         </div>
       )}
