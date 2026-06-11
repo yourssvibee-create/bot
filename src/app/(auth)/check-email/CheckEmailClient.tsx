@@ -23,32 +23,43 @@ export default function CheckEmailClient({ email }: { email: string }) {
     return () => clearInterval(t)
   }, [cooldown])
 
-  // Auth state: detect when user verifies (in this tab OR another tab)
+  // Auth state: detect when THIS email gets verified.
+  // Uses getUser() (server-validated) — never trust getSession()/localStorage alone,
+  // because stale tokens from deleted users will pass a client-side check.
   useEffect(() => {
     const supabase = createClient()
-
     let mounted = true
 
-    // Check for existing session on mount (user came back after verifying)
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return
-      if (data.session) {
+    const confirmVerified = async () => {
+      // Server round-trip: validates the token and returns the real user record
+      const { data, error } = await supabase.auth.getUser()
+      if (!mounted || error || !data.user) return false
+
+      const u = data.user
+      const emailMatches =
+        typeof u.email === 'string' &&
+        u.email.toLowerCase() === email.toLowerCase()
+
+      if (emailMatches && u.email_confirmed_at) {
         setState('verified')
         setTimeout(() => {
-          window.location.href = '/onboarding'
+          window.location.href = '/dashboard'
         }, 1500)
+        return true
       }
-    })
+      return false
+    }
 
-    // Subscribe to live changes (verification in another tab triggers SIGNED_IN)
+    // Check once on mount (handles: user verified in another tab, then came back)
+    confirmVerified()
+
+    // Live subscription: verification in another tab fires SIGNED_IN / USER_UPDATED here.
+    // We never trust the event payload alone — always re-validate via getUser().
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      (event) => {
         if (!mounted) return
-        if (event === 'SIGNED_IN' && session) {
-          setState('verified')
-          setTimeout(() => {
-            window.location.href = '/onboarding'
-          }, 1500)
+        if (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
+          confirmVerified()
         }
       }
     )
@@ -57,7 +68,7 @@ export default function CheckEmailClient({ email }: { email: string }) {
       mounted = false
       subscription.unsubscribe()
     }
-  }, [])
+  }, [email])
 
   function resetCaptcha() {
     turnstileRef.current?.reset()
@@ -110,7 +121,7 @@ export default function CheckEmailClient({ email }: { email: string }) {
           <h2 className="font-serif text-2xl font-semibold text-white mb-2">
             Email verified
           </h2>
-          <p className="text-gray-400 text-sm">Redirecting you to onboarding…</p>
+          <p className="text-gray-400 text-sm">Redirecting you to your dashboard…</p>
         </div>
       </div>
     )
