@@ -766,8 +766,8 @@ export default function SettingsClient({
         )}
       </div>
 
-      {/* ── Card 5: GigaChad Features (noob/chad) ─────────────── */}
-      {tier !== 'gigachad' && (
+      {/* ── Card 5: GigaChad Features (noob only) ─────────────── */}
+      {tier === 'noob' && (
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
           <h2 className="font-serif text-xl font-semibold text-white mb-2">GigaChad Features</h2>
           <p className="text-gray-500 text-sm mb-6">Unlock advanced tools for serious growth.</p>

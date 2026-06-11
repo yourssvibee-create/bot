@@ -28,7 +28,7 @@ type RevenueData = {
   mrr: number
   arpu: number
   totalPaying: number
-  breakdown: { chad: number; gigachad: number; unknown: number }
+  breakdown: { chad: number; gigachad: number; chadMrr: number; gigachadMrr: number; unknown: number }
   fetchedAt: string
 }
 
@@ -520,8 +520,8 @@ export default function AdminClient({
           </div>
           {[
             { label: 'Noob (Free)', count: null, mrr: 0, note: 'free forever' },
-            { label: 'Chad ($30/mo)', count: breakdown.chad, mrr: breakdown.chad * 30, note: null },
-            { label: 'GigaChad ($99/mo)', count: breakdown.gigachad, mrr: breakdown.gigachad * 99, note: null },
+            { label: 'Chad ($30/mo)', count: breakdown.chad, mrr: breakdown.chadMrr, note: null },
+            { label: 'GigaChad ($99/mo)', count: breakdown.gigachad, mrr: breakdown.gigachadMrr, note: null },
           ].map(({ label, count, mrr: planMrr, note }, i, arr) => (
             <div
               key={label}

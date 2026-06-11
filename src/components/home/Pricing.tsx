@@ -12,7 +12,7 @@ export default function Pricing() {
           Start free. Upgrade when you&apos;re ready.
         </p>
         <p className="text-center text-[#F5B84B] text-xs mb-12">
-          Save 33% with annual billing
+          Save 20% with annual billing
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -72,7 +72,7 @@ export default function Pricing() {
               <span className="text-4xl font-bold text-[#F5B84B] font-serif">$30</span>
               <span className="text-gray-500 text-sm ml-1">/month</span>
             </div>
-            <p className="text-gray-500 text-xs mb-6">or $240/year — save $120</p>
+            <p className="text-gray-500 text-xs mb-6">or $288/year — save $72</p>
 
             <div className="border-t border-[#F5B84B]/15 mb-6" />
 

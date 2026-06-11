@@ -28,6 +28,8 @@ export async function GET() {
     let mrr = 0
     let chadCount = 0
     let gigachadCount = 0
+    let chadMrr = 0
+    let gigachadMrr = 0
     let unknownCount = 0
 
     for (const sub of subscriptions.data) {
@@ -35,16 +37,24 @@ export async function GET() {
         const priceId = item.price.id
         const unitAmount = item.price.unit_amount ?? 0
         if (priceId === CHAD_PRICE_ID) {
-          mrr += unitAmount / 100
+          const m = unitAmount / 100
+          mrr += m
+          chadMrr += m
           chadCount++
         } else if (priceId === GIGACHAD_PRICE_ID) {
-          mrr += unitAmount / 100
+          const m = unitAmount / 100
+          mrr += m
+          gigachadMrr += m
           gigachadCount++
         } else if (priceId === CHAD_ANNUAL_PRICE_ID) {
-          mrr += unitAmount / 100 / 12
+          const m = unitAmount / 100 / 12
+          mrr += m
+          chadMrr += m
           chadCount++
         } else if (priceId === GIGACHAD_ANNUAL_PRICE_ID) {
-          mrr += unitAmount / 100 / 12
+          const m = unitAmount / 100 / 12
+          mrr += m
+          gigachadMrr += m
           gigachadCount++
         } else {
           // Future-proof: count unknown prices but don't guess the amount
@@ -54,6 +64,8 @@ export async function GET() {
     }
 
     mrr = Math.round(mrr * 100) / 100
+    chadMrr = Math.round(chadMrr * 100) / 100
+    gigachadMrr = Math.round(gigachadMrr * 100) / 100
 
     const totalPaying = chadCount + gigachadCount
     const arpu = totalPaying > 0 ? Math.round(mrr / totalPaying) : 0
@@ -65,6 +77,8 @@ export async function GET() {
       breakdown: {
         chad: chadCount,
         gigachad: gigachadCount,
+        chadMrr,
+        gigachadMrr,
         unknown: unknownCount,
       },
       fetchedAt: new Date().toISOString(),
