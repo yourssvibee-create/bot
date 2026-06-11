@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 11, 2026',
+    day: 'Day 41',
+    title: 'Check-email page, server-validated verification, three polish fixes',
+    changes: [
+      '/check-email page between signup and verification — email shown, Turnstile-gated resend, back link',
+      'Server-validated verification detection: getUser + email-match + email_confirmed_at guards',
+      'Cross-tab "Email verified" card with auto-redirect to /dashboard',
+      'Homepage Chad annual pricing fix: $288/year save $72, 20% off (was $240/year save $120, 33%)',
+      'Admin Plan Breakdown row math now uses per-tier MRR sums — annual subs no longer mislabeled',
+      'Settings Card 5 gated to noob-only — chad users no longer see duplicate upgrade CTA',
+    ],
+  },
+  {
     date: 'June 10, 2026',
     day: 'Day 40',
     title: 'Annual billing E2E passes; DKIM + settings rebuild + smart filters',
