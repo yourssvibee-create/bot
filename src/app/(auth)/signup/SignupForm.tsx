@@ -59,7 +59,7 @@ export default function SignupForm() {
       return
     }
 
-    router.push('/onboarding')
+    router.push(`/check-email?email=${encodeURIComponent(email)}`)
   }
 
   async function handleGoogleSignIn() {
