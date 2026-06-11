@@ -12,7 +12,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
   }
 
-  const raw = (body as Record<string, unknown>)?.email
+  const b = body as Record<string, unknown>
+
+  const raw = b?.email
   if (typeof raw !== 'string') {
     return NextResponse.json({ error: 'Invalid email address.' }, { status: 400 })
   }
@@ -20,6 +22,12 @@ export async function POST(request: NextRequest) {
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: 'Invalid email address.' }, { status: 400 })
   }
+
+  const rawToken = b?.captchaToken
+  if (typeof rawToken !== 'string' || rawToken.trim() === '') {
+    return NextResponse.json({ error: 'Captcha required.' }, { status: 400 })
+  }
+  const captchaToken = rawToken.trim()
 
   const cookieStore = await cookies()
   const supabase = createServerClient(
@@ -43,7 +51,14 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { error } = await supabase.auth.resend({ type: 'signup', email })
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: {
+      emailRedirectTo: `${new URL(request.url).origin}/auth/callback`,
+      captchaToken,
+    },
+  })
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 429 })

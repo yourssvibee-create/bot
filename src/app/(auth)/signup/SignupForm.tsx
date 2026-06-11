@@ -48,6 +48,7 @@ export default function SignupForm() {
       password,
       options: {
         captchaToken,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: { business_name: businessName.trim() },
       },
     })
