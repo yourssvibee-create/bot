@@ -87,7 +87,7 @@ export default function SiteHeader() {
                     { label: 'AI Replies', href: '/features/ai-replies' },
                     { label: 'Analytics Dashboard', href: '/features/analytics-dashboard' },
                     { label: 'Smart Filters', href: '/features/smart-filters' },
-                    { label: 'Alert Preferences', href: '#' },
+                    { label: 'Alert Preferences', href: '/features/alert-preferences' },
                     { label: 'Review Generation', href: '#', soon: true },
                     { label: 'Competitor Tracking', href: '#', soon: true },
                   ].map(item => (
@@ -192,7 +192,7 @@ export default function SiteHeader() {
               { label: 'AI Replies', href: '/features/ai-replies' },
               { label: 'Analytics', href: '/features/analytics-dashboard' },
               { label: 'Smart Filters', href: '/features/smart-filters' },
-              { label: 'Alert Preferences', href: '#' },
+              { label: 'Alert Preferences', href: '/features/alert-preferences' },
             ].map(item => (
               <a key={item.label} href={item.href} className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
                 {item.label}
