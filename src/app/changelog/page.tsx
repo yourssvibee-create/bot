@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 12, 2026',
+    day: 'Day 42',
+    title: 'Alert Preferences + pre-launch SEO infrastructure',
+    changes: [
+      'Shipped /features/alert-preferences — last # placeholder in Product dropdown closed',
+      'Added 6 missing routes to sitemap.xml (5 feature pages + /why-us)',
+      'robots.ts now includes explicit Allow rules for 9 AI crawlers, mirroring existing restrictions',
+      'Verified ominvo.com in Google Search Console — sitemap submitted, 60 URLs discovered',
+      'npm audit: closed 2 of 4 advisories (transitive deps)',
+    ],
+  },
+  {
     date: 'June 11, 2026',
     day: 'Day 41',
     title: 'Check-email page, server-validated verification, three polish fixes',
