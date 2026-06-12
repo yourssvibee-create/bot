@@ -58,12 +58,11 @@ export default function SiteFooter() {
           {/* COLUMN 4 — Resources */}
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400 mb-5 pb-2 border-b border-white/[0.06]">Resources</p>
-            <a href="#how-it-works" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">How it works</a>
+            <a href="/how-it-works" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">How it works</a>
             <Link href="/pricing" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Pricing</Link>
             <Link href="/roi-calculator" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">ROI Calculator</Link>
             <Link href="/why-us" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Why Ominvo</Link>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Review Reply Playbook</a>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Help Center</a>
             <Link href="/status" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Status</Link>
             <Link href="/changelog" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">
               Changelog
