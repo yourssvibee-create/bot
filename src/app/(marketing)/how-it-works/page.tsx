@@ -79,7 +79,7 @@ export default function HowItWorksPage() {
             <section id="how-it-works">
               <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-2">The flow</p>
               <h2 className="font-serif text-3xl mb-4" style={GRADIENT_HEADING}>From review to reply in three steps.</h2>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-2xl">
+              <p className="text-gray-400 text-base leading-relaxed mb-8 max-w-2xl">
                 Ominvo connects to your Google Business Profile via the official API. Every new review flows in automatically, triggers an alert (on paid plans), and gets an AI-drafted reply ready for your approval. Here is exactly how that works.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -108,7 +108,7 @@ export default function HowItWorksPage() {
                 </div>
                 <span className="bg-white/[0.06] border border-white/10 text-gray-300 text-sm font-semibold px-4 py-1.5 rounded-full">$0 / month</span>
               </div>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-2xl">
+              <p className="text-gray-400 text-base leading-relaxed mb-8 max-w-2xl">
                 The Noob plan gives you a working dashboard with up to 10 reviews per month and 5 AI reply drafts. No credit card. No time limit. It is the full product with training wheels — enough to see how Ominvo works before you decide to upgrade.
               </p>
 
@@ -133,7 +133,7 @@ export default function HowItWorksPage() {
                       <div key={card.label} className="bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-4">
                         <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">{card.label}</p>
                         <p className={`font-bold mb-1 ${card.valueColor ?? 'text-white text-2xl'}`}>{card.value}</p>
-                        <p className={`text-[11px] ${card.subColor}`}>{card.sub}</p>
+                        <p className={`text-xs ${card.subColor}`}>{card.sub}</p>
                       </div>
                     ))}
                   </div>
@@ -159,7 +159,7 @@ export default function HowItWorksPage() {
                             <span className="text-[10px] text-yellow-400">{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</span>
                             <span className="text-[10px] text-gray-500">{r.time}</span>
                           </div>
-                          <p className="text-[11px] text-gray-400 truncate">{r.text}</p>
+                          <p className="text-xs text-gray-400 truncate">{r.text}</p>
                         </div>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full flex-shrink-0 ${r.replied ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[0.05] text-gray-500'}`}>
                           {r.replied ? 'Replied' : 'No reply'}
@@ -196,8 +196,8 @@ export default function HowItWorksPage() {
                   { label: 'Locked panels', body: 'Your Impact, Performance Analytics, AI Insights, and Competitor Tracking are visible but blurred. They unlock on Chad or GigaChad. You can see exactly what you are missing before upgrading.' },
                 ].map(a => (
                   <div key={a.label} className="bg-[#161616] border border-white/[0.08] rounded-xl p-4">
-                    <p className="text-white text-xs font-semibold mb-1">{a.label}</p>
-                    <p className="text-gray-500 text-xs leading-relaxed">{a.body}</p>
+                    <p className="text-white text-sm font-semibold mb-1">{a.label}</p>
+                    <p className="text-gray-500 text-sm leading-relaxed">{a.body}</p>
                   </div>
                 ))}
               </div>
@@ -210,7 +210,7 @@ export default function HowItWorksPage() {
                 </div>
                 <div>
                   <p className="text-white text-sm font-semibold mb-1">What Noob cannot do</p>
-                  <ul className="text-gray-500 text-xs space-y-1 leading-relaxed">
+                  <ul className="text-gray-500 text-sm space-y-1 leading-relaxed">
                     <li>• No email alerts — you find out about reviews when you check the dashboard</li>
                     <li>• 10 reviews/month cap — older reviews roll off</li>
                     <li>• 5 AI drafts/month — drafts only, no direct posting to Google</li>
@@ -236,7 +236,7 @@ export default function HowItWorksPage() {
                   <p className="text-gray-500 text-xs mt-1">$30/mo monthly · Save $72/yr on annual</p>
                 </div>
               </div>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-2xl">
+              <p className="text-gray-400 text-base leading-relaxed mb-8 max-w-2xl">
                 Chad unlocks the full dashboard — unlimited reviews, unlimited AI reply drafts, instant email alerts, performance analytics, and AI insights. This is the tier most solo owners need. <Link href="/features/instant-alerts" className="text-[#F5B84B] hover:opacity-80">Instant alerts</Link>, <Link href="/features/ai-replies" className="text-[#F5B84B] hover:opacity-80">AI replies</Link>, and <Link href="/features/analytics-dashboard" className="text-[#F5B84B] hover:opacity-80">full analytics</Link> all included.
               </p>
 
@@ -261,7 +261,7 @@ export default function HowItWorksPage() {
                       <div key={card.label} className="bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-4">
                         <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">{card.label}</p>
                         <p className={`font-bold mb-1 ${card.valueColor ?? 'text-white text-2xl'}`}>{card.value}</p>
-                        <p className={`text-[11px] ${card.subColor}`}>{card.sub}</p>
+                        <p className={`text-xs ${card.subColor}`}>{card.sub}</p>
                       </div>
                     ))}
                   </div>
@@ -366,8 +366,8 @@ export default function HowItWorksPage() {
                   { label: 'Alert preferences', body: 'Master toggle, star filter (all vs 1–3 star), and digest frequency (instant / daily at custom time / weekly on custom day). All configurable from Settings.' },
                 ].map(a => (
                   <div key={a.label} className="bg-[#161616] border border-white/[0.08] rounded-xl p-4">
-                    <p className="text-white text-xs font-semibold mb-1">{a.label}</p>
-                    <p className="text-gray-500 text-xs leading-relaxed">{a.body}</p>
+                    <p className="text-white text-sm font-semibold mb-1">{a.label}</p>
+                    <p className="text-gray-500 text-sm leading-relaxed">{a.body}</p>
                   </div>
                 ))}
               </div>
@@ -424,7 +424,7 @@ export default function HowItWorksPage() {
                 </div>
                 <div>
                   <p className="text-white text-sm font-semibold mb-1">What Chad cannot do</p>
-                  <ul className="text-gray-500 text-xs space-y-1 leading-relaxed">
+                  <ul className="text-gray-500 text-sm space-y-1 leading-relaxed">
                     <li>• No competitor tracking — you cannot see how nearby businesses compare</li>
                     <li>• No team accounts — only the owner can log in</li>
                     <li>• No review generation via QR code or SMS</li>
@@ -450,7 +450,7 @@ export default function HowItWorksPage() {
                   <p className="text-gray-500 text-xs mt-1">$99/mo monthly · Save $240/yr on annual</p>
                 </div>
               </div>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-2xl">
+              <p className="text-gray-400 text-base leading-relaxed mb-8 max-w-2xl">
                 GigaChad has everything in Chad plus competitor tracking, team accounts (3 seats), review generation via QR code, AI tone learning, and a monthly report card. If you are running a serious operation or have staff, this is the tier. <Link href="/features/smart-filters" className="text-[#F5B84B] hover:opacity-80">Smart filters</Link> and <Link href="/features/alert-preferences" className="text-[#F5B84B] hover:opacity-80">full alert preferences</Link> included.
               </p>
 
@@ -474,7 +474,7 @@ export default function HowItWorksPage() {
                       <div key={card.label} className="bg-[#F5B84B]/[0.04] border border-[#F5B84B]/15 rounded-xl px-4 py-4">
                         <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-2">{card.label}</p>
                         <p className={`font-bold mb-1 ${card.valueColor ?? 'text-white text-2xl'}`}>{card.value}</p>
-                        <p className={`text-[11px] ${card.subColor}`}>{card.sub}</p>
+                        <p className={`text-xs ${card.subColor}`}>{card.sub}</p>
                       </div>
                     ))}
                   </div>
@@ -542,15 +542,15 @@ export default function HowItWorksPage() {
                   { label: 'Priority support', body: 'GigaChad subscribers get phone + email support with faster response SLAs. Contact support@ominvo.com with your account email to flag the priority tier.' },
                 ].map(a => (
                   <div key={a.label} className="bg-[#161616] border border-[#F5B84B]/10 rounded-xl p-4">
-                    <p className="text-white text-xs font-semibold mb-1">{a.label}</p>
-                    <p className="text-gray-500 text-xs leading-relaxed">{a.body}</p>
+                    <p className="text-white text-sm font-semibold mb-1">{a.label}</p>
+                    <p className="text-gray-500 text-sm leading-relaxed">{a.body}</p>
                   </div>
                 ))}
               </div>
 
               <div className="bg-[#0f0d08] border border-[#F5B84B]/30 rounded-xl p-5">
                 <p className="text-[#F5B84B] text-sm font-semibold mb-2">Why GigaChad is the best choice</p>
-                <p className="text-gray-400 text-xs leading-relaxed mb-3">
+                <p className="text-gray-400 text-sm leading-relaxed mb-3">
                   Chad gives you the full solo-operator experience. GigaChad is for owners who want the competitive edge — knowing where you stand vs nearby businesses, generating more reviews proactively, and having your team work from the same dashboard. The $240/year saving on annual makes the per-month cost $79. For a single location that gets even one extra customer per month from a better reputation, it pays for itself.
                 </p>
                 <Link href="/roi-calculator" className="text-xs text-[#F5B84B] hover:opacity-80">
@@ -638,19 +638,19 @@ export default function HowItWorksPage() {
             <section id="platforms">
               <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-2">Platforms</p>
               <h2 className="font-serif text-3xl mb-4" style={GRADIENT_HEADING}>Google first. More coming.</h2>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-2xl">
+              <p className="text-gray-400 text-base leading-relaxed mb-8 max-w-2xl">
                 Ominvo currently connects to Google Business Profile — the platform that drives the most review-based decisions for small US businesses. Additional platforms are on the roadmap. We will announce them as they go live.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
                 <div className="bg-[#161616] border border-[#F5B84B]/25 rounded-2xl p-5">
                   <span className="inline-flex bg-[#F5B84B]/10 text-[#F5B84B] text-xs px-2 py-0.5 rounded-full mb-3">Live in beta</span>
                   <p className="text-white font-semibold text-sm mb-1">Google Business Profile</p>
-                  <p className="text-gray-400 text-xs leading-relaxed">Alerts, AI replies, analytics, and competitor tracking — all connected via the official Business Profile API.</p>
+                  <p className="text-gray-400 text-sm leading-relaxed">Alerts, AI replies, analytics, and competitor tracking — all connected via the official Business Profile API.</p>
                 </div>
                 <div className="bg-[#161616] border border-white/[0.08] rounded-2xl p-5">
                   <span className="inline-flex bg-white/[0.06] text-gray-400 text-xs px-2 py-0.5 rounded-full mb-3">Coming soon</span>
                   <p className="text-white/50 font-semibold text-sm mb-1">More platforms</p>
-                  <p className="text-gray-500 text-xs leading-relaxed">Additional review platforms are on the roadmap. We will announce them as they go live.</p>
+                  <p className="text-gray-500 text-sm leading-relaxed">Additional review platforms are on the roadmap. We will announce them as they go live.</p>
                 </div>
               </div>
             </section>
@@ -659,7 +659,7 @@ export default function HowItWorksPage() {
             <section id="get-started" className="pb-10">
               <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-2">Get started</p>
               <h2 className="font-serif text-3xl mb-4" style={GRADIENT_HEADING}>Ready to see it for yourself?</h2>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-2xl">
+              <p className="text-gray-400 text-base leading-relaxed mb-8 max-w-2xl">
                 Ominvo launches July 23, 2026. Join the waitlist to get early access. The Noob plan is free forever — no card needed. Paid plans start at $24/mo on annual billing.
               </p>
               <div className="flex flex-wrap gap-3 mb-6">
