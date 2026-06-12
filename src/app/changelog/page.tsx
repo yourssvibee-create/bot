@@ -19,6 +19,18 @@ type Entry = {
 const ENTRIES: Entry[] = [
   {
     date: 'June 12, 2026',
+    day: 'Day 43',
+    title: '/how-it-works full build + framework security bump',
+    changes: [
+      'Bumped framework version — closes batch of high/moderate security advisories, full E2E verified',
+      'Built /how-it-works — sticky sidebar, tier mockups (Noob/Chad/GigaChad), SVG trend chart, comparison table',
+      'Header + footer How it works links wired from #how-it-works to /how-it-works',
+      'Footer duplicate Help Center link (Resources column) removed',
+      'nav audit: catalogued all broken # links — FAQ deferred to /faq page, GBP-dependent links stay SOON',
+    ],
+  },
+  {
+    date: 'June 12, 2026',
     day: 'Day 42',
     title: 'Alert Preferences + pre-launch SEO infrastructure',
     changes: [
