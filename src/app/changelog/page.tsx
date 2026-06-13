@@ -18,6 +18,29 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 13, 2026',
+    day: 'Day 44',
+    title: '/faq page + full team invite flow + member permission lockdown',
+    changes: [
+      '/faq page live with 27 questions across 7 categories — pricing, Google connection, AI replies, tiers, launch, security, support',
+      'JSON-LD FAQPage schema on /faq for Google rich snippets',
+      '/how-it-works and /faq added to sitemap.ts',
+      'Three broken #faq nav links fixed across header (desktop + mobile) and footer',
+      'team_invites Postgres table created with RLS — owner-only read/write, service role for accept-by-token',
+      'Four team API routes shipped — invite, accept, revoke, remove-member — all gated by requireBusinessOwner helper (owner + gigachad)',
+      'Resend invite email template with 1-day token expiry',
+      '/accept-invite page with separate unauthenticated and authenticated states',
+      'SettingsClient Team card rebuilt from stub into real member list with pending invites, revoke buttons, and invite form',
+      'Members RLS policy added on public.users so teammates can read each other\'s emails (scoped to same business)',
+      'redirectTo threaded through signup flow — signup page, SignupForm, emailRedirectTo, check-email — for invitee email verification redirect',
+      'Dashboard guard now bypasses /onboarding for users with a pending team invite',
+      'handle_new_user Postgres trigger updated to skip business creation when the new user has a pending team invite',
+      'Member permission lockdown — /api/create-checkout-session and /api/create-portal-session now require owner role',
+      'Settings UI hides owner-only controls from members — business info inputs become read-only, billing buttons hidden, team invite/revoke/remove hidden',
+      'Gold banner at top of /settings for members explaining the permission level',
+    ],
+  },
+  {
     date: 'June 12, 2026',
     day: 'Day 43',
     title: '/how-it-works full build + framework security bump',
