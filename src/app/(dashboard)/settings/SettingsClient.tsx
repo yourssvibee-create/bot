@@ -115,6 +115,139 @@ export default function SettingsClient({
     }
   }, [searchParams, router])
 
+  // Card 5: Team (GigaChad only)
+  const [members, setMembers] = useState<{ id: string; user_id: string; email: string; role: string; joined_at: string }[] | null>(null)
+  const [pendingInvites, setPendingInvites] = useState<{ id: string; email: string; created_at: string; expires_at: string }[] | null>(null)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteSubmitting, setInviteSubmitting] = useState(false)
+  const [inviteError, setInviteError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionLoading, setActionLoading] = useState<{ type: 'revoke' | 'remove'; id: string } | null>(null)
+
+  useEffect(() => {
+    if (tier !== 'gigachad') return
+
+    async function loadTeamData() {
+      const { data: rawMembers } = await supabase
+        .from('business_members')
+        .select('id, user_id, role, joined_at')
+        .eq('business_id', businessId)
+        .order('joined_at', { ascending: true })
+
+      const memberRows = (rawMembers ?? []) as { id: string; user_id: string; role: string; joined_at: string }[]
+      const userIds = memberRows.map((m) => m.user_id)
+
+      const { data: rawUsers } = userIds.length > 0
+        ? await supabase.from('users').select('id, email').in('id', userIds)
+        : { data: [] as { id: string; email: string }[] }
+
+      const emailMap: Record<string, string> = { [userId]: email }
+      for (const u of (rawUsers ?? []) as { id: string; email: string }[]) {
+        if (u.email) emailMap[u.id] = u.email
+      }
+
+      setMembers(
+        memberRows.map((m) => ({
+          id: m.id,
+          user_id: m.user_id,
+          email: emailMap[m.user_id] ?? m.user_id,
+          role: m.role,
+          joined_at: m.joined_at,
+        }))
+      )
+
+      const { data: rawInvites } = await supabase
+        .from('team_invites')
+        .select('id, email, created_at, expires_at')
+        .eq('business_id', businessId)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+
+      setPendingInvites(
+        ((rawInvites ?? []) as { id: string; email: string; created_at: string; expires_at: string }[]).map((i) => ({
+          id: i.id,
+          email: i.email,
+          created_at: i.created_at,
+          expires_at: i.expires_at,
+        }))
+      )
+    }
+
+    void loadTeamData()
+  }, [tier, businessId, userId, email]) // supabase is a stable client instance
+
+  async function handleInvite() {
+    setInviteError(null)
+    setInviteSubmitting(true)
+    try {
+      const res = await fetch('/api/team/invite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: inviteEmail.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setInviteError((data as { error?: string }).error ?? 'Failed to send invite.')
+        return
+      }
+      const inv = data as { inviteId: string; email: string; expiresAt: string }
+      setInviteEmail('')
+      setPendingInvites((prev) => [
+        { id: inv.inviteId, email: inv.email, created_at: new Date().toISOString(), expires_at: inv.expiresAt },
+        ...(prev ?? []),
+      ])
+    } catch {
+      setInviteError('Network error. Please try again.')
+    } finally {
+      setInviteSubmitting(false)
+    }
+  }
+
+  async function handleRevoke(inviteId: string) {
+    setActionError(null)
+    setActionLoading({ type: 'revoke', id: inviteId })
+    try {
+      const res = await fetch('/api/team/revoke', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ inviteId }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setActionError((data as { error?: string }).error ?? 'Failed to revoke invite.')
+        return
+      }
+      setPendingInvites((prev) => (prev ?? []).filter((i) => i.id !== inviteId))
+    } catch {
+      setActionError('Network error. Please try again.')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  async function handleRemoveMember(memberId: string, memberEmail: string) {
+    if (!confirm(`Remove ${memberEmail} from your team?`)) return
+    setActionError(null)
+    setActionLoading({ type: 'remove', id: memberId })
+    try {
+      const res = await fetch('/api/team/remove-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ memberId }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setActionError((data as { error?: string }).error ?? 'Failed to remove member.')
+        return
+      }
+      setMembers((prev) => (prev ?? []).filter((m) => m.id !== memberId))
+    } catch {
+      setActionError('Network error. Please try again.')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
   const handleUpgrade = async (tier: 'chad' | 'gigachad') => {
     setLoadingTier(tier)
     try {
@@ -812,25 +945,90 @@ export default function SettingsClient({
         <>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
             <h2 className="font-serif text-xl font-semibold text-white mb-6">Team</h2>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
-                <div>
-                  <p className="text-white text-sm font-medium">Owner</p>
-                  <p className="text-gray-500 text-xs">{email}</p>
+
+            {/* Members */}
+            <div className="space-y-3 mb-6">
+              {members === null ? (
+                <>
+                  {[0, 1].map((i) => (
+                    <div key={i} className="h-[60px] bg-white/[0.03] border border-white/[0.06] rounded-xl animate-pulse" />
+                  ))}
+                </>
+              ) : (
+                members.map((member) => (
+                  <div key={member.id} className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                    <div className="min-w-0 mr-3">
+                      <p className="text-white text-sm font-medium truncate">{member.email}</p>
+                    </div>
+                    {member.role === 'owner' ? (
+                      <span className="shrink-0 inline-flex items-center rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#F5B84B]">Owner</span>
+                    ) : (
+                      <button
+                        onClick={() => handleRemoveMember(member.id, member.email)}
+                        disabled={actionLoading?.type === 'remove' && actionLoading.id === member.id}
+                        className="shrink-0 rounded-full border border-white/20 px-3 py-1 text-xs text-gray-400 hover:text-red-400 hover:border-red-400/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {actionLoading?.type === 'remove' && actionLoading.id === member.id ? 'Removing…' : 'Remove'}
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Pending invites */}
+            {pendingInvites !== null && pendingInvites.length > 0 && (
+              <div className="mb-6">
+                <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wider mb-3">Pending invites</p>
+                <div className="space-y-2">
+                  {pendingInvites.map((inv) => (
+                    <div key={inv.id} className="flex items-center justify-between p-3 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                      <div className="min-w-0 mr-3">
+                        <p className="text-gray-300 text-sm truncate">{inv.email}</p>
+                        <p className="text-gray-600 text-xs mt-0.5">
+                          Expires {new Date(inv.expires_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => handleRevoke(inv.id)}
+                        disabled={actionLoading?.type === 'revoke' && actionLoading.id === inv.id}
+                        className="shrink-0 rounded-full border border-white/20 px-3 py-1 text-xs text-gray-400 hover:text-white hover:border-white/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {actionLoading?.type === 'revoke' && actionLoading.id === inv.id ? 'Revoking…' : 'Revoke'}
+                      </button>
+                    </div>
+                  ))}
                 </div>
-                <span className="inline-flex items-center rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#F5B84B]">Owner</span>
               </div>
-              {[1, 2].map((i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
-                  <p className="text-gray-500 text-sm">Invite slot {i}</p>
-                  <button
-                    onClick={() => alert('Team invites coming soon')}
-                    className="rounded-full border border-white/20 px-3 py-1 text-xs text-gray-400 hover:text-white hover:border-white/40 transition-colors"
-                  >
-                    Invite
-                  </button>
-                </div>
-              ))}
+            )}
+
+            {/* Action error */}
+            {actionError && (
+              <p className="text-red-400 text-sm mb-4">{actionError}</p>
+            )}
+
+            {/* Invite form */}
+            <div>
+              <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wider mb-3">Invite a team member</p>
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(e) => { setInviteEmail(e.target.value); setInviteError(null) }}
+                  placeholder="colleague@company.com"
+                  className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors placeholder-gray-600"
+                />
+                <button
+                  onClick={handleInvite}
+                  disabled={inviteSubmitting || !inviteEmail.trim()}
+                  className="shrink-0 inline-flex items-center gap-2 bg-white text-black rounded-full px-4 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {inviteSubmitting ? 'Sending…' : 'Send invite'}
+                </button>
+              </div>
+              {inviteError && (
+                <p className="text-red-400 text-sm mt-2">{inviteError}</p>
+              )}
             </div>
           </div>
 
