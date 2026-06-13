@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { getBusinessContext } from '@/lib/business'
 import NavLinks from '@/components/dashboard/NavLinks'
 import DashboardClient from '@/components/dashboard/DashboardClient'
@@ -21,6 +21,20 @@ export default async function DashboardPage() {
 
   const ctx = await getBusinessContext(supabase)
   if (!ctx) {
+    if (user.email) {
+      const serviceClient = createServiceClient()
+      const { data: pendingInvite } = await serviceClient
+        .from('team_invites')
+        .select('token')
+        .eq('email', user.email.toLowerCase())
+        .eq('status', 'pending')
+        .gt('expires_at', new Date().toISOString())
+        .limit(1)
+        .single()
+      if (pendingInvite?.token) {
+        redirect(`/accept-invite?token=${pendingInvite.token}`)
+      }
+    }
     redirect('/onboarding')
   }
 

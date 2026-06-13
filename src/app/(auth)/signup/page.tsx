@@ -2,10 +2,18 @@ import Link from 'next/link'
 import Image from 'next/image'
 import SignupForm from './SignupForm'
 import AuthSunEffect from '@/components/home/AuthSunEffect'
+import { isSafeRedirect } from '@/lib/safe-redirect'
 
 export const metadata = { title: 'Create account — Ominvo' }
 
-export default function SignupPage() {
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirectTo?: string }>
+}) {
+  const params = await searchParams
+  const redirectTo = isSafeRedirect(params.redirectTo) ?? undefined
+
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col relative overflow-hidden">
       <AuthSunEffect />
@@ -31,7 +39,7 @@ export default function SignupPage() {
 
       {/* Centered card */}
       <div className="relative z-10 flex flex-1 items-center justify-center px-6 py-12">
-        <SignupForm />
+        <SignupForm redirectTo={redirectTo} />
       </div>
     </div>
   )

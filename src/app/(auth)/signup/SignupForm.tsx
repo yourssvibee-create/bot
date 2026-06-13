@@ -6,7 +6,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import { createClient } from '@/lib/supabase/client'
 
-export default function SignupForm() {
+export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter()
   const [businessName, setBusinessName] = useState('')
   const [email, setEmail] = useState('')
@@ -48,7 +48,9 @@ export default function SignupForm() {
       password,
       options: {
         captchaToken,
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: redirectTo
+            ? `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`
+            : `${window.location.origin}/auth/callback`,
         data: { business_name: businessName.trim() },
       },
     })
@@ -60,7 +62,11 @@ export default function SignupForm() {
       return
     }
 
-    router.push(`/check-email?email=${encodeURIComponent(email)}`)
+    router.push(
+      redirectTo
+        ? `/check-email?email=${encodeURIComponent(email)}&redirectTo=${encodeURIComponent(redirectTo)}`
+        : `/check-email?email=${encodeURIComponent(email)}`
+    )
   }
 
   async function handleGoogleSignIn() {
@@ -69,7 +75,9 @@ export default function SignupForm() {
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: redirectTo
+          ? `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`
+          : `${window.location.origin}/auth/callback`,
       },
     })
     if (oauthError) {
