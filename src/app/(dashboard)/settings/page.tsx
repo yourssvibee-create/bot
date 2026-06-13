@@ -131,6 +131,7 @@ export default async function SettingsPage() {
               emailDigestPreference={profile.email_digest_preference as string}
               emailDigestTime={profile.email_digest_time as string}
               emailDigestDay={profile.email_digest_day as string}
+              role={ctx.role}
             />
           </Suspense>
         </div>

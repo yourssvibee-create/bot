@@ -22,6 +22,7 @@ interface Props {
   emailDigestPreference: string
   emailDigestTime: string
   emailDigestDay: string
+  role: 'owner' | 'member'
 }
 
 const TIER_LABELS: Record<SubscriptionTier, string> = {
@@ -66,6 +67,7 @@ export default function SettingsClient({
   emailDigestPreference: initialDigestPref,
   emailDigestTime: initialDigestTime,
   emailDigestDay: initialDigestDay,
+  role,
 }: Props) {
   const supabase = createClient()
 
@@ -96,6 +98,7 @@ export default function SettingsClient({
   const [digestStatus, setDigestStatus] = useState<SaveStatus>('idle')
 
   const tier: SubscriptionTier = isValidTier(subscriptionTier) ? subscriptionTier : 'noob'
+  const isOwner = role === 'owner'
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -392,6 +395,15 @@ export default function SettingsClient({
 
   return (
     <div className="space-y-6">
+      {!isOwner && (
+        <div className="bg-[#F5B84B]/10 border border-[#F5B84B]/30 rounded-2xl p-4 mb-6">
+          <p className="text-sm text-[#F5B84B] font-medium">Team member view</p>
+          <p className="text-sm text-gray-300 mt-1">
+            You&apos;re a team member on this business. Notifications and your account are yours to manage.{' '}
+            Business info, billing, and team management can only be changed by the business owner.
+          </p>
+        </div>
+      )}
       {/* ── Card 1: Business Info ──────────────────────────────── */}
       <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
         <h2 className="font-serif text-xl font-semibold text-white mb-6">Business Info</h2>
@@ -401,9 +413,10 @@ export default function SettingsClient({
             <input
               type="text"
               required
+              readOnly={!isOwner}
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors"
+              className={`w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-colors ${!isOwner ? 'text-gray-500 cursor-default' : 'text-white focus:border-white/30'}`}
             />
           </div>
           <div>
@@ -411,7 +424,8 @@ export default function SettingsClient({
             <select
               value={businessType}
               onChange={(e) => setBusinessType(e.target.value as BusinessType)}
-              className="w-full bg-[#111111] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors appearance-none"
+              disabled={!isOwner}
+              className={`w-full bg-[#111111] border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-colors appearance-none ${!isOwner ? 'text-gray-500 cursor-default opacity-60' : 'text-white focus:border-white/30'}`}
             >
               {BUSINESS_TYPES.map(({ label, value }) => (
                 <option key={value} value={value}>
@@ -421,25 +435,31 @@ export default function SettingsClient({
             </select>
           </div>
           <div className="flex items-center gap-3 pt-1">
-            <button
-              onClick={saveBizInfo}
-              disabled={bizStatus === 'saving'}
-              className="inline-flex items-center gap-2 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {bizStatus === 'saving' ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                'Save changes'
-              )}
-            </button>
-            {bizStatus === 'saved' && (
-              <span className="text-green-400 text-sm">Saved</span>
-            )}
-            {bizStatus === 'error' && (
-              <span className="text-red-400 text-sm">{bizError || 'Failed to save'}</span>
+            {isOwner ? (
+              <>
+                <button
+                  onClick={saveBizInfo}
+                  disabled={bizStatus === 'saving'}
+                  className="inline-flex items-center gap-2 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {bizStatus === 'saving' ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    'Save changes'
+                  )}
+                </button>
+                {bizStatus === 'saved' && (
+                  <span className="text-green-400 text-sm">Saved</span>
+                )}
+                {bizStatus === 'error' && (
+                  <span className="text-red-400 text-sm">{bizError || 'Failed to save'}</span>
+                )}
+              </>
+            ) : (
+              <p className="text-gray-500 text-sm">Only the business owner can edit this.</p>
             )}
           </div>
         </div>
@@ -772,7 +792,7 @@ export default function SettingsClient({
           </div>
         )}
 
-        {(tier === 'chad' || tier === 'gigachad') && (
+        {(tier === 'chad' || tier === 'gigachad') && isOwner && (
           <button
             onClick={handleManageBilling}
             disabled={managingBilling}
@@ -780,6 +800,9 @@ export default function SettingsClient({
           >
             {managingBilling ? 'Redirecting...' : 'Manage billing'}
           </button>
+        )}
+        {!isOwner && (
+          <p className="text-gray-500 text-sm mt-4">Billing is managed by the business owner.</p>
         )}
 
         {tier === 'gigachad' ? (
@@ -845,18 +868,20 @@ export default function SettingsClient({
                   <p className="text-gray-300 text-sm leading-relaxed mb-5 flex-1">
                     Unlimited reviews, unlimited AI replies, email alerts.
                   </p>
-                  <button
-                    onClick={() => handleUpgrade('chad')}
-                    disabled={loadingTier !== null}
-                    className={`block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#e5a93b]'}`}
-                  >
-                    {loadingTier === 'chad' ? (
-                      <span className="inline-flex items-center justify-center gap-2">
-                        <Loader2 size={14} className="animate-spin" />
-                        Loading...
-                      </span>
-                    ) : 'Upgrade to Chad'}
-                  </button>
+                  {isOwner && (
+                    <button
+                      onClick={() => handleUpgrade('chad')}
+                      disabled={loadingTier !== null}
+                      className={`block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#e5a93b]'}`}
+                    >
+                      {loadingTier === 'chad' ? (
+                        <span className="inline-flex items-center justify-center gap-2">
+                          <Loader2 size={14} className="animate-spin" />
+                          Loading...
+                        </span>
+                      ) : 'Upgrade to Chad'}
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -881,26 +906,28 @@ export default function SettingsClient({
                 <p className="text-gray-300 text-sm leading-relaxed mb-5 flex-1">
                   Everything in Chad, plus QR codes, smart filters, competitor tracking.
                 </p>
-                <button
-                  onClick={() => handleUpgrade('gigachad')}
-                  disabled={loadingTier !== null}
-                  className={`block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#F5B84B]/10'}`}
-                >
-                  {loadingTier === 'gigachad' ? (
-                    <span className="inline-flex items-center justify-center gap-2">
-                      <Loader2 size={14} className="animate-spin" />
-                      Loading...
-                    </span>
-                  ) : 'Upgrade to GigaChad'}
-                </button>
+                {isOwner && (
+                  <button
+                    onClick={() => handleUpgrade('gigachad')}
+                    disabled={loadingTier !== null}
+                    className={`block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#F5B84B]/10'}`}
+                  >
+                    {loadingTier === 'gigachad' ? (
+                      <span className="inline-flex items-center justify-center gap-2">
+                        <Loader2 size={14} className="animate-spin" />
+                        Loading...
+                      </span>
+                    ) : 'Upgrade to GigaChad'}
+                  </button>
+                )}
               </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* ── Card 5: GigaChad Features (noob only) ─────────────── */}
-      {tier === 'noob' && (
+      {/* ── Card 5: GigaChad Features (noob only, owner only) ─── */}
+      {tier === 'noob' && isOwner && (
         <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
           <h2 className="font-serif text-xl font-semibold text-white mb-2">GigaChad Features</h2>
           <p className="text-gray-500 text-sm mb-6">Unlock advanced tools for serious growth.</p>
@@ -962,7 +989,7 @@ export default function SettingsClient({
                     </div>
                     {member.role === 'owner' ? (
                       <span className="shrink-0 inline-flex items-center rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#F5B84B]">Owner</span>
-                    ) : (
+                    ) : isOwner ? (
                       <button
                         onClick={() => handleRemoveMember(member.id, member.email)}
                         disabled={actionLoading?.type === 'remove' && actionLoading.id === member.id}
@@ -970,14 +997,14 @@ export default function SettingsClient({
                       >
                         {actionLoading?.type === 'remove' && actionLoading.id === member.id ? 'Removing…' : 'Remove'}
                       </button>
-                    )}
+                    ) : null}
                   </div>
                 ))
               )}
             </div>
 
             {/* Pending invites */}
-            {pendingInvites !== null && pendingInvites.length > 0 && (
+            {isOwner && pendingInvites !== null && pendingInvites.length > 0 && (
               <div className="mb-6">
                 <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wider mb-3">Pending invites</p>
                 <div className="space-y-2">
@@ -1002,34 +1029,38 @@ export default function SettingsClient({
               </div>
             )}
 
-            {/* Action error */}
-            {actionError && (
+            {/* Action error — only relevant for owner actions */}
+            {isOwner && actionError && (
               <p className="text-red-400 text-sm mb-4">{actionError}</p>
             )}
 
-            {/* Invite form */}
-            <div>
-              <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wider mb-3">Invite a team member</p>
-              <div className="flex gap-2">
-                <input
-                  type="email"
-                  value={inviteEmail}
-                  onChange={(e) => { setInviteEmail(e.target.value); setInviteError(null) }}
-                  placeholder="colleague@company.com"
-                  className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors placeholder-gray-600"
-                />
-                <button
-                  onClick={handleInvite}
-                  disabled={inviteSubmitting || !inviteEmail.trim()}
-                  className="shrink-0 inline-flex items-center gap-2 bg-white text-black rounded-full px-4 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {inviteSubmitting ? 'Sending…' : 'Send invite'}
-                </button>
+            {/* Invite form — owner only */}
+            {isOwner ? (
+              <div>
+                <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wider mb-3">Invite a team member</p>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => { setInviteEmail(e.target.value); setInviteError(null) }}
+                    placeholder="colleague@company.com"
+                    className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors placeholder-gray-600"
+                  />
+                  <button
+                    onClick={handleInvite}
+                    disabled={inviteSubmitting || !inviteEmail.trim()}
+                    className="shrink-0 inline-flex items-center gap-2 bg-white text-black rounded-full px-4 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {inviteSubmitting ? 'Sending…' : 'Send invite'}
+                  </button>
+                </div>
+                {inviteError && (
+                  <p className="text-red-400 text-sm mt-2">{inviteError}</p>
+                )}
               </div>
-              {inviteError && (
-                <p className="text-red-400 text-sm mt-2">{inviteError}</p>
-              )}
-            </div>
+            ) : (
+              <p className="text-gray-500 text-sm">Only the owner can invite or remove teammates.</p>
+            )}
           </div>
 
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6">

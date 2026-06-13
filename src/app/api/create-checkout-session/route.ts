@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe } from '@/lib/stripe'
-import { getBusinessContext } from '@/lib/business'
+import { requireOwnerAnyTier } from '@/lib/auth/owner-check'
 
 export async function POST(req: Request) {
   let tier = 'chad'
@@ -22,20 +22,13 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Invalid billingInterval' }, { status: 400 })
   }
 
+  const ownerCheck = await requireOwnerAnyTier()
+  if (ownerCheck.error) {
+    return NextResponse.json({ error: ownerCheck.error.message }, { status: ownerCheck.error.status })
+  }
+
   const supabase = await createClient()
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
-
-  if (authError || !user) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-  }
-
-  const ctx = await getBusinessContext(supabase)
-  if (!ctx) {
-    return NextResponse.json({ error: 'no_business' }, { status: 403 })
-  }
+  const { data: { user } } = await supabase.auth.getUser()
 
   const priceIdMap: Record<string, string | undefined> = {
     'chad-monthly': process.env.STRIPE_CHAD_PRICE_ID,
@@ -53,7 +46,7 @@ export async function POST(req: Request) {
   const { data: businessRow, error: businessError } = await supabase
     .from('businesses')
     .select('stripe_customer_id, subscription_tier, subscription_status')
-    .eq('id', ctx.businessId)
+    .eq('id', ownerCheck.businessId)
     .single()
 
   if (businessError || !businessRow) {
@@ -73,10 +66,10 @@ export async function POST(req: Request) {
 
   if (!customerId) {
     const customer = await stripe.customers.create({
-      email: user.email,
+      email: user?.email,
       metadata: {
-        supabase_user_id: user.id,
-        business_id: ctx.businessId,
+        supabase_user_id: ownerCheck.userId,
+        business_id: ownerCheck.businessId,
       },
     })
     customerId = customer.id
@@ -84,7 +77,7 @@ export async function POST(req: Request) {
     const { error: updateError } = await supabase
       .from('businesses')
       .update({ stripe_customer_id: customerId })
-      .eq('id', ctx.businessId)
+      .eq('id', ownerCheck.businessId)
 
     if (updateError) {
       console.error('Failed to persist stripe_customer_id to businesses:', updateError)
@@ -101,13 +94,13 @@ export async function POST(req: Request) {
       success_url: `${appUrl}/settings?upgraded=true`,
       cancel_url: `${appUrl}/settings`,
       metadata: {
-        supabase_user_id: user.id,
-        business_id: ctx.businessId,
+        supabase_user_id: ownerCheck.userId,
+        business_id: ownerCheck.businessId,
       },
       subscription_data: {
         metadata: {
-          supabase_user_id: user.id,
-          business_id: ctx.businessId,
+          supabase_user_id: ownerCheck.userId,
+          business_id: ownerCheck.businessId,
         },
       },
       allow_promotion_codes: true,

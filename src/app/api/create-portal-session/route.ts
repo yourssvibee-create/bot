@@ -1,28 +1,20 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe } from '@/lib/stripe'
-import { getBusinessContext } from '@/lib/business'
+import { requireOwnerAnyTier } from '@/lib/auth/owner-check'
 
 export async function POST() {
+  const ownerCheck = await requireOwnerAnyTier()
+  if (ownerCheck.error) {
+    return NextResponse.json({ error: ownerCheck.error.message }, { status: ownerCheck.error.status })
+  }
+
   const supabase = await createClient()
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
-
-  if (authError || !user) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-  }
-
-  const ctx = await getBusinessContext(supabase)
-  if (!ctx) {
-    return NextResponse.json({ error: 'no_business' }, { status: 403 })
-  }
 
   const { data: businessRow, error: businessError } = await supabase
     .from('businesses')
     .select('stripe_customer_id, subscription_tier')
-    .eq('id', ctx.businessId)
+    .eq('id', ownerCheck.businessId)
     .single()
 
   if (businessError || !businessRow) {
