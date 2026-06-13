@@ -152,9 +152,9 @@ export default function SiteHeader() {
             <Link href="/why-us" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
               Why Ominvo
             </Link>
-            <a href="#faq" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
+            <Link href="/faq" className="px-3 py-2 text-sm text-gray-300 hover:text-white transition-colors rounded-lg hover:bg-white/[0.04]">
               FAQ
-            </a>
+            </Link>
           </div>
 
           {/* RIGHT — Desktop CTA */}
@@ -224,9 +224,9 @@ export default function SiteHeader() {
             <Link href="/why-us" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
               Why Ominvo
             </Link>
-            <a href="#faq" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
+            <Link href="/faq" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors" onClick={() => setMobileOpen(false)}>
               FAQ
-            </a>
+            </Link>
             <a href="/login" className="block py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
               Sign in
             </a>
