@@ -81,7 +81,7 @@ function UnauthCard({ token }: { token: string }) {
           Sign in
         </Link>
         <Link
-          href="/signup"
+          href={`/signup?redirectTo=${encodeURIComponent(redirectPath)}`}
           className="w-full inline-flex items-center justify-center border border-white/20 text-white rounded-full px-5 py-2.5 text-sm hover:bg-white/5 hover:border-white/40 transition-colors"
         >
           Create an account
