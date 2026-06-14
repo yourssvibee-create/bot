@@ -1,5 +1,6 @@
 import { Instrument_Serif } from 'next/font/google';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Bell, Zap, TrendingUp, Shield } from 'lucide-react';
 
 const instrumentSerif = Instrument_Serif({
@@ -349,6 +350,12 @@ export default function Home() {
               Enter your monthly revenue. We do the math.
             </p>
             <RoiCalculator />
+            <Link
+              href="/roi-calculator"
+              className="inline-block mt-6 text-sm text-[#F5B84B] hover:text-[#e5a93b] transition-colors"
+            >
+              See the full calculator →
+            </Link>
           </div>
         </section>
 

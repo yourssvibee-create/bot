@@ -18,6 +18,21 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 14, 2026',
+    day: 'Day 45',
+    title: 'QR codes + competitor tabs + /vs/birdeye + pricing audit',
+    changes: [
+      'GigaChad: QR code generator in Settings — download PNG, links to /r/[businessId]',
+      '/api/qr route — tier-gated to GigaChad, returns PNG, auth-guarded',
+      'src/lib/qr.ts — server-side QR generation utility (qrcode npm package)',
+      'Homepage: CompetitorTabs section — 4 tabs, Birdeye live, others coming-soon locked',
+      '/vs/birdeye competitor comparison page — pricing table, feature sections, SEO-targeted',
+      'sitemap.ts updated with /vs/birdeye',
+      'Homepage ROI card linked to /roi-calculator',
+      'Replan: all unshipped /pricing features will be built as mock-ready UI pre-GBP, live data swap on July 23',
+    ],
+  },
+  {
     date: 'June 13, 2026',
     day: 'Day 44',
     title: '/faq page + full team invite flow + member permission lockdown',
