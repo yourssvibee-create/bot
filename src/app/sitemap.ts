@@ -131,6 +131,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.7,
     },
+    // Competitor comparison pages
+    {
+      url: `${SITE_URL}/vs/birdeye`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
     {
       url: `${SITE_URL}/faq`,
       lastModified: now,
