@@ -118,6 +118,9 @@ export default function SettingsClient({
     }
   }, [searchParams, router])
 
+  // QR Code card (GigaChad only)
+  const [qrLoading, setQrLoading] = useState(false)
+
   // Card 5: Team (GigaChad only)
   const [members, setMembers] = useState<{ id: string; user_id: string; email: string; role: string; joined_at: string }[] | null>(null)
   const [pendingInvites, setPendingInvites] = useState<{ id: string; email: string; created_at: string; expires_at: string }[] | null>(null)
@@ -391,6 +394,24 @@ export default function SettingsClient({
       setAlertPrefStatus('saved')
       setTimeout(() => setAlertPrefStatus('idle'), 2000)
     }
+  }
+
+  async function handleDownloadQR() {
+    setQrLoading(true)
+    const res = await fetch('/api/qr')
+    if (!res.ok) {
+      alert('Failed to generate QR code')
+      setQrLoading(false)
+      return
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'ominvo-qr.png'
+    a.click()
+    URL.revokeObjectURL(url)
+    setQrLoading(false)
   }
 
   return (
@@ -964,6 +985,22 @@ export default function SettingsClient({
               </span>
             ) : 'Upgrade to GigaChad'}
           </button>
+        </div>
+      )}
+
+      {/* ── QR Code: GigaChad-only ────────────────────────────── */}
+      {tier === 'gigachad' && (
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+          <h2 className="font-serif text-xl font-semibold text-white mb-6">QR Code</h2>
+          <p className="text-gray-500 text-sm mb-6">Share this QR code at your business — customers scan it to go straight to your Google review form.</p>
+          <button
+            onClick={handleDownloadQR}
+            disabled={qrLoading}
+            className="inline-flex items-center gap-2 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {qrLoading ? 'Generating…' : 'Download QR Code'}
+          </button>
+          <p className="text-sm text-gray-500 mt-2">Links to: ominvo.com/r/{businessId}</p>
         </div>
       )}
 
