@@ -22,6 +22,7 @@ import FAQ from '@/components/home/FAQ';
 import FloatingReviews from '@/components/home/FloatingReviews';
 import SiteHeader from '@/components/home/SiteHeader';
 import SiteFooter from '@/components/home/SiteFooter';
+import CompetitorTabs from '@/components/home/CompetitorTabs';
 import SunEffect from '@/components/home/SunEffect';
 
 const Divider = () => (
@@ -439,6 +440,8 @@ export default function Home() {
 
         <Pricing />
 
+        <Divider />
+        <CompetitorTabs />
         <Divider />
 
         {/* WAITLIST CTA */}
