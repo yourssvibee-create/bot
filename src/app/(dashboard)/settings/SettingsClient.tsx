@@ -22,6 +22,7 @@ interface Props {
   emailDigestPreference: string
   emailDigestTime: string
   emailDigestDay: string
+  emailMonthlyReport: boolean
   role: 'owner' | 'member'
 }
 
@@ -67,6 +68,7 @@ export default function SettingsClient({
   emailDigestPreference: initialDigestPref,
   emailDigestTime: initialDigestTime,
   emailDigestDay: initialDigestDay,
+  emailMonthlyReport: initialEmailMonthlyReport,
   role,
 }: Props) {
   const supabase = createClient()
@@ -120,6 +122,10 @@ export default function SettingsClient({
 
   // QR Code card (GigaChad only)
   const [qrLoading, setQrLoading] = useState(false)
+
+  // Monthly Report Card (GigaChad only)
+  const [monthlyReport, setMonthlyReport] = useState(initialEmailMonthlyReport)
+  const [monthlyReportStatus, setMonthlyReportStatus] = useState<SaveStatus>('idle')
 
   // Card 5: Team (GigaChad only)
   const [members, setMembers] = useState<{ id: string; user_id: string; email: string; role: string; joined_at: string }[] | null>(null)
@@ -412,6 +418,31 @@ export default function SettingsClient({
     a.click()
     URL.revokeObjectURL(url)
     setQrLoading(false)
+  }
+
+  async function handleMonthlyReportToggle() {
+    const newValue = !monthlyReport
+    setMonthlyReport(newValue)
+    setMonthlyReportStatus('saving')
+    try {
+      const res = await fetch('/api/settings/monthly-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: newValue }),
+      })
+      if (!res.ok) {
+        setMonthlyReport(!newValue)
+        setMonthlyReportStatus('error')
+        setTimeout(() => setMonthlyReportStatus('idle'), 2000)
+      } else {
+        setMonthlyReportStatus('saved')
+        setTimeout(() => setMonthlyReportStatus('idle'), 2000)
+      }
+    } catch {
+      setMonthlyReport(!newValue)
+      setMonthlyReportStatus('error')
+      setTimeout(() => setMonthlyReportStatus('idle'), 2000)
+    }
   }
 
   return (
@@ -1001,6 +1032,69 @@ export default function SettingsClient({
             {qrLoading ? 'Generating…' : 'Download QR Code'}
           </button>
           <p className="text-sm text-gray-500 mt-2">Links to: ominvo.com/r/{businessId}</p>
+        </div>
+      )}
+
+      {/* ── Monthly Report Card ────────────────────────────────── */}
+      {tier === 'gigachad' ? (
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <h2 className="font-serif text-xl font-semibold text-white mb-2">Monthly Report Card</h2>
+              <p className="text-gray-500 text-sm">
+                Get a snapshot of last month&apos;s reviews, AI replies, and response rate delivered to your inbox on the 1st of each month.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={monthlyReport}
+                onClick={handleMonthlyReportToggle}
+                disabled={monthlyReportStatus === 'saving'}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none disabled:opacity-60 ${
+                  monthlyReport ? 'bg-[#F5B84B]' : 'bg-white/20'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                    monthlyReport ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+              {monthlyReportStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
+              {monthlyReportStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
+              {monthlyReportStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
+            </div>
+          </div>
+          <p className="text-gray-600 text-xs mt-4">Sent on the 1st of every month at 9am ET.</p>
+        </div>
+      ) : (
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+          <div className="flex items-start gap-4">
+            <div className="w-8 h-8 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <Lock size={14} className="text-[#F5B84B]" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="font-serif text-xl font-semibold text-white mb-2">Monthly Report Card</h2>
+              <p className="text-gray-500 text-sm mb-4">
+                Get a snapshot of last month&apos;s reviews, AI replies, and response rate delivered to your inbox on the 1st of each month.
+              </p>
+              <button
+                onClick={() => handleUpgrade('gigachad')}
+                disabled={loadingTier !== null}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition hover:opacity-90 ${loadingTier !== null ? 'opacity-60 cursor-not-allowed' : ''}`}
+                style={{ backgroundColor: '#F5B84B', color: '#000' }}
+              >
+                {loadingTier === 'gigachad' ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 size={14} className="animate-spin" />
+                    Loading...
+                  </span>
+                ) : 'Upgrade to GigaChad'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

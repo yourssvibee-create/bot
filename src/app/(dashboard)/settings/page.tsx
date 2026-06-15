@@ -33,7 +33,7 @@ export default async function SettingsPage() {
       .single(),
     supabase
       .from('businesses')
-      .select('name, business_type, subscription_tier')
+      .select('name, business_type, subscription_tier, email_monthly_report')
       .eq('id', ctx.businessId)
       .single(),
   ])
@@ -42,6 +42,7 @@ export default async function SettingsPage() {
     business_name: businessProfile?.name ?? '',
     business_type: businessProfile?.business_type ?? 'other',
     subscription_tier: businessProfile?.subscription_tier ?? 'noob',
+    email_monthly_report: businessProfile?.email_monthly_report ?? false,
     email_alerts_enabled: userProfile?.email_alerts_enabled ?? true,
     email_alert_filter: userProfile?.email_alert_filter ?? 'all',
     email_digest_preference: userProfile?.email_digest_preference ?? 'instant',
@@ -126,6 +127,7 @@ export default async function SettingsPage() {
               businessName={profile.business_name as string}
               businessType={profile.business_type as string}
               subscriptionTier={profile.subscription_tier as string}
+              emailMonthlyReport={profile.email_monthly_report as boolean}
               emailAlertsEnabled={profile.email_alerts_enabled as boolean}
               emailAlertFilter={profile.email_alert_filter as string}
               emailDigestPreference={profile.email_digest_preference as string}
