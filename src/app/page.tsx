@@ -17,7 +17,7 @@ import FeatureRows from '@/components/home/FeatureRows';
 import ProductShowcase from '@/components/home/ProductShowcase';
 import SmartTools from '@/components/home/SmartTools';
 import TrustSection from '@/components/home/TrustSection';
-import Testimonials from '@/components/home/Testimonials';
+// Testimonials component replaced inline below with beta feedback carousel
 import Pricing from '@/components/home/Pricing';
 import FAQ from '@/components/home/FAQ';
 import FloatingReviews from '@/components/home/FloatingReviews';
@@ -437,7 +437,67 @@ export default function Home() {
 
         <Divider />
 
-        <Testimonials />
+        {/* BETA FEEDBACK CAROUSEL */}
+        {(() => {
+          const BETA_CARDS = [
+            { quote: "I didn't know I had a 2-star review sitting there for three weeks.", type: 'Salon owner' },
+            { quote: "Replying to reviews used to take me 20 minutes. I kept putting it off.", type: 'Restaurant owner' },
+            { quote: "A competitor responded to a bad review within an hour. I never even saw mine.", type: 'Auto shop owner' },
+            { quote: "I thought my Google rating was fine until a customer told me it dropped.", type: 'Gym owner' },
+            { quote: "I don't have time to check Google every day. That's the whole problem.", type: 'Med spa owner' },
+            { quote: "My receptionist was supposed to handle reviews. Nobody was handling reviews.", type: 'Dental office' },
+            { quote: "One bad review with no reply cost me — I could see it in the booking drop.", type: 'Hair salon' },
+            { quote: "I had no idea how often people mention us online until I started paying attention.", type: 'Home services' },
+            { quote: "Setting up took less time than I expected. That was a nice surprise.", type: 'Restaurant owner' },
+            { quote: "I want to reply but I never know what to say to a 1-star review.", type: 'Gym owner' },
+          ]
+          return (
+            <section className="bg-[#0A0A0A] py-20">
+              <style>{`
+                @keyframes scroll-left {
+                  from { transform: translateX(0); }
+                  to { transform: translateX(-50%); }
+                }
+              `}</style>
+              <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 text-center mb-12">
+                <p className="font-sans text-xs tracking-[0.2em] uppercase text-[#F5B84B] font-medium mb-4">
+                  EARLY SIGNALS
+                </p>
+                <h2 className="font-serif text-4xl md:text-5xl text-white font-bold leading-tight mb-4">
+                  What we&apos;re hearing from beta users.
+                </h2>
+                <p className="font-sans text-gray-500 text-sm max-w-xl mx-auto">
+                  We&apos;re in beta. No paid customers yet — these are real pain points from business owners we spoke to while building Ominvo.
+                </p>
+              </div>
+              <div
+                className="relative overflow-hidden group"
+                style={{
+                  maskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+                }}
+              >
+                <div
+                  className="flex w-fit group-hover:[animation-play-state:paused]"
+                  style={{ animation: 'scroll-left 40s linear infinite' }}
+                >
+                  {[...BETA_CARDS, ...BETA_CARDS].map((card, i) => (
+                    <div
+                      key={i}
+                      className="bg-white/5 border border-white/10 rounded-xl p-6 flex-shrink-0 mx-3"
+                      style={{ width: '320px' }}
+                    >
+                      <p className="text-white text-sm italic leading-relaxed mb-4">&ldquo;{card.quote}&rdquo;</p>
+                      <span className="text-xs font-medium text-[#F5B84B] bg-[#F5B84B]/10 px-2.5 py-1 rounded-full">
+                        {card.type}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )
+        })()}
 
         <Divider />
 
