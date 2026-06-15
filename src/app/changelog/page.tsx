@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 15, 2026',
+    day: 'Day 46',
+    title: 'Public review landing page (/r/[businessId])',
+    changes: [
+      'Shipped /r/[businessId] — mobile-first public page, no site chrome, single CTA',
+      'Three states: 404 (invalid ID), fallback (no Place ID), full CTA (live businesses)',
+      'Added slug column to businesses table with format constraint + unique index',
+      'Added get_public_business_info() SECURITY DEFINER RPC — safe anon reads',
+      'Added src/lib/google-review-url.ts utility',
+      'robots noindex/nofollow on all /r/ pages — not for search engines',
+    ],
+  },
+  {
     date: 'June 14, 2026',
     day: 'Day 45',
     title: 'QR codes + competitor tabs + /vs/birdeye + pricing audit',

@@ -1,0 +1,46 @@
+---
+title: "Day 46: The Page Your QR Code Was Waiting For"
+date: "2026-06-15"
+description: "We shipped the public review landing page — the destination behind every Ominvo QR code. Scan, tap, done."
+---
+
+Day 45 shipped QR code generation. Every GigaChad business could download a PNG, print it, tape it to the counter. There was just one problem: scanning that code took customers to a 404.
+
+That's fixed now.
+
+## /r/[businessId] is live
+
+Today we shipped the public review landing page — a clean, mobile-first page with exactly one job: get the customer to tap "Write a Google review" and leave.
+
+No site header. No navigation. No footer links to distract them. The page exists inside the Ominvo app but deliberately strips all site chrome so the customer's eye goes straight to the business name and the CTA button. That's an intentional product decision — the moment a customer has to think, you've already lost the review.
+
+## Three states, handled cleanly
+
+Not every scan is a happy path. The page handles all three cases:
+
+**Invalid business ID** — if the URL contains a slug that doesn't match any business in the database, the page returns a proper 404. No generic error screens, no crashes.
+
+**No Place ID yet** — some businesses haven't connected their Google Business Profile yet. Instead of a broken CTA, the page shows a friendly fallback: "Review link coming soon — ask the team at the counter." The customer isn't confused; the business owner has a clear reminder to finish setup.
+
+**Live business** — the full experience. Business name, a short prompt, and a prominent "Write a Google review" button that deep-links directly into the Google review flow. Tap once, you're there.
+
+## The loop is closed
+
+The full journey now works end-to-end:
+
+1. Business owner generates a QR code from the [GigaChad Settings panel](/pricing)
+2. QR lives at the counter, on a receipt, on a table tent
+3. Customer scans → lands on `/r/[slug]`
+4. One tap → Google review flow opens
+
+Every scan is also a brand impression. "Powered by Ominvo" sits at the bottom of the page — quiet enough not to distract, visible enough to do its job.
+
+If you want to see what the math looks like when you multiply this loop across a month of customer visits, the [ROI calculator](/roi-calculator) has the numbers. Businesses using automated review prompts typically see 3–5x more reviews within the first 90 days.
+
+## What's next: SMS
+
+The QR code is one channel. SMS is the other — and for many customers, a text link converts better than a scan. We're waiting on Twilio 10DLC carrier registration to clear before we can send. When it does, the destination URL is the same `/r/[slug]` page. No extra work on the landing page side; the channel just changes.
+
+If you want to be notified the moment a new review comes in — before you even check your phone — [Instant Alerts](/features/instant-alerts) are already live for GigaChad subscribers.
+
+The QR code is printed. The page is live. The loop is closed. Go get some reviews.
