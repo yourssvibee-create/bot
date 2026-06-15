@@ -350,19 +350,21 @@ export default function SettingsClient({
 
   async function saveDigestPreference(pref: string, time: string, day: string) {
     setDigestStatus('saving')
-    const { error } = await supabase
-      .from('users')
-      .update({
-        email_digest_preference: pref,
-        email_digest_time: time,
-        email_digest_day: day,
+    try {
+      const res = await fetch('/api/settings/digest-preference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preference: pref, time, day }),
       })
-      .eq('id', userId)
-    if (error) {
+      if (!res.ok) {
+        setDigestStatus('error')
+        setTimeout(() => setDigestStatus('idle'), 2000)
+      } else {
+        setDigestStatus('saved')
+        setTimeout(() => setDigestStatus('idle'), 2000)
+      }
+    } catch {
       setDigestStatus('error')
-      setTimeout(() => setDigestStatus('idle'), 2000)
-    } else {
-      setDigestStatus('saved')
       setTimeout(() => setDigestStatus('idle'), 2000)
     }
   }
@@ -668,161 +670,200 @@ export default function SettingsClient({
       </div>
 
       {/* Card 3: Notifications */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-        <h2 className="font-serif text-xl font-semibold text-white mb-6">Notifications</h2>
-        <div className="space-y-6">
-
-          {/* On/off toggle */}
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-white text-sm font-medium mb-1">Email alerts for new reviews</p>
-              <p className="text-gray-500 text-sm">
-                Get notified at your account email when a new review arrives.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={emailAlerts}
-                onClick={handleToggle}
-                disabled={toggleStatus === 'saving'}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none disabled:opacity-60 ${
-                  emailAlerts ? 'bg-[#F5B84B]' : 'bg-white/20'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                    emailAlerts ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-                />
-              </button>
-              {toggleStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
-              {toggleStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
-              {toggleStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
+      {tier === 'noob' ? (
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden">
+          {/* Blurred ghost */}
+          <div className="opacity-30 select-none pointer-events-none blur-sm">
+            <h2 className="font-serif text-xl font-semibold text-white mb-6">Notifications</h2>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-white text-sm font-medium mb-1">Email alerts for new reviews</p>
+                <p className="text-gray-500 text-sm">Get notified at your account email when a new review arrives.</p>
+              </div>
+              <div className="relative inline-flex h-6 w-11 items-center rounded-full bg-[#F5B84B]">
+                <span className="inline-block h-4 w-4 rounded-full bg-white shadow translate-x-6" />
+              </div>
             </div>
           </div>
-
-          {/* Alert preference — only shown when alerts are on */}
-          {emailAlerts && (
-            <div className="border-t border-white/[0.08] pt-5">
-              <p className="text-white text-sm font-medium mb-1">Which reviews trigger an alert?</p>
-              <p className="text-gray-500 text-sm mb-4">
-                Choose whether you want to be notified for every new review, or only when a bad review (1–3 stars) comes in.
-              </p>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5">
-                  <button
-                    onClick={() => saveAlertPreference(true)}
-                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
-                      alertAllReviews
-                        ? 'bg-[#F5B84B] text-black'
-                        : 'text-gray-500 hover:text-gray-300'
-                    }`}
-                  >
-                    All reviews
-                  </button>
-                  <button
-                    onClick={() => saveAlertPreference(false)}
-                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
-                      !alertAllReviews
-                        ? 'bg-[#F5B84B] text-black'
-                        : 'text-gray-500 hover:text-gray-300'
-                    }`}
-                  >
-                    1–3 ★ only
-                  </button>
-                </div>
-                {alertPrefStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
-                {alertPrefStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
-                {alertPrefStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
-              </div>
-              <p className="text-gray-600 text-xs mt-3">
-                {alertAllReviews
-                  ? 'You will receive an email for every new review.'
-                  : 'You will only receive an email when a 1–3 star review arrives.'}
-              </p>
+          {/* Lock overlay */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl" style={{ background: 'rgba(10,10,10,0.60)', backdropFilter: 'blur(4px)' }}>
+            <div className="w-10 h-10 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center">
+              <Lock size={16} className="text-[#F5B84B]" />
             </div>
-          )}
+            <p className="text-white text-sm font-semibold">Email alerts — Chad &amp; above</p>
+            <p className="text-gray-400 text-xs text-center max-w-[220px]">Get notified the moment a new review arrives. Upgrade to Chad to unlock.</p>
+            <button
+              onClick={() => handleUpgrade('chad')}
+              disabled={loadingTier !== null}
+              className={`mt-1 rounded-full px-5 py-2 text-sm font-semibold transition hover:opacity-90 ${loadingTier !== null ? 'opacity-60 cursor-not-allowed' : ''}`}
+              style={{ backgroundColor: '#F5B84B', color: '#000' }}
+            >
+              {loadingTier === 'chad' ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 size={14} className="animate-spin" />
+                  Loading...
+                </span>
+              ) : 'Upgrade to Chad'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+          <h2 className="font-serif text-xl font-semibold text-white mb-6">Notifications</h2>
+          <div className="space-y-6">
 
-          {/* Digest preference — Chad only, shown when alerts are on */}
-          {emailAlerts && (tier === 'chad' || tier === 'gigachad') && (
-            <div className="border-t border-white/[0.08] pt-5">
-              <p className="text-white text-sm font-medium mb-1">How often do you want to be notified?</p>
-              <p className="text-gray-500 text-sm mb-4">
-                Choose whether alerts arrive instantly or in a single daily or weekly digest.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 mb-4">
-                <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5">
-                  {(['instant', 'daily', 'weekly'] as const).map((opt) => (
+            {/* On/off toggle */}
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-white text-sm font-medium mb-1">Email alerts for new reviews</p>
+                <p className="text-gray-500 text-sm">
+                  Get notified at your account email when a new review arrives.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={emailAlerts}
+                  onClick={handleToggle}
+                  disabled={toggleStatus === 'saving'}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none disabled:opacity-60 ${
+                    emailAlerts ? 'bg-[#F5B84B]' : 'bg-white/20'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                      emailAlerts ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+                {toggleStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
+                {toggleStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
+                {toggleStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
+              </div>
+            </div>
+
+            {/* Alert preference — only shown when alerts are on */}
+            {emailAlerts && (
+              <div className="border-t border-white/[0.08] pt-5">
+                <p className="text-white text-sm font-medium mb-1">Which reviews trigger an alert?</p>
+                <p className="text-gray-500 text-sm mb-4">
+                  Choose whether you want to be notified for every new review, or only when a bad review (1–3 stars) comes in.
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5">
                     <button
-                      key={opt}
-                      onClick={() => {
-                        setDigestPref(opt)
-                        saveDigestPreference(opt, digestTime, digestDay)
-                      }}
-                      className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all capitalize ${
-                        digestPref === opt
+                      onClick={() => saveAlertPreference(true)}
+                      className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                        alertAllReviews
                           ? 'bg-[#F5B84B] text-black'
                           : 'text-gray-500 hover:text-gray-300'
                       }`}
                     >
-                      {opt}
+                      All reviews
                     </button>
-                  ))}
+                    <button
+                      onClick={() => saveAlertPreference(false)}
+                      className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                        !alertAllReviews
+                          ? 'bg-[#F5B84B] text-black'
+                          : 'text-gray-500 hover:text-gray-300'
+                      }`}
+                    >
+                      1–3 ★ only
+                    </button>
+                  </div>
+                  {alertPrefStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
+                  {alertPrefStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
+                  {alertPrefStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
                 </div>
-                {digestStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
-                {digestStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
-                {digestStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
+                <p className="text-gray-600 text-xs mt-3">
+                  {alertAllReviews
+                    ? 'You will receive an email for every new review.'
+                    : 'You will only receive an email when a 1–3 star review arrives.'}
+                </p>
               </div>
+            )}
 
-              {(digestPref === 'daily' || digestPref === 'weekly') && (
-                <div className="flex flex-wrap items-center gap-3 mt-2">
-                  {digestPref === 'weekly' && (
+            {/* Digest preference — Chad & above, shown when alerts are on */}
+            {emailAlerts && (tier === 'chad' || tier === 'gigachad') && (
+              <div className="border-t border-white/[0.08] pt-5">
+                <p className="text-white text-sm font-medium mb-1">How often do you want to be notified?</p>
+                <p className="text-gray-500 text-sm mb-4">
+                  Choose whether alerts arrive instantly or in a single daily or weekly digest.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 mb-4">
+                  <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5">
+                    {(['instant', 'daily', 'weekly'] as const).map((opt) => (
+                      <button
+                        key={opt}
+                        onClick={() => {
+                          setDigestPref(opt)
+                          saveDigestPreference(opt, digestTime, digestDay)
+                        }}
+                        className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all capitalize ${
+                          digestPref === opt
+                            ? 'bg-[#F5B84B] text-black'
+                            : 'text-gray-500 hover:text-gray-300'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {digestStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
+                  {digestStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
+                  {digestStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
+                </div>
+
+                {(digestPref === 'daily' || digestPref === 'weekly') && (
+                  <div className="flex flex-wrap items-center gap-3 mt-2">
+                    {digestPref === 'weekly' && (
+                      <select
+                        value={digestDay}
+                        onChange={(e) => {
+                          setDigestDay(e.target.value)
+                          saveDigestPreference(digestPref, digestTime, e.target.value)
+                        }}
+                        className="bg-[#111111] border border-white/10 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-white/30 transition-colors appearance-none"
+                      >
+                        {['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].map((d) => (
+                          <option key={d} value={d} className="capitalize">{d.charAt(0).toUpperCase() + d.slice(1)}</option>
+                        ))}
+                      </select>
+                    )}
                     <select
-                      value={digestDay}
+                      value={digestTime}
                       onChange={(e) => {
-                        setDigestDay(e.target.value)
-                        saveDigestPreference(digestPref, digestTime, e.target.value)
+                        setDigestTime(e.target.value)
+                        saveDigestPreference(digestPref, e.target.value, digestDay)
                       }}
                       className="bg-[#111111] border border-white/10 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-white/30 transition-colors appearance-none"
                     >
-                      {['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].map((d) => (
-                        <option key={d} value={d} className="capitalize">{d.charAt(0).toUpperCase() + d.slice(1)}</option>
-                      ))}
+                      {['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'].map((t) => {
+                        const [h] = t.split(':')
+                        const hour = parseInt(h)
+                        const label = hour < 12 ? `${hour}:00 AM` : hour === 12 ? '12:00 PM' : `${hour - 12}:00 PM`
+                        return <option key={t} value={t}>{label}</option>
+                      })}
                     </select>
-                  )}
-                  <select
-                    value={digestTime}
-                    onChange={(e) => {
-                      setDigestTime(e.target.value)
-                      saveDigestPreference(digestPref, e.target.value, digestDay)
-                    }}
-                    className="bg-[#111111] border border-white/10 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-white/30 transition-colors appearance-none"
-                  >
-                    {['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'].map((t) => {
-                      const [h] = t.split(':')
-                      const hour = parseInt(h)
-                      const label = hour < 12 ? `${hour}:00 AM` : hour === 12 ? '12:00 PM' : `${hour - 12}:00 PM`
-                      return <option key={t} value={t}>{label}</option>
-                    })}
-                  </select>
-                  <p className="text-gray-600 text-xs">
-                    {digestPref === 'daily'
-                      ? `You'll get one email per day with all new reviews.`
-                      : `You'll get one email every ${digestDay.charAt(0).toUpperCase() + digestDay.slice(1)} with all new reviews.`}
-                  </p>
-                </div>
-              )}
+                    <p className="text-gray-600 text-xs">
+                      {digestPref === 'daily'
+                        ? `You'll get one email per day with all new reviews.`
+                        : `You'll get one email every ${digestDay.charAt(0).toUpperCase() + digestDay.slice(1)} with all new reviews.`}
+                    </p>
+                  </div>
+                )}
 
-              {digestPref === 'instant' && (
-                <p className="text-gray-600 text-xs">You'll get an email as soon as each new review arrives.</p>
-              )}
-            </div>
-          )}
+                {digestPref === 'instant' && (
+                  <p className="text-gray-600 text-xs">You'll get an email as soon as each new review arrives.</p>
+                )}
+              </div>
+            )}
 
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ── Card 4: Your Plan ──────────────────────────────────── */}
       <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
