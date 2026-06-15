@@ -479,7 +479,7 @@ export default function Home() {
               >
                 <div
                   className="flex w-fit group-hover:[animation-play-state:paused]"
-                  style={{ animation: 'scroll-left 40s linear infinite' }}
+                  style={{ animation: 'scroll-left 80s linear infinite' }}
                 >
                   {[...BETA_CARDS, ...BETA_CARDS].map((card, i) => (
                     <div
