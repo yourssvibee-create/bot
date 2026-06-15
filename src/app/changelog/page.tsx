@@ -19,6 +19,21 @@ type Entry = {
 const ENTRIES: Entry[] = [
   {
     date: 'June 15, 2026',
+    day: 'Day 47',
+    title: 'Monthly report card emails + Podium comparison',
+    changes: [
+      'GigaChad: monthly report card email, delivered on the 1st of each month at 9am ET',
+      'Settings: Monthly Report Card toggle card — opt out anytime (GigaChad only)',
+      'Locked upsell card shown to Noob and Chad tiers',
+      'businesses.email_monthly_report column (boolean, default true)',
+      'Cron route /api/cron/monthly-report — Bearer auth, tier filter, toggle filter, Resend send',
+      'Email template: em-dashes for GBP-blocked fields, real AI replies count from ai_responses',
+      '/vs/podium competitor comparison page — pricing table, feature sections, sitemap',
+      'Homepage CompetitorTabs: Podium tab unlocked',
+    ],
+  },
+  {
+    date: 'June 15, 2026',
     day: 'Day 46',
     title: 'Public review landing page (/r/[businessId])',
     changes: [
