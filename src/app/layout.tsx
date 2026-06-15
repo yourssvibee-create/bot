@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   manifest: '/site.webmanifest',
+  themeColor: '#0A0A0A',
   openGraph: {
     title: 'Ominvo — AI Review Management',
     description: 'Manage Google reviews with AI-drafted replies in one click.',
