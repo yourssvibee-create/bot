@@ -45,7 +45,7 @@ const TABS: Tab[] = [
     id: 'gradeus',
     label: 'Grade.us',
     href: '/vs/grade.us',
-    built: false,
+    built: true,
     startingPrice: '$110/mo',
     setupFee: 'None',
     contract: 'Monthly available',
