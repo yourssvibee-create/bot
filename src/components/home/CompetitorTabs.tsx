@@ -33,7 +33,7 @@ const TABS: Tab[] = [
     id: 'podium',
     label: 'Podium',
     href: '/vs/podium',
-    built: false,
+    built: true,
     startingPrice: '$399/mo',
     setupFee: '$200–$500',
     contract: 'Annual required',
