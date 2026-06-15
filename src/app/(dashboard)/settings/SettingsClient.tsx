@@ -785,79 +785,33 @@ export default function SettingsClient({
               </div>
             )}
 
-            {/* Digest preference — Chad & above, shown when alerts are on */}
-            {emailAlerts && (tier === 'chad' || tier === 'gigachad') && (
+            {/* Digest emails — coming soon */}
+            {(tier === 'chad' || tier === 'gigachad') && (
               <div className="border-t border-white/[0.08] pt-5">
-                <p className="text-white text-sm font-medium mb-1">How often do you want to be notified?</p>
-                <p className="text-gray-500 text-sm mb-4">
-                  Choose whether alerts arrive instantly or in a single daily or weekly digest.
-                </p>
-                <div className="flex flex-wrap items-center gap-3 mb-4">
-                  <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5">
-                    {(['instant', 'daily', 'weekly'] as const).map((opt) => (
-                      <button
-                        key={opt}
-                        onClick={() => {
-                          setDigestPref(opt)
-                          saveDigestPreference(opt, digestTime, digestDay)
-                        }}
-                        className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all capitalize ${
-                          digestPref === opt
-                            ? 'bg-[#F5B84B] text-black'
-                            : 'text-gray-500 hover:text-gray-300'
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    ))}
-                  </div>
-                  {digestStatus === 'saving' && <span className="text-gray-400 text-xs">Saving...</span>}
-                  {digestStatus === 'saved' && <span className="text-green-400 text-xs">Saved</span>}
-                  {digestStatus === 'error' && <span className="text-red-400 text-xs">Failed</span>}
-                </div>
-
-                {(digestPref === 'daily' || digestPref === 'weekly') && (
-                  <div className="flex flex-wrap items-center gap-3 mt-2">
-                    {digestPref === 'weekly' && (
-                      <select
-                        value={digestDay}
-                        onChange={(e) => {
-                          setDigestDay(e.target.value)
-                          saveDigestPreference(digestPref, digestTime, e.target.value)
-                        }}
-                        className="bg-[#111111] border border-white/10 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-white/30 transition-colors appearance-none"
-                      >
-                        {['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].map((d) => (
-                          <option key={d} value={d} className="capitalize">{d.charAt(0).toUpperCase() + d.slice(1)}</option>
-                        ))}
-                      </select>
-                    )}
-                    <select
-                      value={digestTime}
-                      onChange={(e) => {
-                        setDigestTime(e.target.value)
-                        saveDigestPreference(digestPref, e.target.value, digestDay)
-                      }}
-                      className="bg-[#111111] border border-white/10 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-white/30 transition-colors appearance-none"
-                    >
-                      {['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'].map((t) => {
-                        const [h] = t.split(':')
-                        const hour = parseInt(h)
-                        const label = hour < 12 ? `${hour}:00 AM` : hour === 12 ? '12:00 PM' : `${hour - 12}:00 PM`
-                        return <option key={t} value={t}>{label}</option>
-                      })}
+                <div className="relative overflow-hidden rounded-xl">
+                  {/* Blurred ghost */}
+                  <div className="opacity-50 select-none pointer-events-none blur-sm p-1">
+                    <p className="text-white text-sm font-medium mb-3">How often do you want to be notified?</p>
+                    <div className="flex items-center rounded-full border border-white/10 bg-white/5 p-0.5 w-fit mb-3">
+                      {(['Instant', 'Daily', 'Weekly'] as const).map((opt) => (
+                        <span
+                          key={opt}
+                          className={`rounded-full px-4 py-1.5 text-sm font-medium ${opt === 'Instant' ? 'bg-[#F5B84B] text-black' : 'text-gray-500'}`}
+                        >
+                          {opt}
+                        </span>
+                      ))}
+                    </div>
+                    <select disabled className="bg-[#111111] border border-white/10 rounded-xl px-4 py-2 text-white text-sm appearance-none">
+                      <option>8:00 AM</option>
                     </select>
-                    <p className="text-gray-600 text-xs">
-                      {digestPref === 'daily'
-                        ? `You'll get one email per day with all new reviews.`
-                        : `You'll get one email every ${digestDay.charAt(0).toUpperCase() + digestDay.slice(1)} with all new reviews.`}
-                    </p>
                   </div>
-                )}
-
-                {digestPref === 'instant' && (
-                  <p className="text-gray-600 text-xs">You'll get an email as soon as each new review arrives.</p>
-                )}
+                  {/* Coming soon overlay */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl" style={{ background: 'rgba(10,10,10,0.65)', backdropFilter: 'blur(4px)' }}>
+                    <span className="text-xs font-medium text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full">Coming Soon</span>
+                    <p className="text-gray-400 text-xs text-center max-w-[240px]">Digest emails launch when we hit our first 10 customers.</p>
+                  </div>
+                </div>
               </div>
             )}
 
