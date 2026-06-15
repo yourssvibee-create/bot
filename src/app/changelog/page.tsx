@@ -19,6 +19,16 @@ type Entry = {
 const ENTRIES: Entry[] = [
   {
     date: 'June 15, 2026',
+    day: 'Day 48',
+    title: 'Notifications gate + digest infrastructure + Early Signals carousel',
+    changes: [
+      'Notifications gate: Noob tier sees locked blur overlay on Notifications card — email alerts are Chad & above',
+      'Digest email infrastructure: cron route + email template + preference API built, UI is Coming Soon pending Vercel Pro',
+      'Early Signals carousel: homepage fake testimonials replaced with auto-scrolling carousel of 10 honest beta feedback cards',
+    ],
+  },
+  {
+    date: 'June 15, 2026',
     day: 'Day 47',
     title: 'Monthly report card emails + Podium comparison',
     changes: [
@@ -30,6 +40,7 @@ const ENTRIES: Entry[] = [
       'Email template: em-dashes for GBP-blocked fields, real AI replies count from ai_responses',
       '/vs/podium competitor comparison page — pricing table, feature sections, sitemap',
       'Homepage CompetitorTabs: Podium tab unlocked',
+      'Competitor page: /vs/grade.us — Grade.us comparison page + Grade.us tab unlocked on homepage',
     ],
   },
   {
