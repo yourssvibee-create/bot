@@ -57,7 +57,7 @@ const TABS: Tab[] = [
     id: 'reviewtrackers',
     label: 'ReviewTrackers',
     href: '/vs/reviewtrackers',
-    built: false,
+    built: true,
     startingPrice: '$119/mo',
     setupFee: 'None',
     contract: 'Annual required',
