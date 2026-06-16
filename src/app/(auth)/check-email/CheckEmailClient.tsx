@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 
 type ResendState = 'idle' | 'loading' | 'sent' | 'error' | 'verified'
 
-export default function CheckEmailClient({ email }: { email: string }) {
+export default function CheckEmailClient({ email, redirectTo }: { email: string; redirectTo?: string }) {
   const [state, setState] = useState<ResendState>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [cooldown, setCooldown] = useState(0)
@@ -43,7 +43,7 @@ export default function CheckEmailClient({ email }: { email: string }) {
       if (emailMatches && u.email_confirmed_at) {
         setState('verified')
         setTimeout(() => {
-          window.location.href = '/dashboard'
+          window.location.href = redirectTo || '/dashboard'
         }, 1500)
         return true
       }

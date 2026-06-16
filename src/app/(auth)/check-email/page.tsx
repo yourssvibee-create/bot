@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import AuthSunEffect from '@/components/home/AuthSunEffect'
 import CheckEmailClient from './CheckEmailClient'
+import { isSafeRedirect } from '@/lib/safe-redirect'
 
 export const metadata = { title: 'Check your email — Ominvo' }
 
@@ -21,6 +22,8 @@ export default async function CheckEmailPage({
   }
 
   const email = raw
+  const rawRedirect = Array.isArray(params.redirectTo) ? params.redirectTo[0] : params.redirectTo
+  const redirectTo = isSafeRedirect(rawRedirect ?? null) ?? undefined
 
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col relative overflow-hidden">
@@ -47,7 +50,7 @@ export default async function CheckEmailPage({
 
       {/* Centered card */}
       <div className="relative z-10 flex flex-1 items-center justify-center px-6 py-12">
-        <CheckEmailClient email={email} />
+        <CheckEmailClient email={email} redirectTo={redirectTo} />
       </div>
     </div>
   )
