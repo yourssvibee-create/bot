@@ -32,7 +32,7 @@ export default async function LoginPage({
         </Link>
         <span className="text-gray-400 text-sm">
           New to Ominvo?{' '}
-          <Link href="/signup" className="text-white hover:underline">
+          <Link href={safeRedirect ? `/signup?redirectTo=${encodeURIComponent(safeRedirect)}` : '/signup'} className="text-white hover:underline">
             Create an account
           </Link>
         </span>

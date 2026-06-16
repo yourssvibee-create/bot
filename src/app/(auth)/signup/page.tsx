@@ -31,7 +31,7 @@ export default async function SignupPage({
         </Link>
         <span className="text-gray-400 text-sm">
           Already have an account?{' '}
-          <Link href="/login" className="text-white hover:underline">
+          <Link href={redirectTo ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/login'} className="text-white hover:underline">
             Sign in
           </Link>
         </span>
