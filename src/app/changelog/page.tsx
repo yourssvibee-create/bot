@@ -18,7 +18,16 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
-    date: 'June 15, 2026',
+    date: 'June 16, 2026',
+    day: 'Day 49',
+    title: 'PWA manifest upgrade + ReviewTrackers comparison page',
+    changes: [
+      'PWA manifest upgraded — full icon set (16/32/48/180/192/512), start_url, scope, theme_color metadata',
+      '/vs/reviewtrackers competitor comparison page live — pricing table, feature sections, sitemap updated; ReviewTrackers tab unlocked on homepage CompetitorTabs (final tab)',
+    ],
+  },
+  {
+    date: 'June 16, 2026',
     day: 'Day 48',
     title: 'Notifications gate + digest infrastructure + Early Signals carousel',
     changes: [
