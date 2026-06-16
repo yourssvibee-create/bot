@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 17, 2026',
+    day: 'Day 50',
+    title: 'PWA service worker + customer testimonials + auth redirect fixes',
+    changes: [
+      'Service worker live — pages load offline with a dedicated fallback page, network-first when online',
+      'Launched /testimonials — a public page for customer feedback, with a moderated submission flow gated to logged-in users',
+      'Admin: new Testimonials moderation tab for handling flagged testimonial submissions',
+      'Improved auth redirect handling for new signups arriving from feature pages',
+      'obscenity package added for content moderation (replaces hardcoded profanity list)',
+    ],
+  },
+  {
     date: 'June 16, 2026',
     day: 'Day 49',
     title: 'PWA manifest upgrade + ReviewTrackers comparison page',
