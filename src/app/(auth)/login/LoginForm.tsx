@@ -218,7 +218,7 @@ export default function LoginForm({ redirectTo }: { redirectTo?: string | null }
 
         <p className="mt-6 text-center text-gray-500 text-sm">
           New to Ominvo?{' '}
-          <Link href="/signup" className="text-white hover:underline">
+          <Link href={redirectTo ? `/signup?redirectTo=${encodeURIComponent(redirectTo)}` : '/signup'} className="text-white hover:underline">
             Create an account
           </Link>
         </p>
