@@ -469,6 +469,12 @@ export default function Home() {
                 <p className="font-sans text-gray-500 text-sm max-w-xl mx-auto">
                   We&apos;re in beta. No paid customers yet — these are real pain points from business owners we spoke to while building Ominvo.
                 </p>
+                <Link
+                  href="/testimonials"
+                  className="inline-block mt-6 text-sm text-[#F5B84B] hover:text-[#e5a93b] transition-colors"
+                >
+                  View all feedback →
+                </Link>
               </div>
               <div
                 className="relative overflow-hidden group"

@@ -70,7 +70,19 @@ interface HealthLogsResponse {
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials'
+
+type Testimonial = {
+  id: string
+  business_id: string
+  submitted_by_user_id: string
+  full_name: string
+  review_text: string
+  business_type: string
+  other_business_type: string | null
+  status: 'approved' | 'flagged' | 'rejected'
+  created_at: string
+}
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -79,6 +91,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'at_risk', label: 'At-Risk' },
   { id: 'revenue', label: 'Revenue' },
   { id: 'health', label: 'Health' },
+  { id: 'testimonials', label: 'Testimonials' },
 ]
 
 function timeAgo(iso: string): string {
@@ -97,9 +110,11 @@ function timeAgo(iso: string): string {
 export default function AdminClient({
   users: initialUsers,
   tierHistory,
+  flaggedTestimonials: initialFlagged,
 }: {
   users: User[]
   tierHistory: TierEvent[]
+  flaggedTestimonials: Testimonial[]
 }) {
   const [users, setUsers] = useState<User[]>(initialUsers)
   const [rowState, setRowState] = useState<Map<string, RowState>>(new Map())
@@ -117,6 +132,10 @@ export default function AdminClient({
   const [logsStatusFilter, setLogsStatusFilter] = useState<string>('all')
   const [logsLimit, setLogsLimit] = useState<number>(100)
   const [logsRange, setLogsRange] = useState<'1h' | '6h' | '24h' | 'all'>('6h')
+  const [testimonialsData, setTestimonialsData] = useState<Testimonial[] | null>(initialFlagged)
+  const [testimonialsLoading, setTestimonialsLoading] = useState(false)
+  const [testimonialsError, setTestimonialsError] = useState<string | null>(null)
+  const [testimonialRowState, setTestimonialRowState] = useState<Map<string, RowState>>(new Map())
 
   const userMap = new Map(users.map(u => [u.id, u]))
 
@@ -189,6 +208,18 @@ export default function AdminClient({
     loadHealthLogs()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [logsServiceFilter, logsStatusFilter, logsLimit, logsRange])
+
+  // Fetch flagged testimonials once when the tab is first opened (skips if SSR data already loaded)
+  useEffect(() => {
+    if (activeTab !== 'testimonials' || testimonialsData !== null || testimonialsLoading) return
+    setTestimonialsLoading(true)
+    setTestimonialsError(null)
+    fetch('/api/admin/testimonials')
+      .then(res => res.ok ? res.json() : res.json().then(d => Promise.reject(d.error ?? 'Error')))
+      .then((data: Testimonial[]) => setTestimonialsData(data))
+      .catch(err => setTestimonialsError(typeof err === 'string' ? err : 'Failed to load testimonials'))
+      .finally(() => setTestimonialsLoading(false))
+  }, [activeTab, testimonialsData, testimonialsLoading])
 
   async function handleTierChange(userId: string, newTier: string, prevTier: string) {
     setUsers(prev => prev.map(u => u.id === userId ? { ...u, subscription_tier: newTier } : u))
@@ -808,6 +839,120 @@ export default function AdminClient({
     )
   }
 
+  async function handleTestimonialModeration(id: string, action: 'approve' | 'reject') {
+    const prevItem = testimonialsData?.find(t => t.id === id)
+    setTestimonialsData(prev => prev ? prev.filter(t => t.id !== id) : prev)
+    setTestimonialRowState(prev => new Map(prev).set(id, 'saving'))
+
+    try {
+      const res = await fetch(`/api/admin/testimonials/${id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      })
+      if (!res.ok) throw new Error(await res.text())
+      setTestimonialRowState(prev => new Map(prev).set(id, 'saved'))
+      setTimeout(() => {
+        setTestimonialRowState(prev => new Map(prev).set(id, 'idle'))
+      }, 1500)
+    } catch (err) {
+      console.error('Failed to moderate testimonial:', err)
+      if (prevItem) {
+        setTestimonialsData(prev => prev ? [...prev, prevItem] : [prevItem])
+      }
+      setTestimonialRowState(prev => new Map(prev).set(id, 'error'))
+      setTimeout(() => {
+        setTestimonialRowState(prev => new Map(prev).set(id, 'idle'))
+      }, 2500)
+    }
+  }
+
+  function renderTestimonials() {
+    if (testimonialsLoading) {
+      return (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 size={24} className="text-gray-400 animate-spin" />
+        </div>
+      )
+    }
+
+    if (testimonialsError) {
+      return (
+        <div className="bg-white/5 border border-red-500/20 rounded-2xl p-8 text-center">
+          <XCircle size={20} className="text-red-400 mx-auto mb-2" />
+          <p className="text-red-400 text-sm">{testimonialsError}</p>
+        </div>
+      )
+    }
+
+    const items = testimonialsData ?? []
+
+    return (
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs uppercase tracking-wide text-gray-500">Flagged — Pending Review</p>
+          <button
+            onClick={() => { setTestimonialsData(null); setTestimonialsError(null) }}
+            className="text-xs text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"
+          >
+            Refresh
+          </button>
+        </div>
+
+        {items.length === 0 ? (
+          <p className="text-gray-500 text-sm py-8 text-center">No flagged testimonials.</p>
+        ) : (
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+            {items.map((t, i) => {
+              const state = testimonialRowState.get(t.id) ?? 'idle'
+              const isLast = i === items.length - 1
+              return (
+                <div
+                  key={t.id}
+                  className={`px-4 py-4 border-b border-white/5 hover:bg-white/[0.03] transition-colors ${isLast ? 'border-b-0' : ''}`}
+                >
+                  <div className="flex items-start justify-between gap-4 mb-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-white">{t.full_name}</p>
+                      <span className="text-xs text-[#F5B84B] bg-[#F5B84B]/10 px-2 py-0.5 rounded-full mt-1 inline-block">
+                        {t.other_business_type ?? t.business_type}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-500 shrink-0">
+                      {new Date(t.created_at).toISOString().slice(0, 10)}
+                    </p>
+                  </div>
+                  <p className="text-sm text-gray-300 italic leading-relaxed mb-3">
+                    &ldquo;{t.review_text}&rdquo;
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleTestimonialModeration(t.id, 'approve')}
+                      disabled={state === 'saving'}
+                      className="px-3 py-1.5 text-xs bg-[#F5B84B] text-black font-medium rounded-lg hover:bg-[#F5B84B]/90 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => handleTestimonialModeration(t.id, 'reject')}
+                      disabled={state === 'saving'}
+                      className="px-3 py-1.5 text-xs border border-red-500/40 text-red-400 font-medium rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      Reject
+                    </button>
+                    {state === 'saving' && <Loader2 size={14} className="text-gray-400 animate-spin" />}
+                    {state === 'saved' && <Check size={14} className="text-green-400" />}
+                    {state === 'error' && <XCircle size={14} className="text-red-400" />}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div>
       <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
@@ -832,6 +977,7 @@ export default function AdminClient({
       {activeTab === 'at_risk' && renderAtRisk()}
       {activeTab === 'revenue' && renderRevenue()}
       {activeTab === 'health' && renderHealth()}
+      {activeTab === 'testimonials' && renderTestimonials()}
     </div>
   )
 }

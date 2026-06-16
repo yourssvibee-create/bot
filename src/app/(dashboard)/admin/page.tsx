@@ -92,6 +92,12 @@ export default async function AdminPage() {
     .order('created_at', { ascending: false })
     .limit(100)
 
+  const { data: flaggedTestimonials } = await supabaseAdmin
+    .from('testimonials')
+    .select('id, business_id, submitted_by_user_id, full_name, review_text, business_type, other_business_type, status, created_at')
+    .eq('status', 'flagged')
+    .order('created_at', { ascending: false })
+
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <div className="max-w-7xl mx-auto px-4 py-8">
@@ -102,7 +108,7 @@ export default async function AdminPage() {
         {usersError ? (
           <p className="text-red-400 text-sm">Failed to load users: {usersError.message}</p>
         ) : (
-          <AdminClient users={users} tierHistory={tierHistory ?? []} />
+          <AdminClient users={users} tierHistory={tierHistory ?? []} flaggedTestimonials={flaggedTestimonials ?? []} />
         )}
       </div>
     </div>
