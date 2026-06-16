@@ -33,7 +33,7 @@ export default function SiteFooter() {
             <a href="/features/analytics-dashboard" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Analytics Dashboard</a>
             <a href="/features/smart-filters" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Smart Filters</a>
             <a href="/features/alert-preferences" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Alert Preferences</a>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">
+            <a href="/features/review-generation" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">
               Review Generation
               <span className="ml-2 text-[9px] font-bold tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-1.5 py-0.5 rounded-full align-middle">SOON</span>
             </a>
