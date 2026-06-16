@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Fraunces } from "next/font/google";
 import "./globals.css";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -54,6 +55,7 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-ominvo-black text-white antialiased font-sans">
         {children}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
