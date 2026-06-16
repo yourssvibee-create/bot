@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 18, 2026',
+    day: 'Day 51',
+    title: 'PWA install prompt + Review Generation feature page',
+    changes: [
+      'Install Ominvo to your home screen — a custom install card on Android and desktop Chrome/Edge, with platform-aware fallback instructions for iPhone Safari',
+      'Service worker now checks for updates on tab focus, so deployed fixes reach existing users faster',
+      'New feature page at /features/review-generation — explains where each tier enters the review loop and why review generation is the GigaChad differentiator',
+      'Header dropdown and footer Product column now link to the real /features/review-generation page (previously placeholder #)',
+      'Mobile menu under Product gains a Review Generation entry to match desktop',
+    ],
+  },
+  {
     date: 'June 17, 2026',
     day: 'Day 50',
     title: 'PWA service worker + customer testimonials + auth redirect fixes',
