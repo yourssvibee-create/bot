@@ -62,7 +62,7 @@ export default function SiteFooter() {
             <Link href="/pricing" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Pricing</Link>
             <Link href="/roi-calculator" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">ROI Calculator</Link>
             <Link href="/why-us" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Why Ominvo</Link>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Review Reply Playbook</a>
+            <Link href="/review-reply-playbook" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Review Reply Playbook</Link>
             <Link href="/status" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Status</Link>
             <Link href="/changelog" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">
               Changelog
