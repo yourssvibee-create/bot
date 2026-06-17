@@ -88,7 +88,7 @@ export default function SiteFooter() {
             <Link href="/help" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Help center</Link>
             <Link href="/faq" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">FAQ</Link>
             <a href="mailto:support@ominvo.com" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Contact</a>
-            <Link href="/support" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Support</Link>
+            <Link href="/faq" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Support</Link>
             <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Affiliate Program</a>
           </div>
         </div>

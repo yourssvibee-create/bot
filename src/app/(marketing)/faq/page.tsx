@@ -440,17 +440,12 @@ export default function FaqPage() {
       {/* SECONDARY CTA */}
       <section className="px-4 sm:px-6 md:px-12 pb-16 sm:pb-20">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="font-serif text-xl sm:text-2xl mb-3 text-gray-300">
-            Didn&apos;t find what you needed?
-          </h2>
-          <p className="text-gray-500 text-sm mb-6">
-            Our Help Center has step-by-step guides across five categories.
-          </p>
+          <p className="text-gray-300 text-base mb-6">Need more help?</p>
           <Link
             href="/help"
             className="inline-block border border-white/20 text-gray-300 hover:text-white hover:border-white/40 rounded-full px-6 py-2.5 text-sm font-medium transition-colors"
           >
-            Visit the Help Center
+            Click here
           </Link>
         </div>
       </section>

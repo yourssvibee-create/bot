@@ -86,15 +86,12 @@ export default function HelpIndex({ articleCounts, featuredArticles }: Props) {
       {/* Still need help */}
       <section className="max-w-5xl mx-auto px-6 mt-24 mb-24">
         <div className="rounded-2xl bg-white/[0.03] border border-white/10 px-8 py-12 text-center">
-          <h2 className="font-serif text-2xl font-medium text-white mb-3">Still need help?</h2>
-          <p className="text-gray-400 text-sm leading-relaxed mb-8 max-w-md mx-auto">
-            Can&apos;t find the answer here? Send us a message and we&apos;ll reply within one business day.
-          </p>
+          <p className="text-gray-300 text-base mb-6">Need more help?</p>
           <Link
             href="/support"
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#F5B84B] text-black text-sm font-semibold rounded-full hover:bg-[#e5a93b] transition-colors"
           >
-            Get help →
+            Click here
           </Link>
         </div>
       </section>
