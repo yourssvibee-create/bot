@@ -43,14 +43,13 @@ function parsePostFile(filename: string): BlogPost | null {
     const raw = fs.readFileSync(fullPath, 'utf-8')
     const { data, content } = matter(raw)
 
-    // Validate required frontmatter
-    if (!data.title || !data.date || !data.category || !data.excerpt) {
-      console.warn(`[blog] Missing required frontmatter in ${filename}`)
-      return null
-    }
+    // Normalize optional fields before validation — description is an accepted alias for excerpt
+    const excerpt = data.excerpt ?? data.description ?? ''
+    const category: BlogCategory = isValidCategory(data.category) ? data.category : 'building'
 
-    if (!isValidCategory(data.category)) {
-      console.warn(`[blog] Invalid category "${data.category}" in ${filename}`)
+    // title and date are strictly required
+    if (!data.title || !data.date || !excerpt) {
+      console.warn(`[blog] Missing required frontmatter (title/date/excerpt) in ${filename}`)
       return null
     }
 
@@ -60,8 +59,8 @@ function parsePostFile(filename: string): BlogPost | null {
       slug: slugFromFilename(filename),
       title: String(data.title),
       date: String(data.date),
-      category: data.category as BlogCategory,
-      excerpt: String(data.excerpt),
+      category,
+      excerpt: String(excerpt),
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       day: typeof data.day === 'number' ? data.day : undefined,
       readingTimeMinutes: Math.ceil(rt.minutes),
