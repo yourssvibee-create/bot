@@ -92,6 +92,36 @@ const SECTIONS: FaqSection[] = [
         aPlain:
           'Ominvo is built for single-location small businesses — one Google Business Profile per account. Multi-location support is on the post-launch roadmap. If you run 2+ locations today, use the notes field on the waitlist form at ominvo.com/waitlist and tell us what you need.',
       },
+      {
+        q: 'Do you offer refunds?',
+        a: "No prorated refunds on cancellation — you keep access until the end of your paid period. If Ominvo charged in error or a paid feature genuinely didn't work, email support@ominvo.com and it'll be handled case by case.",
+        aPlain:
+          "No prorated refunds on cancellation — you keep access until the end of your paid period. If Ominvo charged in error or a paid feature genuinely didn't work, email support@ominvo.com and it'll be handled case by case.",
+      },
+      {
+        q: 'What payment methods do you accept?',
+        a: 'Credit and debit cards via Stripe. No PayPal, no invoicing for individual plans right now.',
+        aPlain:
+          'Credit and debit cards via Stripe. No PayPal, no invoicing for individual plans right now.',
+      },
+      {
+        q: 'Does the price go up after I sign up?',
+        a: 'Your rate is locked at signup. If pricing changes for new customers later, existing subscriptions keep their original rate.',
+        aPlain:
+          'Your rate is locked at signup. If pricing changes for new customers later, existing subscriptions keep their original rate.',
+      },
+      {
+        q: 'Is there a setup fee?',
+        a: 'No. The listed monthly or annual price is the full cost — no onboarding charge, no setup fee.',
+        aPlain:
+          'No. The listed monthly or annual price is the full cost — no onboarding charge, no setup fee.',
+      },
+      {
+        q: 'What happens if my card payment fails?',
+        a: 'Stripe retries automatically over several days, with an email on each attempt. After repeated failures the account drops to the free Noob tier until payment is updated.',
+        aPlain:
+          'Stripe retries automatically over several days, with an email on each attempt. After repeated failures the account drops to the free Noob tier until payment is updated.',
+      },
     ],
   },
   {
@@ -127,6 +157,36 @@ const SECTIONS: FaqSection[] = [
         a: 'Not by default. Every AI-drafted reply lands in your dashboard for review — you approve, edit, or discard before it goes live. Auto-post is an opt-in feature on the GigaChad tier with per-rating rules, so you can auto-post 5-star replies and manually review the rest.',
         aPlain:
           'Not by default. Every AI-drafted reply lands in your dashboard for review — you approve, edit, or discard before it goes live. Auto-post is an opt-in feature on the GigaChad tier with per-rating rules, so you can auto-post 5-star replies and manually review the rest.',
+      },
+      {
+        q: 'What if I manage multiple Google Business Profile locations?',
+        a: "Ominvo is built for single-location businesses right now. Multi-location support isn't available at launch.",
+        aPlain:
+          "Ominvo is built for single-location businesses right now. Multi-location support isn't available at launch.",
+      },
+      {
+        q: 'Can I disconnect my Google Business Profile later?',
+        a: 'Yes, from Settings, any time. Disconnecting stops new reviews from syncing in, but existing data stays in your account.',
+        aPlain:
+          'Yes, from Settings, any time. Disconnecting stops new reviews from syncing in, but existing data stays in your account.',
+      },
+      {
+        q: 'Does Ominvo see reviews from other platforms like Yelp or Facebook?',
+        a: "No. Google Business Profile only — that's the entire scope of the product today.",
+        aPlain:
+          "No. Google Business Profile only — that's the entire scope of the product today.",
+      },
+      {
+        q: "What if I don't have a Google Business Profile yet?",
+        a: "You'll need one before Ominvo can connect to anything. Creating one is free, directly through Google.",
+        aPlain:
+          "You'll need one before Ominvo can connect to anything. Creating one is free, directly through Google.",
+      },
+      {
+        q: 'Will switching my Google Business Profile category or details break the connection?',
+        a: "No — Ominvo reads from your profile, it doesn't lock it. Update your profile on Google's side any time without affecting your Ominvo account.",
+        aPlain:
+          "No — Ominvo reads from your profile, it doesn't lock it. Update your profile on Google's side any time without affecting your Ominvo account.",
       },
     ],
   },
@@ -174,6 +234,36 @@ const SECTIONS: FaqSection[] = [
         aPlain:
           'Noob: 5 per month. Chad and GigaChad: unlimited. Server-side rate limits exist to prevent abuse, but normal small business volume — even 100+ reviews per month — will never come close.',
       },
+      {
+        q: 'Can I turn off AI replies and write my own from scratch?',
+        a: "Yes. The AI drafts a starting point, but every reply is editable before it's used — nothing posts without you reviewing it first.",
+        aPlain:
+          "Yes. The AI drafts a starting point, but every reply is editable before it's used — nothing posts without you reviewing it first.",
+      },
+      {
+        q: 'What happens if the AI writes something inaccurate or inappropriate?',
+        a: "You review and edit every draft before it goes anywhere — the AI never posts automatically. If a draft is off, edit it or write your own; nothing reaches Google without your approval.",
+        aPlain:
+          "You review and edit every draft before it goes anywhere — the AI never posts automatically. If a draft is off, edit it or write your own; nothing reaches Google without your approval.",
+      },
+      {
+        q: 'Does the AI see my actual menu, services, or staff names?',
+        a: 'Not currently. Replies are generated from the review text and your business type — no uploaded context yet. Personalized context is on the roadmap post-launch.',
+        aPlain:
+          'Not currently. Replies are generated from the review text and your business type — no uploaded context yet. Personalized context is on the roadmap post-launch.',
+      },
+      {
+        q: 'Do unused AI replies roll over to next month?',
+        a: "No. Reply allowances reset monthly and don't carry over — Noob's 5/month resets on the same cycle each month.",
+        aPlain:
+          "No. Reply allowances reset monthly and don't carry over — Noob's 5/month resets on the same cycle each month.",
+      },
+      {
+        q: "Can I see past replies I've sent?",
+        a: "Yes, every reply you've sent is in your review history on the dashboard, searchable by reviewer or date.",
+        aPlain:
+          "Yes, every reply you've sent is in your review history on the dashboard, searchable by reviewer or date.",
+      },
     ],
   },
   {
@@ -210,6 +300,36 @@ const SECTIONS: FaqSection[] = [
         aPlain:
           'Probably, if you get more than 5 new reviews a month and want every one of them answered. Noob is built as a real long-term option for very-low-volume operators, not as a 14-day trial. When you outgrow it, Chad is the next step.',
       },
+      {
+        q: 'What happens to my data if I downgrade from GigaChad to Chad?',
+        a: 'Nothing is deleted. GigaChad-only features (like Smart Filters or Competitor Tracking) become inaccessible until you upgrade again, but your review history and reply data stay intact.',
+        aPlain:
+          'Nothing is deleted. GigaChad-only features (like Smart Filters or Competitor Tracking) become inaccessible until you upgrade again, but your review history and reply data stay intact.',
+      },
+      {
+        q: 'Is there a trial for Chad or GigaChad?',
+        a: "Not currently — Noob itself functions as an indefinite free trial-equivalent. You can use it as long as you want before deciding to upgrade.",
+        aPlain:
+          "Not currently — Noob itself functions as an indefinite free trial-equivalent. You can use it as long as you want before deciding to upgrade.",
+      },
+      {
+        q: 'Can I have a team member with a different tier than the account owner?',
+        a: 'No. Tier applies at the business level, not per-user. Every team member shares whatever tier the business account is on.',
+        aPlain:
+          'No. Tier applies at the business level, not per-user. Every team member shares whatever tier the business account is on.',
+      },
+      {
+        q: 'Do you offer annual discounts on Noob?',
+        a: "Noob is free, so there's no billing cycle to discount. Annual pricing only applies to Chad and GigaChad.",
+        aPlain:
+          "Noob is free, so there's no billing cycle to discount. Annual pricing only applies to Chad and GigaChad.",
+      },
+      {
+        q: "What's the actual dollar difference between Chad and GigaChad over a year?",
+        a: 'Chad annual is $288/year. GigaChad annual is $948/year. The $660/year gap buys Smart Filters, Competitor Tracking, Review Generation, and team invites.',
+        aPlain:
+          'Chad annual is $288/year. GigaChad annual is $948/year. The $660/year gap buys Smart Filters, Competitor Tracking, Review Generation, and team invites.',
+      },
     ],
   },
   {
@@ -241,6 +361,36 @@ const SECTIONS: FaqSection[] = [
         a: "If you're on the waitlist, expect an invite email between July 23 and August 10. Public access for everyone opens August 10.",
         aPlain:
           "If you're on the waitlist, expect an invite email between July 23 and August 10. Public access for everyone opens August 10.",
+      },
+      {
+        q: 'Is the waitlist first-come-first-served?',
+        a: 'Cohorts are released in batches rather than strict signup order — exact timing depends on capacity at each stage.',
+        aPlain:
+          'Cohorts are released in batches rather than strict signup order — exact timing depends on capacity at each stage.',
+      },
+      {
+        q: 'Will waitlist members get a discount at launch?',
+        a: 'Pricing is the same for everyone at launch — no separate waitlist tier or discount code.',
+        aPlain:
+          'Pricing is the same for everyone at launch — no separate waitlist tier or discount code.',
+      },
+      {
+        q: 'Can I use Ominvo before the official launch date?',
+        a: "Some waitlist members are invited into early access ahead of August 10 — if that applies to you, you'll get an email with instructions.",
+        aPlain:
+          "Some waitlist members are invited into early access ahead of August 10 — if that applies to you, you'll get an email with instructions.",
+      },
+      {
+        q: "What happens to my waitlist spot if I don't respond to the invite email right away?",
+        a: "Your spot doesn't expire from a delayed response — reply whenever you're ready to get started.",
+        aPlain:
+          "Your spot doesn't expire from a delayed response — reply whenever you're ready to get started.",
+      },
+      {
+        q: 'Is Ominvo available outside the US?',
+        a: "Not at launch. Ominvo is built and priced for US single-location small businesses; international support isn't on the near-term roadmap.",
+        aPlain:
+          "Not at launch. Ominvo is built and priced for US single-location small businesses; international support isn't on the near-term roadmap.",
       },
     ],
   },
@@ -292,6 +442,36 @@ const SECTIONS: FaqSection[] = [
         aPlain:
           'Yes. Ominvo targets US-based small businesses but the platform is built to GDPR and CCPA standards — data access requests, deletion requests, and data export are all honored. Email support@ominvo.com to file any request.',
       },
+      {
+        q: 'Do you store my Google password?',
+        a: "No. Google authentication happens through Google's own OAuth flow — Ominvo never sees or stores your Google password.",
+        aPlain:
+          "No. Google authentication happens through Google's own OAuth flow — Ominvo never sees or stores your Google password.",
+      },
+      {
+        q: "Is my payment information stored on Ominvo's servers?",
+        a: 'No. Stripe handles and stores all payment data. Ominvo never has direct access to your card number.',
+        aPlain:
+          'No. Stripe handles and stores all payment data. Ominvo never has direct access to your card number.',
+      },
+      {
+        q: 'Who at Ominvo can see my review data?',
+        a: "Only the founder, for support and debugging purposes. There's no separate sales or support team with database access at this stage.",
+        aPlain:
+          "Only the founder, for support and debugging purposes. There's no separate sales or support team with database access at this stage.",
+      },
+      {
+        q: 'Is AI reply content used to train any AI models?',
+        a: "No. Anthropic's API terms (the AI provider Ominvo uses) exclude API data from model training by default.",
+        aPlain:
+          "No. Anthropic's API terms (the AI provider Ominvo uses) exclude API data from model training by default.",
+      },
+      {
+        q: 'What happens to my data if Ominvo shuts down?',
+        a: "There's no current plan to shut down, but if that ever changed, customers would get advance notice and an export option before any data deletion.",
+        aPlain:
+          "There's no current plan to shut down, but if that ever changed, customers would get advance notice and an export option before any data deletion.",
+      },
     ],
   },
   {
@@ -322,6 +502,36 @@ const SECTIONS: FaqSection[] = [
         a: 'Not yet. Solo founder, no call center — email gets you a fast, detailed answer from the person who built the product. Phone support comes with later scaling.',
         aPlain:
           'Not yet. Solo founder, no call center — email gets you a fast, detailed answer from the person who built the product. Phone support comes with later scaling.',
+      },
+      {
+        q: "What's your typical response time?",
+        a: 'No formal SLA at this stage — as a solo-founder operation, expect a personal reply, typically within a business day or two.',
+        aPlain:
+          'No formal SLA at this stage — as a solo-founder operation, expect a personal reply, typically within a business day or two.',
+      },
+      {
+        q: 'Is support different for Noob vs paid tiers?',
+        a: 'No. Every tier gets the same support channel and the same founder on the other end.',
+        aPlain:
+          'No. Every tier gets the same support channel and the same founder on the other end.',
+      },
+      {
+        q: 'Can I request a feature?',
+        a: 'Yes — the support form and the changelog both exist partly because of user feedback. No guarantee on timeline, but every request gets read.',
+        aPlain:
+          'Yes — the support form and the changelog both exist partly because of user feedback. No guarantee on timeline, but every request gets read.',
+      },
+      {
+        q: 'Do you have a community or forum?',
+        a: 'Not yet. Support is currently direct, one-to-one via the support form.',
+        aPlain:
+          'Not yet. Support is currently direct, one-to-one via the support form.',
+      },
+      {
+        q: 'What information should I include when reporting a bug?',
+        a: 'What you expected to happen, what actually happened, and what page or action triggered it. Screenshots help a lot.',
+        aPlain:
+          'What you expected to happen, what actually happened, and what page or action triggered it. Screenshots help a lot.',
       },
     ],
   },
