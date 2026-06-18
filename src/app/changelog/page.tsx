@@ -18,6 +18,17 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 19, 2026',
+    day: 'Day 52',
+    title: 'Support funnel + Review Reply Playbook',
+    changes: [
+      'Footer Support link now leads to a real funnel: FAQ → Help Center → a support form, instead of duplicating the Contact mailto link',
+      'New support form at /support — name, email, business name, description, optional screenshot/video link — sends directly to support@ominvo.com via Resend',
+      'New page: /review-reply-playbook — a working guide to writing review replies that protect or grow revenue, with bad/better reply examples for all seven industries Ominvo serves',
+      'Footer "Review Reply Playbook" link fixed — previously a placeholder #, now points to the real page',
+    ],
+  },
+  {
     date: 'June 18, 2026',
     day: 'Day 51',
     title: 'PWA install prompt + Review Generation feature page',
