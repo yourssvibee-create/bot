@@ -88,20 +88,15 @@ export default function SiteHeader() {
                     { label: 'Analytics Dashboard', href: '/features/analytics-dashboard' },
                     { label: 'Smart Filters', href: '/features/smart-filters' },
                     { label: 'Alert Preferences', href: '/features/alert-preferences' },
-                    { label: 'Review Generation', href: '/features/review-generation', soon: true },
-                    { label: 'Competitor Tracking', href: '#', soon: true },
+                    { label: 'Review Generation', href: '/features/review-generation' },
+                    { label: 'Competitor Tracking', href: '/features/competitor-tracking' },
                   ].map(item => (
                     <a
                       key={item.label}
                       href={item.href}
-                      className="flex items-center justify-between px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+                      className="block px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/[0.04] transition-colors"
                     >
                       {item.label}
-                      {item.soon && (
-                        <span className="text-[10px] font-semibold tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-1.5 py-0.5 rounded-full">
-                          SOON
-                        </span>
-                      )}
                     </a>
                   ))}
                 </div>
@@ -194,6 +189,7 @@ export default function SiteHeader() {
               { label: 'Smart Filters', href: '/features/smart-filters' },
               { label: 'Alert Preferences', href: '/features/alert-preferences' },
               { label: 'Review Generation', href: '/features/review-generation' },
+              { label: 'Competitor Tracking', href: '/features/competitor-tracking' },
             ].map(item => (
               <a key={item.label} href={item.href} className="block pl-4 py-3 text-sm border-b border-white/[0.04] text-gray-300 hover:text-white transition-colors">
                 {item.label}
