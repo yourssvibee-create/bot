@@ -18,6 +18,17 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 20, 2026',
+    day: 'Day 53',
+    title: 'Competitor Tracking feature page + FAQ doubled',
+    changes: [
+      'New feature page at /features/competitor-tracking — explains rating and review-velocity benchmarking against up to 5 named local competitors, GigaChad only, live once the Google Business Profile API connection goes live (~July 23)',
+      'Header dropdown, mobile menu, and footer Product column now link to the real /features/competitor-tracking page (previously placeholder #)',
+      'Removed stale "SOON" badges from Review Generation and Competitor Tracking in the header and footer — Review Generation has been live since Day 51',
+      'FAQ page expanded from 27 to 62 questions — 5 new Q&As added to each of the 7 categories (pricing, Google Business Profile, AI replies, tiers, launch, security, support)',
+    ],
+  },
+  {
     date: 'June 19, 2026',
     day: 'Day 52',
     title: 'Support funnel + Review Reply Playbook',
