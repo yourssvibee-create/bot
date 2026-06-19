@@ -15,6 +15,7 @@ type User = {
   created_at: string
   stripe_customer_id: string | null
   last_active_date?: string | null
+  is_blocked: boolean
 }
 
 type TierEvent = {
@@ -72,7 +73,7 @@ interface HealthLogsResponse {
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'appeals'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals'
 
 type Testimonial = {
   id: string
@@ -86,6 +87,16 @@ type Testimonial = {
   created_at: string
 }
 
+type BlockedBusiness = {
+  id: string
+  business_id: string
+  business_name: string
+  subscription_tier_at_block: string
+  reason: string
+  blocked_at: string
+  blocked_by_email: string
+}
+
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'customers', label: 'Customers' },
@@ -94,6 +105,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'revenue', label: 'Revenue' },
   { id: 'health', label: 'Health' },
   { id: 'testimonials', label: 'Testimonials' },
+  { id: 'blocked', label: 'Blocked' },
   { id: 'appeals', label: 'Appeals' },
 ]
 
@@ -110,15 +122,19 @@ function timeAgo(iso: string): string {
   return `${d}d ago`
 }
 
-export default function AdminClient({
-  users: initialUsers,
-  tierHistory,
-  flaggedTestimonials: initialFlagged,
-}: {
-  users: User[]
+interface AdminClientProps {
+  initialUsers: User[]
   tierHistory: TierEvent[]
-  flaggedTestimonials: Testimonial[]
-}) {
+  initialFlagged: Testimonial[]
+  initialBlockedList: BlockedBusiness[]
+}
+
+export default function AdminClient({
+  initialUsers,
+  tierHistory,
+  initialFlagged,
+  initialBlockedList,
+}: AdminClientProps) {
   const [users, setUsers] = useState<User[]>(initialUsers)
   const [rowState, setRowState] = useState<Map<string, RowState>>(new Map())
   const [activeTab, setActiveTab] = useState<Tab>('customers')
@@ -140,9 +156,11 @@ export default function AdminClient({
   const [testimonialsError, setTestimonialsError] = useState<string | null>(null)
   const [testimonialRowState, setTestimonialRowState] = useState<Map<string, RowState>>(new Map())
   const [riskRowState, setRiskRowState] = useState<Map<string, RowState>>(new Map())
-  const [blockModal, setBlockModal] = useState<{ businessId: string; businessName: string } | null>(null)
-  const [blockReason, setBlockReason] = useState('')
-  const [blockSubmitting, setBlockSubmitting] = useState(false)
+  const [blockedList, setBlockedList] = useState<BlockedBusiness[]>(initialBlockedList)
+  const [blockPickerBusinessId, setBlockPickerBusinessId] = useState<string>('')
+  const [blockPickerReason, setBlockPickerReason] = useState('')
+  const [blockPickerSubmitting, setBlockPickerSubmitting] = useState(false)
+  const [blockPickerError, setBlockPickerError] = useState<string | null>(null)
 
   const userMap = new Map(users.map(u => [u.id, u]))
 
@@ -352,7 +370,6 @@ export default function AdminClient({
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Status</th>
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Signed Up</th>
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Risk</th>
-                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Block</th>
                 </tr>
               </thead>
               <tbody>
@@ -422,18 +439,6 @@ export default function AdminClient({
                             {riskRowState.get(user.id) === 'saved' && <Check size={12} className="text-green-400" />}
                             {riskRowState.get(user.id) === 'error' && <XCircle size={12} className="text-red-400" />}
                           </div>
-                        ) : (
-                          <span className="text-gray-600 text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {user.business_id ? (
-                          <button
-                            onClick={() => setBlockModal({ businessId: user.business_id!, businessName: user.business_name ?? '(no name)' })}
-                            className="text-red-400 hover:text-red-300 text-xs font-medium cursor-pointer transition-colors"
-                          >
-                            Block
-                          </button>
                         ) : (
                           <span className="text-gray-600 text-xs">—</span>
                         )}
@@ -1012,59 +1017,6 @@ export default function AdminClient({
 
   return (
     <div>
-      {blockModal && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
-          <div className="bg-zinc-900 border border-white/10 rounded-lg max-w-md w-full p-6">
-            <h3 className="text-white font-semibold mb-2">Block {blockModal.businessName}?</h3>
-            <p className="text-sm text-gray-400 mb-4">
-              This cancels their Stripe subscription immediately with no refund.
-              They&apos;ll be marked blocked in the database. Appeal flow ships Day 55.
-            </p>
-            <textarea
-              value={blockReason}
-              onChange={(e) => setBlockReason(e.target.value)}
-              placeholder="Reason (5-500 chars, shown internally and in Day-55 appeal email)"
-              className="w-full bg-[#161616] border border-white/15 rounded-lg px-3 py-2 text-sm text-white resize-none focus:border-[#F5B84B]/60 focus:outline-none transition-colors placeholder:text-gray-600"
-              rows={4}
-              maxLength={500}
-            />
-            <div className="flex justify-end gap-2 mt-4">
-              <button
-                onClick={() => { setBlockModal(null); setBlockReason('') }}
-                disabled={blockSubmitting}
-                className="px-3 py-1.5 text-xs border border-white/15 text-gray-400 font-medium rounded-lg hover:text-white transition-colors cursor-pointer disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={async () => {
-                  if (blockReason.trim().length < 5) return
-                  setBlockSubmitting(true)
-                  const res = await fetch('/api/admin/block-business', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ business_id: blockModal.businessId, reason: blockReason.trim() }),
-                  })
-                  setBlockSubmitting(false)
-                  if (res.ok) {
-                    setBlockModal(null)
-                    setBlockReason('')
-                    setUsers((arr) => arr.map((u) => u.business_id === blockModal.businessId ? { ...u, risk_level: 'red', subscription_status: 'canceled' } : u))
-                  } else {
-                    const err = await res.json().catch(() => ({}))
-                    alert('Block failed: ' + (err.error ?? 'unknown'))
-                  }
-                }}
-                disabled={blockSubmitting || blockReason.trim().length < 5}
-                className="px-3 py-1.5 text-xs bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {blockSubmitting ? 'Blocking…' : 'Block business'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
         {TABS.map(tab => (
           <button
@@ -1088,6 +1040,141 @@ export default function AdminClient({
       {activeTab === 'revenue' && renderRevenue()}
       {activeTab === 'health' && renderHealth()}
       {activeTab === 'testimonials' && renderTestimonials()}
+      {activeTab === 'blocked' && (
+        <div className="space-y-8">
+          <section className="rounded-lg border border-white/10 bg-zinc-900/30 p-6">
+            <h3 className="text-white font-semibold mb-1">Block a business</h3>
+            <p className="text-sm text-gray-500 mb-4">
+              This cancels their Stripe subscription immediately with no refund.
+              Block notice email + appeal flow ship Day 55.
+            </p>
+            <div className="space-y-3">
+              <label className="block text-xs text-gray-400 mb-1">Business</label>
+              <select
+                value={blockPickerBusinessId}
+                onChange={(e) => setBlockPickerBusinessId(e.target.value)}
+                disabled={blockPickerSubmitting}
+                className="w-full bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-sm text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors disabled:opacity-50"
+              >
+                <option value="">Select a business…</option>
+                {users
+                  .filter(u => u.business_id && !u.is_blocked)
+                  .map(u => (
+                    <option key={u.business_id} value={u.business_id!}>
+                      {u.business_name ?? '(no name)'} — {u.email} — {u.subscription_tier}
+                    </option>
+                  ))}
+              </select>
+
+              <label className="block text-xs text-gray-400 mb-1 mt-3">Reason (5–500 chars)</label>
+              <textarea
+                value={blockPickerReason}
+                onChange={(e) => setBlockPickerReason(e.target.value)}
+                disabled={blockPickerSubmitting}
+                rows={4}
+                maxLength={500}
+                placeholder="Why this business is being blocked. Shown internally and in the Day-55 appeal email."
+                className="w-full bg-[#161616] border border-white/15 rounded-lg px-3 py-2 text-sm text-white resize-none focus:border-[#F5B84B]/60 focus:outline-none transition-colors placeholder:text-gray-600 disabled:opacity-50"
+              />
+
+              {blockPickerError && (
+                <p className="text-red-400 text-sm">{blockPickerError}</p>
+              )}
+
+              <div className="flex justify-end">
+                <button
+                  onClick={async () => {
+                    if (!blockPickerBusinessId) {
+                      setBlockPickerError('Pick a business')
+                      return
+                    }
+                    if (blockPickerReason.trim().length < 5) {
+                      setBlockPickerError('Reason must be at least 5 characters')
+                      return
+                    }
+                    setBlockPickerError(null)
+                    setBlockPickerSubmitting(true)
+                    const res = await fetch('/api/admin/block-business', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        business_id: blockPickerBusinessId,
+                        reason: blockPickerReason.trim(),
+                      }),
+                    })
+                    setBlockPickerSubmitting(false)
+                    if (res.ok) {
+                      const targetUser = users.find(u => u.business_id === blockPickerBusinessId)
+                      setUsers(arr => arr.map(u =>
+                        u.business_id === blockPickerBusinessId
+                          ? { ...u, is_blocked: true, risk_level: 'red', subscription_status: 'canceled' }
+                          : u
+                      ))
+                      if (targetUser) {
+                        setBlockedList(prev => [{
+                          id: crypto.randomUUID(),
+                          business_id: blockPickerBusinessId,
+                          business_name: targetUser.business_name ?? '(no name)',
+                          subscription_tier_at_block: targetUser.subscription_tier,
+                          reason: blockPickerReason.trim(),
+                          blocked_at: new Date().toISOString(),
+                          blocked_by_email: '(you, this session)',
+                        }, ...prev])
+                      }
+                      setBlockPickerBusinessId('')
+                      setBlockPickerReason('')
+                    } else {
+                      const err = await res.json().catch(() => ({}))
+                      setBlockPickerError(err.error ?? 'Block failed')
+                    }
+                  }}
+                  disabled={blockPickerSubmitting || !blockPickerBusinessId || blockPickerReason.trim().length < 5}
+                  className="px-3 py-1.5 text-xs bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {blockPickerSubmitting ? 'Blocking…' : 'Block business'}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h3 className="text-white font-semibold mb-3">Currently blocked ({blockedList.length})</h3>
+            {blockedList.length === 0 ? (
+              <div className="rounded-lg border border-white/10 bg-zinc-900/30 p-8 text-center">
+                <p className="text-gray-400 text-sm">No blocked businesses.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="min-w-[800px] w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-xs uppercase tracking-wider text-gray-500 border-b border-white/10">
+                      <th className="py-2 pr-4">Business</th>
+                      <th className="py-2 pr-4">Tier at block</th>
+                      <th className="py-2 pr-4">Reason</th>
+                      <th className="py-2 pr-4">Blocked</th>
+                      <th className="py-2 pr-4">By</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {blockedList.map(b => (
+                      <tr key={b.id} className="border-b border-white/5">
+                        <td className="py-2 pr-4 text-white">{b.business_name}</td>
+                        <td className="py-2 pr-4 text-gray-400">{b.subscription_tier_at_block}</td>
+                        <td className="py-2 pr-4 text-gray-300 max-w-xs truncate" title={b.reason}>{b.reason}</td>
+                        <td className="py-2 pr-4 text-gray-500 text-xs">{new Date(b.blocked_at).toLocaleString()}</td>
+                        <td className="py-2 pr-4 text-gray-500 text-xs">{b.blocked_by_email}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <p className="text-xs text-gray-600 mt-3">
+              Unblock happens via appeal approval — ships Day 55.
+            </p>
+          </section>
+        </div>
+      )}
       {activeTab === 'appeals' && (
         <div className="rounded-lg border border-white/10 bg-zinc-900/30 p-8 text-center">
           <p className="text-gray-400 text-sm">No pending appeals.</p>

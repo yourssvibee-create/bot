@@ -26,6 +26,15 @@ type RawUser = {
   last_active_date: string | null
 }
 
+type RawBlockedRow = {
+  id: string
+  business_id: string
+  reason: string
+  blocked_at: string
+  blocked_by: string | null
+  businesses: { name: string | null; subscription_tier: string } | null
+}
+
 export default async function AdminPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -71,6 +80,11 @@ export default async function AdminPage() {
     membershipByUser.set(m.user_id, m)
   }
 
+  const { data: blockedRows } = await supabaseAdmin
+    .from('blocked_businesses')
+    .select('business_id')
+  const blockedSet = new Set(((blockedRows ?? []) as { business_id: string }[]).map(r => r.business_id))
+
   // Shape into the existing AdminClient User type
   const users = ((rawUsers ?? []) as RawUser[]).map(u => {
     const mem = membershipByUser.get(u.id)
@@ -87,6 +101,7 @@ export default async function AdminPage() {
       created_at: u.created_at,
       stripe_customer_id: biz?.stripe_customer_id ?? null,
       last_active_date: u.last_active_date ?? null,
+      is_blocked: biz?.id ? blockedSet.has(biz.id) : false,
     }
   })
 
@@ -102,6 +117,38 @@ export default async function AdminPage() {
     .eq('status', 'flagged')
     .order('created_at', { ascending: false })
 
+  const { data: blockedDetailed } = await supabaseAdmin
+    .from('blocked_businesses')
+    .select('id, business_id, reason, blocked_at, blocked_by, businesses(name, subscription_tier)')
+    .order('blocked_at', { ascending: false })
+
+  const blockedRows2 = (blockedDetailed ?? []) as unknown as RawBlockedRow[]
+
+  const blockerIds = [...new Set(
+    blockedRows2
+      .map(r => r.blocked_by)
+      .filter((id): id is string => Boolean(id))
+  )]
+  let blockerEmails: Record<string, string> = {}
+  if (blockerIds.length > 0) {
+    const { data: blockerUsers } = await supabaseAdmin.auth.admin.listUsers()
+    blockerEmails = Object.fromEntries(
+      (blockerUsers?.users ?? [])
+        .filter(u => blockerIds.includes(u.id))
+        .map(u => [u.id, u.email ?? ''])
+    )
+  }
+
+  const initialBlockedList = blockedRows2.map(r => ({
+    id: r.id,
+    business_id: r.business_id,
+    business_name: r.businesses?.name ?? '(unknown)',
+    subscription_tier_at_block: r.businesses?.subscription_tier ?? 'unknown',
+    reason: r.reason,
+    blocked_at: r.blocked_at,
+    blocked_by_email: r.blocked_by ? (blockerEmails[r.blocked_by] ?? '(unknown)') : '(system)',
+  }))
+
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <div className="max-w-7xl mx-auto px-4 py-8">
@@ -112,7 +159,12 @@ export default async function AdminPage() {
         {usersError ? (
           <p className="text-red-400 text-sm">Failed to load users: {usersError.message}</p>
         ) : (
-          <AdminClient users={users} tierHistory={tierHistory ?? []} flaggedTestimonials={flaggedTestimonials ?? []} />
+          <AdminClient
+            initialUsers={users}
+            tierHistory={tierHistory ?? []}
+            initialFlagged={flaggedTestimonials ?? []}
+            initialBlockedList={initialBlockedList}
+          />
         )}
       </div>
     </div>
