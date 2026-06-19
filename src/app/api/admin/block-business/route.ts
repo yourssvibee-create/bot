@@ -49,11 +49,15 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const { error: blockErr } = await db.from('blocked_businesses').insert({
-    business_id: business.id,
-    reason: body.reason.trim(),
-    blocked_by: user.id,
-  })
+  const { data: blockRow, error: blockErr } = await db
+    .from('blocked_businesses')
+    .insert({
+      business_id: business.id,
+      reason: body.reason.trim(),
+      blocked_by: user.id,
+    })
+    .select('id')
+    .single()
   if (blockErr) {
     if (blockErr.message.includes('duplicate key')) {
       return NextResponse.json({ error: 'already blocked' }, { status: 409 })
@@ -77,5 +81,5 @@ export async function POST(req: NextRequest) {
   // the /blocked page, /appeal flow, and the block notice email. Do not
   // add Resend imports or email sends in this file in Phase B.
 
-  return NextResponse.json({ success: true })
+  return NextResponse.json({ success: true, blocked_id: blockRow.id })
 }
