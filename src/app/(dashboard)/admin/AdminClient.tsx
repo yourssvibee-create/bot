@@ -6,10 +6,12 @@ import { Loader2, Check, XCircle, Database, CreditCard, Mail, Zap, RefreshCw, Ac
 type User = {
   id: string
   email: string
+  business_id: string | null
   business_name: string | null
   business_type: string | null
   subscription_tier: string
   subscription_status: string
+  risk_level: 'green' | 'yellow' | 'red'
   created_at: string
   stripe_customer_id: string | null
   last_active_date?: string | null
@@ -70,7 +72,7 @@ interface HealthLogsResponse {
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'appeals'
 
 type Testimonial = {
   id: string
@@ -92,6 +94,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'revenue', label: 'Revenue' },
   { id: 'health', label: 'Health' },
   { id: 'testimonials', label: 'Testimonials' },
+  { id: 'appeals', label: 'Appeals' },
 ]
 
 function timeAgo(iso: string): string {
@@ -136,6 +139,10 @@ export default function AdminClient({
   const [testimonialsLoading, setTestimonialsLoading] = useState(false)
   const [testimonialsError, setTestimonialsError] = useState<string | null>(null)
   const [testimonialRowState, setTestimonialRowState] = useState<Map<string, RowState>>(new Map())
+  const [riskRowState, setRiskRowState] = useState<Map<string, RowState>>(new Map())
+  const [blockModal, setBlockModal] = useState<{ businessId: string; businessName: string } | null>(null)
+  const [blockReason, setBlockReason] = useState('')
+  const [blockSubmitting, setBlockSubmitting] = useState(false)
 
   const userMap = new Map(users.map(u => [u.id, u]))
 
@@ -335,7 +342,7 @@ export default function AdminClient({
           <p className="text-center text-gray-500 py-16">No users yet.</p>
         ) : (
           <div className="bg-white/5 border border-white/10 rounded-2xl overflow-x-auto">
-            <table className="w-full min-w-[640px]">
+            <table className="w-full min-w-[900px]">
               <thead>
                 <tr className="bg-white/[0.07]">
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Email</th>
@@ -344,6 +351,8 @@ export default function AdminClient({
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Tier</th>
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Status</th>
                   <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Signed Up</th>
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Risk</th>
+                  <th className="text-left text-xs text-gray-400 uppercase tracking-wide px-4 py-3">Block</th>
                 </tr>
               </thead>
               <tbody>
@@ -380,6 +389,54 @@ export default function AdminClient({
                       <td className="px-4 py-3 text-sm text-gray-400">{user.subscription_status}</td>
                       <td className="px-4 py-3 text-xs text-gray-500">
                         {new Date(user.created_at).toISOString().slice(0, 10)}
+                      </td>
+                      <td className="px-4 py-3">
+                        {user.business_id ? (
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={user.risk_level ?? 'green'}
+                              disabled={riskRowState.get(user.id) === 'saving'}
+                              onChange={async (e) => {
+                                const newLevel = e.target.value as 'green' | 'yellow' | 'red'
+                                setRiskRowState((m) => new Map(m).set(user.id, 'saving'))
+                                const res = await fetch('/api/admin/risk-level', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ business_id: user.business_id, risk_level: newLevel }),
+                                })
+                                if (res.ok) {
+                                  setUsers((arr) => arr.map((u) => u.id === user.id ? { ...u, risk_level: newLevel } : u))
+                                  setRiskRowState((m) => new Map(m).set(user.id, 'saved'))
+                                  setTimeout(() => setRiskRowState((m) => { const n = new Map(m); n.delete(user.id); return n }), 1500)
+                                } else {
+                                  setRiskRowState((m) => new Map(m).set(user.id, 'error'))
+                                }
+                              }}
+                              className="bg-[#161616] border border-white/15 rounded-lg px-2 py-1 text-xs text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors disabled:opacity-50"
+                            >
+                              <option value="green">🟢 Green</option>
+                              <option value="yellow">🟡 Yellow</option>
+                              <option value="red">🔴 Red</option>
+                            </select>
+                            {riskRowState.get(user.id) === 'saving' && <Loader2 size={12} className="text-gray-400 animate-spin" />}
+                            {riskRowState.get(user.id) === 'saved' && <Check size={12} className="text-green-400" />}
+                            {riskRowState.get(user.id) === 'error' && <XCircle size={12} className="text-red-400" />}
+                          </div>
+                        ) : (
+                          <span className="text-gray-600 text-xs">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {user.business_id ? (
+                          <button
+                            onClick={() => setBlockModal({ businessId: user.business_id!, businessName: user.business_name ?? '(no name)' })}
+                            className="text-red-400 hover:text-red-300 text-xs font-medium cursor-pointer transition-colors"
+                          >
+                            Block
+                          </button>
+                        ) : (
+                          <span className="text-gray-600 text-xs">—</span>
+                        )}
                       </td>
                     </tr>
                   )
@@ -955,6 +1012,59 @@ export default function AdminClient({
 
   return (
     <div>
+      {blockModal && (
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
+          <div className="bg-zinc-900 border border-white/10 rounded-lg max-w-md w-full p-6">
+            <h3 className="text-white font-semibold mb-2">Block {blockModal.businessName}?</h3>
+            <p className="text-sm text-gray-400 mb-4">
+              This cancels their Stripe subscription immediately with no refund.
+              They&apos;ll be marked blocked in the database. Appeal flow ships Day 55.
+            </p>
+            <textarea
+              value={blockReason}
+              onChange={(e) => setBlockReason(e.target.value)}
+              placeholder="Reason (5-500 chars, shown internally and in Day-55 appeal email)"
+              className="w-full bg-[#161616] border border-white/15 rounded-lg px-3 py-2 text-sm text-white resize-none focus:border-[#F5B84B]/60 focus:outline-none transition-colors placeholder:text-gray-600"
+              rows={4}
+              maxLength={500}
+            />
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                onClick={() => { setBlockModal(null); setBlockReason('') }}
+                disabled={blockSubmitting}
+                className="px-3 py-1.5 text-xs border border-white/15 text-gray-400 font-medium rounded-lg hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  if (blockReason.trim().length < 5) return
+                  setBlockSubmitting(true)
+                  const res = await fetch('/api/admin/block-business', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ business_id: blockModal.businessId, reason: blockReason.trim() }),
+                  })
+                  setBlockSubmitting(false)
+                  if (res.ok) {
+                    setBlockModal(null)
+                    setBlockReason('')
+                    setUsers((arr) => arr.map((u) => u.business_id === blockModal.businessId ? { ...u, risk_level: 'red', subscription_status: 'canceled' } : u))
+                  } else {
+                    const err = await res.json().catch(() => ({}))
+                    alert('Block failed: ' + (err.error ?? 'unknown'))
+                  }
+                }}
+                disabled={blockSubmitting || blockReason.trim().length < 5}
+                className="px-3 py-1.5 text-xs bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {blockSubmitting ? 'Blocking…' : 'Block business'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
         {TABS.map(tab => (
           <button
@@ -978,6 +1088,12 @@ export default function AdminClient({
       {activeTab === 'revenue' && renderRevenue()}
       {activeTab === 'health' && renderHealth()}
       {activeTab === 'testimonials' && renderTestimonials()}
+      {activeTab === 'appeals' && (
+        <div className="rounded-lg border border-white/10 bg-zinc-900/30 p-8 text-center">
+          <p className="text-gray-400 text-sm">No pending appeals.</p>
+          <p className="text-gray-600 text-xs mt-2">Appeal flow ships Day 55.</p>
+        </div>
+      )}
     </div>
   )
 }

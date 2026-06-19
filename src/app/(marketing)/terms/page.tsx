@@ -92,8 +92,17 @@ const sections: Section[] = [
     body: "You agree to indemnify and hold YoursVibe LLC (operating as Ominvo) harmless from any claims, losses, or damages arising from your use of the service, violation of these Terms, or infringement of any third-party rights.",
   },
   {
-    title: "14. Termination",
-    body: "We reserve the right to suspend or terminate your account at any time for violation of these Terms. You may delete your account at any time. Upon termination, your data will be deleted per our Privacy Policy.",
+    title: "14. Termination, Suspension, and Appeals",
+    body: "We may suspend or terminate your account immediately, with or without notice, for any violation of these Terms, including but not limited to:",
+    bullets: [
+      "Filed payment disputes or chargebacks",
+      "Submission of spam or fake content, including spam testimonials",
+      "Abusive communications directed at our staff or other users",
+      "Attempts to evade billing or game subscription pricing",
+      "Any violation of the Acceptable Use clause in Section 7",
+    ],
+    footer:
+      "Termination for cause is final. We do not issue refunds on terminated accounts, regardless of any unused portion of your subscription. Section 5 applies. If your account is suspended or terminated, you will receive a notice email containing a link to submit an appeal. Appeals must be submitted within 30 days. We reserve sole discretion to grant or deny reinstatement, and appeal decisions are final. Upon termination, your business data will be deleted per our Privacy Policy, except where we are required to retain records for legal compliance, fraud prevention, or audit purposes following a Terms violation. Retained records remain inaccessible to the terminated account holder. You may also delete your own account voluntarily at any time from your account settings; voluntary deletion is treated under our standard data retention policy.",
   },
   {
     title: "15. Governing Law and Disputes",
@@ -131,7 +140,7 @@ export default function TermsPage() {
           <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Legal</p>
           <h1 className="text-3xl font-semibold text-white mb-2">Terms of Service</h1>
           <p className="text-gray-500 text-sm mb-12">
-            Effective date: July 1, 2026 &nbsp;·&nbsp; Last updated: July 1, 2026
+            Effective date: July 1, 2026 &nbsp;·&nbsp; Last updated: June 19, 2026
           </p>
 
           <div className="space-y-10">

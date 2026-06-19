@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/require-member'
 import { filterTestimonial } from '@/lib/testimonial-filter'
+import { insertRiskSignal } from '@/lib/risk-signals'
 
 const VALID_BUSINESS_TYPES = new Set([
   'salons', 'restaurants', 'gyms', 'dental',
@@ -54,6 +55,15 @@ export async function POST(req: NextRequest) {
   if (insertError) {
     console.error('Failed to insert testimonial:', insertError)
     return NextResponse.json({ error: 'Failed to submit testimonial' }, { status: 500 })
+  }
+
+  if (status === 'flagged') {
+    await insertRiskSignal({
+      businessId: auth.businessId,
+      signalType: 'spam_testimonial',
+      severity: 'medium',
+      payload: { reason: filter.reason ?? 'unknown' },
+    })
   }
 
   return NextResponse.json({ success: true, status })

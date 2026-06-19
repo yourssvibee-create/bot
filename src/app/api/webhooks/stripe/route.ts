@@ -275,6 +275,51 @@ export async function POST(req: NextRequest) {
         break
       }
 
+      case 'charge.dispute.created': {
+        const dispute = event.data.object as Stripe.Dispute
+        const chargeId = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id
+        if (!chargeId) {
+          console.error('[stripe webhook] dispute missing charge id')
+          break
+        }
+        const charge = await stripe.charges.retrieve(chargeId)
+        const customerId = typeof charge.customer === 'string' ? charge.customer : charge.customer?.id
+        if (!customerId) {
+          console.error('[stripe webhook] charge missing customer id')
+          break
+        }
+        const db = getSupabaseAdmin()
+        const { data: business } = await db
+          .from('businesses')
+          .select('id')
+          .eq('stripe_customer_id', customerId)
+          .maybeSingle()
+        if (!business) {
+          console.error('[stripe webhook] no business found for customer', customerId)
+          break
+        }
+        const { error: disputeInsertError } = await db.from('disputes').insert({
+          business_id: business.id,
+          stripe_dispute_id: dispute.id,
+          stripe_charge_id: chargeId,
+          amount_cents: dispute.amount,
+          currency: dispute.currency,
+          reason: dispute.reason,
+          status: dispute.status,
+        })
+        if (disputeInsertError && !disputeInsertError.message.includes('duplicate key')) {
+          console.error('[stripe webhook] dispute insert failed:', disputeInsertError.message)
+        }
+        await db.from('risk_signals').insert({
+          business_id: business.id,
+          signal_type: 'chargeback',
+          severity: 'high',
+          payload: { stripe_dispute_id: dispute.id, amount_cents: dispute.amount },
+        })
+        await db.from('businesses').update({ risk_level: 'red' }).eq('id', business.id)
+        break
+      }
+
       default:
         console.log(`Unhandled event type: ${event.type}`)
     }

@@ -15,6 +15,7 @@ type RawBusinessMember = {
     subscription_tier: string
     subscription_status: string
     stripe_customer_id: string | null
+    risk_level: string | null
   } | null
 }
 
@@ -59,7 +60,8 @@ export default async function AdminPage() {
         business_type,
         subscription_tier,
         subscription_status,
-        stripe_customer_id
+        stripe_customer_id,
+        risk_level
       )
     `)
 
@@ -76,10 +78,12 @@ export default async function AdminPage() {
     return {
       id: u.id,
       email: u.email,
+      business_id: biz?.id ?? null,
       business_name: biz?.name ?? null,
       business_type: biz?.business_type ?? null,
       subscription_tier: biz?.subscription_tier ?? 'noob',
       subscription_status: biz?.subscription_status ?? 'inactive',
+      risk_level: (biz?.risk_level ?? 'green') as 'green' | 'yellow' | 'red',
       created_at: u.created_at,
       stripe_customer_id: biz?.stripe_customer_id ?? null,
       last_active_date: u.last_active_date ?? null,
