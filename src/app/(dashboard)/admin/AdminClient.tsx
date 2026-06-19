@@ -122,6 +122,37 @@ function timeAgo(iso: string): string {
   return `${d}d ago`
 }
 
+const BLOCK_REASON_TEMPLATES: { label: string; text: string }[] = [
+  {
+    label: 'Chargeback filed',
+    text: 'Chargeback filed against active subscription — terminated per Section 14 of Terms.',
+  },
+  {
+    label: 'Spam testimonials',
+    text: 'Submitted spam or fake testimonials repeatedly. Violation of Section 7 (Acceptable Use).',
+  },
+  {
+    label: 'Failed payments',
+    text: 'Multiple failed payment recovery attempts. Account terminated for non-payment.',
+  },
+  {
+    label: 'Abusive communication',
+    text: 'Abusive language in support communications directed at staff. Violation of Section 14.',
+  },
+  {
+    label: 'Multi-account fraud',
+    text: 'Multiple accounts detected from same source (fraud prevention).',
+  },
+  {
+    label: 'TOS violation (other)',
+    text: 'Repeated violation of Acceptable Use clause (Section 7 of Terms of Service).',
+  },
+  {
+    label: 'Manual decision',
+    text: 'Manual operator decision — see internal notes.',
+  },
+]
+
 interface AdminClientProps {
   initialUsers: User[]
   tierHistory: TierEvent[]
@@ -1066,6 +1097,22 @@ export default function AdminClient({
                   ))}
               </select>
 
+              <label className="block text-xs text-gray-400 mb-1 mt-3">Reason template (optional)</label>
+              <select
+                value=""
+                onChange={(e) => {
+                  const tpl = BLOCK_REASON_TEMPLATES.find(t => t.label === e.target.value)
+                  if (tpl) setBlockPickerReason(tpl.text)
+                }}
+                disabled={blockPickerSubmitting}
+                className="w-full bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-sm text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors disabled:opacity-50"
+              >
+                <option value="">— Pick a template to autofill —</option>
+                {BLOCK_REASON_TEMPLATES.map(t => (
+                  <option key={t.label} value={t.label}>{t.label}</option>
+                ))}
+              </select>
+
               <label className="block text-xs text-gray-400 mb-1 mt-3">Reason (5–500 chars)</label>
               <textarea
                 value={blockPickerReason}
@@ -1153,6 +1200,7 @@ export default function AdminClient({
                       <th className="py-2 pr-4">Reason</th>
                       <th className="py-2 pr-4">Blocked</th>
                       <th className="py-2 pr-4">By</th>
+                      <th className="py-2 pr-4">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1163,6 +1211,32 @@ export default function AdminClient({
                         <td className="py-2 pr-4 text-gray-300 max-w-xs truncate" title={b.reason}>{b.reason}</td>
                         <td className="py-2 pr-4 text-gray-500 text-xs">{new Date(b.blocked_at).toLocaleString()}</td>
                         <td className="py-2 pr-4 text-gray-500 text-xs">{b.blocked_by_email}</td>
+                        <td className="py-2 pr-4">
+                          <button
+                            onClick={async () => {
+                              if (!confirm(`Unblock ${b.business_name}? They'll regain dashboard access. Their Stripe subscription was cancelled and is NOT auto-restored — they'll need to resubscribe.`)) return
+                              const res = await fetch('/api/admin/unblock-business', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ blocked_id: b.id }),
+                              })
+                              if (res.ok) {
+                                setBlockedList(prev => prev.filter(row => row.id !== b.id))
+                                setUsers(arr => arr.map(u =>
+                                  u.business_id === b.business_id
+                                    ? { ...u, is_blocked: false, risk_level: 'green', subscription_status: 'inactive' }
+                                    : u
+                                ))
+                              } else {
+                                const err = await res.json().catch(() => ({}))
+                                alert('Unblock failed: ' + (err.error ?? 'unknown'))
+                              }
+                            }}
+                            className="text-emerald-400 hover:text-emerald-300 text-xs font-medium cursor-pointer"
+                          >
+                            Unblock
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -1170,7 +1244,7 @@ export default function AdminClient({
               </div>
             )}
             <p className="text-xs text-gray-600 mt-3">
-              Unblock happens via appeal approval — ships Day 55.
+              Admin can unblock directly above. Appeal-approval unblock (for blocked users to request review) ships Day 55.
             </p>
           </section>
         </div>
