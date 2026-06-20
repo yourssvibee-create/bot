@@ -18,6 +18,22 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 19, 2026',
+    day: 'Day 54',
+    title: 'Customer block system + TOS Section 14 amendment',
+    changes: [
+      'New traffic-light risk_level on every business (green/yellow/red) — manual override via admin Customers tab',
+      'New Blocked tab in admin — pick a business + 5-500 char reason + 7 canned reason templates (each ~70-90 words referencing relevant TOS section)',
+      'Block flow cancels Stripe subscription immediately, no proration, no refund — sets risk_level red, subscription_status canceled, logs tos_violation signal',
+      'Unblock flow available directly from Blocked tab — risk back to green, status to inactive, full audit trail preserved in risk_signals',
+      'Stripe charge.dispute.created webhook auto-flags chargebacks to red and logs the dispute row + high-severity risk signal',
+      'Flagged testimonials write to risk_signals as spam_testimonial signals — auto-accruing audit trail for repeat offenders',
+      'TOS Section 14 rewritten — termination-for-cause covering chargebacks, spam, abuse, billing evasion, and Acceptable Use violations; no refunds; 30-day appeal window',
+      'New Supabase tables: risk_signals, disputes, blocked_businesses, appeals — all RLS-locked, service-role-only writes, security-definer policy for self-read',
+      'Block notice email, /blocked page, /appeal/[token] flow ship Day 55 as one connected unit',
+    ],
+  },
+  {
     date: 'June 20, 2026',
     day: 'Day 53',
     title: 'Competitor Tracking feature page + FAQ doubled',
