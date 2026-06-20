@@ -1,8 +1,9 @@
 export function appealApprovedEmail(params: {
   businessName: string
+  tierName: string
   decisionNote?: string
 }): { subject: string; html: string; text: string } {
-  const { businessName, decisionNote } = params
+  const { businessName, tierName, decisionNote } = params
   const subject = 'Your appeal was approved'
 
   const noteBlock = decisionNote
@@ -13,6 +14,14 @@ export function appealApprovedEmail(params: {
     : ''
 
   const noteText = decisionNote ? `\nNote from our team:\n${decisionNote}\n` : ''
+
+  const showGoodwill = tierName && tierName !== 'noob'
+  const goodwillHtml = showGoodwill
+    ? `<p style="margin:0 0 16px 0;color:#cccccc;font-size:14px;line-height:1.6;">As a goodwill gesture, your <strong style="color:#FFFFFF;">${tierName}</strong> tier has been reinstated. Head to <a href="https://ominvo.com/dashboard/settings" style="color:#F5B84B;text-decoration:none;">Settings → Subscription</a> to resubscribe and align your billing.</p>`
+    : ''
+  const goodwillText = showGoodwill
+    ? `\nAs a goodwill gesture, your ${tierName} tier has been reinstated. Head to Settings → Subscription to resubscribe and align your billing.\n`
+    : ''
 
   const html = `<!DOCTYPE html>
 <html>
@@ -42,11 +51,11 @@ export function appealApprovedEmail(params: {
 
               <h1 style="margin:0 0 20px 0;color:#F5B84B;font-size:22px;font-weight:600;line-height:1.3;">Appeal approved</h1>
 
-              <p style="margin:0 0 16px 0;color:#cccccc;font-size:14px;line-height:1.6;">Your suspension for <strong style="color:#FFFFFF;">${businessName}</strong> has been reversed. You can sign back in at <a href="https://ominvo.com/login" style="color:#F5B84B;text-decoration:none;">ominvo.com/login</a>.</p>
+              <p style="margin:0 0 16px 0;color:#cccccc;font-size:14px;line-height:1.6;">Your suspension for <strong style="color:#FFFFFF;">${businessName}</strong> has been reversed. Your account access has been restored.</p>
 
               ${noteBlock}
 
-              <p style="margin:0 0 16px 0;color:#cccccc;font-size:14px;line-height:1.6;">Your subscription is currently inactive — you'll need to resubscribe at <a href="https://ominvo.com/pricing" style="color:#F5B84B;text-decoration:none;">ominvo.com/pricing</a> if you want to keep using Ominvo.</p>
+              ${goodwillHtml}
 
               <a href="https://ominvo.com/login" style="display:inline-block;background-color:#F5B84B;color:#0A0A0A;text-decoration:none;font-size:14px;font-weight:600;padding:12px 24px;border-radius:999px;">Sign in</a>
 
@@ -69,10 +78,8 @@ export function appealApprovedEmail(params: {
 
   const text = `Appeal approved — ${businessName}
 
-Your suspension for ${businessName} has been reversed. You can sign back in at ominvo.com/login.
-${noteText}
-Your subscription is currently inactive — you'll need to resubscribe at ominvo.com/pricing if you want to keep using Ominvo.
-
+Your suspension for ${businessName} has been reversed. Your account access has been restored.
+${noteText}${goodwillText}
 —
 Sent by Ominvo · ominvo.com`
 

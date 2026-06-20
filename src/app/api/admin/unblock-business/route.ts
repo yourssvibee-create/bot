@@ -17,30 +17,31 @@ export async function POST(req: NextRequest) {
 
   const db = createServiceClient()
 
-  // Find the block row to get business_id before delete
+  // Find the block row to get business_id and tier snapshot
   const { data: blockRow, error: lookupErr } = await db
     .from('blocked_businesses')
-    .select('business_id')
+    .select('business_id, tier_at_block')
     .eq('id', body.blocked_id)
     .maybeSingle()
   if (lookupErr || !blockRow) {
     return NextResponse.json({ error: 'block record not found' }, { status: 404 })
   }
 
-  // Delete the block row
-  const { error: delErr } = await db
+  const restoredTier = (blockRow as unknown as { business_id: string; tier_at_block: string | null }).tier_at_block ?? 'noob'
+
+  // Soft-delete block row — preserve for audit trail
+  const { error: liftErr } = await db
     .from('blocked_businesses')
-    .delete()
+    .update({ lifted_at: new Date().toISOString(), lifted_reason: 'admin_unblock', lifted_by: user.id })
     .eq('id', body.blocked_id)
-  if (delErr) {
-    return NextResponse.json({ error: delErr.message }, { status: 500 })
+  if (liftErr) {
+    return NextResponse.json({ error: liftErr.message }, { status: 500 })
   }
 
-  // Reset business state — risk back to green, status to inactive.
-  // (Stripe sub is gone — customer must resubscribe to regain paid features.)
+  // Restore business — reinstate tier as goodwill, mark active
   await db
     .from('businesses')
-    .update({ risk_level: 'green', subscription_status: 'inactive' })
+    .update({ risk_level: 'green', subscription_status: 'active', subscription_tier: restoredTier })
     .eq('id', blockRow.business_id)
 
   // Audit-log the unblock via manual_flag with payload note

@@ -62,10 +62,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'appeal already decided' }, { status: 409 })
   }
 
-  // Fetch block row to get business_id
+  // Fetch block row to get business_id and tier snapshot
   const { data: blockRow } = await db
     .from('blocked_businesses')
-    .select('id, business_id')
+    .select('id, business_id, tier_at_block')
     .eq('id', appeal.blocked_business_id)
     .maybeSingle()
 
@@ -86,13 +86,19 @@ export async function POST(req: NextRequest) {
   const resend = new Resend(process.env.RESEND_API_KEY)
 
   if (action === 'approve') {
-    // Delete block row
-    await db.from('blocked_businesses').delete().eq('id', appeal.blocked_business_id)
+    const now = new Date().toISOString()
+    const restoredTier = (blockRow as unknown as { tier_at_block: string | null }).tier_at_block ?? 'noob'
 
-    // Reset business
+    // Soft-delete block row — preserve for audit trail
+    await db
+      .from('blocked_businesses')
+      .update({ lifted_at: now, lifted_reason: 'appeal_approved', lifted_by: user.id })
+      .eq('id', appeal.blocked_business_id)
+
+    // Restore business — reinstate tier as goodwill, set status active
     await db
       .from('businesses')
-      .update({ risk_level: 'green', subscription_status: 'inactive' })
+      .update({ risk_level: 'green', subscription_status: 'active', subscription_tier: restoredTier })
       .eq('id', businessId)
 
     // Mark appeal approved
@@ -100,7 +106,7 @@ export async function POST(req: NextRequest) {
       .from('appeals')
       .update({
         status: 'approved',
-        decided_at: new Date().toISOString(),
+        decided_at: now,
         decided_by: user.id,
         decision_note: note ?? null,
       })
@@ -117,7 +123,7 @@ export async function POST(req: NextRequest) {
     // Send approval email
     const ownerEmail = await getOwnerEmail(db, businessId)
     if (ownerEmail) {
-      const { subject, html, text } = appealApprovedEmail({ businessName, decisionNote: note })
+      const { subject, html, text } = appealApprovedEmail({ businessName, tierName: restoredTier, decisionNote: note })
       const { error: emailErr } = await resend.emails.send({
         from: 'Ominvo Notices <notices@ominvo.com>',
         to: ownerEmail,

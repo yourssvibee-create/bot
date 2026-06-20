@@ -55,6 +55,7 @@ export default async function BlockedPage() {
     .from('blocked_businesses')
     .select('id, reason, blocked_at')
     .eq('business_id', membership.business_id)
+    .is('lifted_at', null)
     .order('blocked_at', { ascending: false })
     .limit(1)
     .maybeSingle()

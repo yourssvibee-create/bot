@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
   const { data: business, error: bErr } = await db
     .from('businesses')
-    .select('id, name, stripe_customer_id')
+    .select('id, name, stripe_customer_id, subscription_tier')
     .eq('id', body.business_id)
     .maybeSingle()
   if (bErr || !business) {
@@ -57,6 +57,7 @@ export async function POST(req: NextRequest) {
       business_id: business.id,
       reason: body.reason.trim(),
       blocked_by: user.id,
+      tier_at_block: business.subscription_tier,
     })
     .select('id')
     .single()

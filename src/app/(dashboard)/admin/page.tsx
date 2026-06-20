@@ -32,7 +32,8 @@ type RawBlockedRow = {
   reason: string
   blocked_at: string
   blocked_by: string | null
-  businesses: { name: string | null; subscription_tier: string } | null
+  tier_at_block: string | null
+  businesses: { name: string | null } | null
 }
 
 type PendingAppeal = {
@@ -100,6 +101,7 @@ export default async function AdminPage() {
   const { data: blockedRows } = await supabaseAdmin
     .from('blocked_businesses')
     .select('business_id')
+    .is('lifted_at', null)
   const blockedSet = new Set(((blockedRows ?? []) as { business_id: string }[]).map(r => r.business_id))
 
   // Shape into the existing AdminClient User type
@@ -136,7 +138,8 @@ export default async function AdminPage() {
 
   const { data: blockedDetailed } = await supabaseAdmin
     .from('blocked_businesses')
-    .select('id, business_id, reason, blocked_at, blocked_by, businesses(name, subscription_tier)')
+    .select('id, business_id, reason, blocked_at, blocked_by, tier_at_block, businesses(name)')
+    .is('lifted_at', null)
     .order('blocked_at', { ascending: false })
 
   const blockedRows2 = (blockedDetailed ?? []) as unknown as RawBlockedRow[]
@@ -160,7 +163,7 @@ export default async function AdminPage() {
     id: r.id,
     business_id: r.business_id,
     business_name: r.businesses?.name ?? '(unknown)',
-    subscription_tier_at_block: r.businesses?.subscription_tier ?? 'unknown',
+    subscription_tier_at_block: r.tier_at_block ?? 'unknown',
     reason: r.reason,
     blocked_at: r.blocked_at,
     blocked_by_email: r.blocked_by ? (blockerEmails[r.blocked_by] ?? '(unknown)') : '(system)',

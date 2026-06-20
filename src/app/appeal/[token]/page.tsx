@@ -27,6 +27,7 @@ export default async function AppealPage({ params }: PageProps) {
     .from('blocked_businesses')
     .select('id, business_id, blocked_at, businesses(id, name)')
     .eq('id', token)
+    .is('lifted_at', null)
     .maybeSingle()
 
   const blockRow = rawBlock as unknown as RawBlockRow | null
