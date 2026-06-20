@@ -8,10 +8,10 @@ export const metadata: Metadata = {
 };
 
 type Section =
-  | { title: string; body: string; bullets?: never; footer?: never; contact?: never; allCaps?: never }
-  | { title: string; body?: string; bullets: readonly string[]; footer?: string; contact?: never; allCaps?: never }
-  | { title: string; body: string; bullets?: never; footer?: never; contact?: never; allCaps: true }
-  | { title: string; body?: never; bullets?: never; footer?: never; contact: true; allCaps?: never };
+  | { title: string; body: string; bullets?: never; footer?: never; contact?: never; allCaps?: never; crossLink?: never }
+  | { title: string; body?: string; bullets: readonly string[]; footer?: string; contact?: never; allCaps?: never; crossLink?: { label: string; href: string } }
+  | { title: string; body: string; bullets?: never; footer?: never; contact?: never; allCaps: true; crossLink?: never }
+  | { title: string; body?: never; bullets?: never; footer?: never; contact: true; allCaps?: never; crossLink?: never };
 
 const sections: Section[] = [
   {
@@ -46,6 +46,7 @@ const sections: Section[] = [
     ],
     footer:
       "If you wish to stop being charged, you must cancel your subscription before your next renewal date. Cancellation stops future billing but does not entitle you to a refund for the current or any past billing period. This policy applies to all tiers including upgrades and downgrades.",
+    crossLink: { label: "Full refund policy", href: "/legal/refund-policy" },
   },
   {
     title: "6. Cancellation",
@@ -173,6 +174,17 @@ export default function TermsPage() {
 
                 {"footer" in section && section.footer && (
                   <p className="text-gray-300 text-sm leading-relaxed">{section.footer}</p>
+                )}
+
+                {"crossLink" in section && section.crossLink && (
+                  <p className="text-gray-300 text-sm leading-relaxed mt-3">
+                    <Link
+                      href={section.crossLink.href}
+                      className="text-white underline underline-offset-2 hover:text-gray-300 transition-colors"
+                    >
+                      {section.crossLink.label} →
+                    </Link>
+                  </p>
                 )}
 
                 {"contact" in section && section.contact && (

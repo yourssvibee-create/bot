@@ -29,6 +29,11 @@ const docs = [
     description: "What you may and may not do using Ominvo.",
     href: "/acceptable-use",
   },
+  {
+    title: "Refund Policy",
+    description: "Non-refundable subscriptions, cancellation, and the appeal process.",
+    href: "/legal/refund-policy",
+  },
 ];
 
 export default function LegalPage() {
