@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 20, 2026',
+    day: 'Day 55',
+    title: 'Customer-facing block flow, appeal system, and Refund Policy page',
+    changes: [
+      'Customer-facing block flow: /blocked landing page shows the suspension reason and appeal CTA; /appeal/[token] is a public form for submitting an appeal within a 30-day window',
+      'Four transactional emails sent from notices@ominvo.com: suspension notice (includes appeal link), appeal received confirmation, appeal approved, appeal denied',
+      'Admin Appeals tab: pending appeals queue with message view and a decide modal — approve restores access as a goodwill gesture, deny is final',
+      'Block records are permanent for the account file — when an appeal is approved, the suspension is marked as lifted rather than deleted, preserving the full history',
+      'Approved appeals reinstate the account\'s prior subscription tier as goodwill (original payment is not refunded; resubscribe via Settings to keep billing aligned)',
+      '/legal/refund-policy: new standalone plain-English page covering monthly plans, annual plans, free tier, terminations for cause, and chargebacks — linked from the /legal hub and from Terms Section 5',
+    ],
+  },
+  {
     date: 'June 19, 2026',
     day: 'Day 54',
     title: 'Customer block system + TOS Section 14 amendment',
