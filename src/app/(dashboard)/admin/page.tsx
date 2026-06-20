@@ -35,6 +35,23 @@ type RawBlockedRow = {
   businesses: { name: string | null; subscription_tier: string } | null
 }
 
+type PendingAppeal = {
+  id: string
+  blocked_business_id: string
+  business_id: string
+  business_name: string
+  submitter_email: string
+  message: string
+  submitted_at: string
+}
+
+type RawAppealRow = {
+  id: string
+  blocked_business_id: string
+  message: string
+  submitted_at: string
+}
+
 export default async function AdminPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -149,6 +166,64 @@ export default async function AdminPage() {
     blocked_by_email: r.blocked_by ? (blockerEmails[r.blocked_by] ?? '(unknown)') : '(system)',
   }))
 
+  // Fetch pending appeals
+  const { data: rawAppeals } = await supabaseAdmin
+    .from('appeals')
+    .select('id, blocked_business_id, message, submitted_at')
+    .eq('status', 'pending')
+    .order('submitted_at', { ascending: false })
+
+  let initialAppeals: PendingAppeal[] = []
+  if ((rawAppeals ?? []).length > 0) {
+    const appealRows = (rawAppeals ?? []) as RawAppealRow[]
+    const blockedBizIds = appealRows.map(a => a.blocked_business_id)
+
+    const { data: blockedBizRows } = await supabaseAdmin
+      .from('blocked_businesses')
+      .select('id, business_id')
+      .in('id', blockedBizIds)
+
+    const blockedBizMap = new Map(((blockedBizRows ?? []) as { id: string; business_id: string }[]).map(r => [r.id, r.business_id]))
+    const businessIds = [...new Set(((blockedBizRows ?? []) as { id: string; business_id: string }[]).map(r => r.business_id))]
+
+    const { data: bizRows } = await supabaseAdmin
+      .from('businesses')
+      .select('id, name')
+      .in('id', businessIds)
+
+    const bizMap = new Map(((bizRows ?? []) as { id: string; name: string | null }[]).map(r => [r.id, r.name ?? '(unknown)']))
+
+    const { data: memberRows } = await supabaseAdmin
+      .from('business_members')
+      .select('business_id, user_id')
+      .in('business_id', businessIds)
+      .eq('role', 'owner')
+
+    const ownerMap = new Map(((memberRows ?? []) as { business_id: string; user_id: string }[]).map(r => [r.business_id, r.user_id]))
+    const ownerUserIds = [...new Set(((memberRows ?? []) as { business_id: string; user_id: string }[]).map(r => r.user_id))]
+
+    const { data: usersData } = await supabaseAdmin.auth.admin.listUsers()
+    const emailMap = new Map(
+      (usersData?.users ?? [])
+        .filter(u => ownerUserIds.includes(u.id))
+        .map(u => [u.id, u.email ?? ''])
+    )
+
+    initialAppeals = appealRows.map(a => {
+      const bizId = blockedBizMap.get(a.blocked_business_id) ?? ''
+      const ownerId = ownerMap.get(bizId) ?? ''
+      return {
+        id: a.id,
+        blocked_business_id: a.blocked_business_id,
+        business_id: bizId,
+        business_name: bizMap.get(bizId) ?? '(unknown)',
+        submitter_email: emailMap.get(ownerId) ?? '(unknown)',
+        message: a.message,
+        submitted_at: a.submitted_at,
+      }
+    })
+  }
+
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <div className="max-w-7xl mx-auto px-4 py-8">
@@ -164,6 +239,7 @@ export default async function AdminPage() {
             tierHistory={tierHistory ?? []}
             initialFlagged={flaggedTestimonials ?? []}
             initialBlockedList={initialBlockedList}
+            initialAppeals={initialAppeals}
           />
         )}
       </div>

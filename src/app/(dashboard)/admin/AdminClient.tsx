@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type ReactElement } from 'react'
 import { Loader2, Check, XCircle, Database, CreditCard, Mail, Zap, RefreshCw, Activity } from 'lucide-react'
+import { BLOCK_REASON_TEMPLATES } from '@/lib/block-reasons'
 
 type User = {
   id: string
@@ -122,42 +123,22 @@ function timeAgo(iso: string): string {
   return `${d}d ago`
 }
 
-const BLOCK_REASON_TEMPLATES: { label: string; text: string }[] = [
-  {
-    label: 'Chargeback filed',
-    text: 'A chargeback was filed against your most recent payment. Per Section 14 of our Terms of Service, filing a chargeback while continuing to use the service is grounds for immediate termination. Your subscription has been cancelled with no refund issued. If you believe this chargeback was filed in error, you can submit an appeal within 30 days using the link in this email.',
-  },
-  {
-    label: 'Spam testimonials',
-    text: 'Your account was flagged for repeated submission of testimonials that appear to be spam, fake, or copied from other sources. This violates Section 7 (Acceptable Use) of our Terms of Service, which prohibits submission of false or misleading content. Your account has been terminated and we will not issue a refund for the current billing period. You may appeal this decision within 30 days.',
-  },
-  {
-    label: 'Failed payments',
-    text: 'We attempted to recover payment on your subscription multiple times over the past 14 days and all attempts were declined. Per Section 4 (Payment Terms) and Section 14 of our Terms, your account is being terminated for non-payment. No refund applies — this termination is for unpaid services, not a service issue. If your payment method is now working, you can resubscribe at any time at ominvo.com/pricing.',
-  },
-  {
-    label: 'Abusive communication',
-    text: "We've received support communications from your account containing abusive, threatening, or harassing language directed at our team or other users. Per Section 7 (Acceptable Use) and Section 14, this violates our Terms of Service and your account has been terminated. No refund will be issued. We take staff safety seriously — appeals are reviewed but rarely granted in cases of clear abuse. You have 30 days to submit one.",
-  },
-  {
-    label: 'Multi-account fraud',
-    text: "We've detected that multiple Ominvo accounts have been created from the same source, payment method, or device pattern that overlaps with previously terminated accounts. This is grounds for termination under Section 7 and Section 14 of our Terms of Service. Your access has been revoked, all related accounts are blocked, and no refunds will be issued. If you believe this detection was in error, you may submit an appeal within 30 days.",
-  },
-  {
-    label: 'TOS violation (other)',
-    text: 'Your account has been terminated for repeated violation of our Terms of Service, specifically Section 7 (Acceptable Use). The specific violations are documented in our internal records and were reviewed before this decision. Per Section 14, this termination is for cause and no refund will be issued. You have 30 days to submit an appeal if you believe this was made in error.',
-  },
-  {
-    label: 'Manual decision',
-    text: 'This account has been terminated following a manual review by our team. The specific reasons are documented internally and were considered before this decision was made. Per Section 14 of our Terms, this termination is final unless overturned through the appeal process. No refund will be issued. You have 30 days from this notice to submit an appeal using the link below.',
-  },
-]
+type PendingAppeal = {
+  id: string
+  blocked_business_id: string
+  business_id: string
+  business_name: string
+  submitter_email: string
+  message: string
+  submitted_at: string
+}
 
 interface AdminClientProps {
   initialUsers: User[]
   tierHistory: TierEvent[]
   initialFlagged: Testimonial[]
   initialBlockedList: BlockedBusiness[]
+  initialAppeals: PendingAppeal[]
 }
 
 export default function AdminClient({
@@ -165,6 +146,7 @@ export default function AdminClient({
   tierHistory,
   initialFlagged,
   initialBlockedList,
+  initialAppeals,
 }: AdminClientProps) {
   const [users, setUsers] = useState<User[]>(initialUsers)
   const [rowState, setRowState] = useState<Map<string, RowState>>(new Map())
@@ -192,6 +174,11 @@ export default function AdminClient({
   const [blockPickerReason, setBlockPickerReason] = useState('')
   const [blockPickerSubmitting, setBlockPickerSubmitting] = useState(false)
   const [blockPickerError, setBlockPickerError] = useState<string | null>(null)
+  const [appeals, setAppeals] = useState<PendingAppeal[]>(initialAppeals)
+  const [appealModal, setAppealModal] = useState<PendingAppeal | null>(null)
+  const [decisionNote, setDecisionNote] = useState('')
+  const [decidingAppeal, setDecidingAppeal] = useState(false)
+  const [decisionError, setDecisionError] = useState<string | null>(null)
 
   const userMap = new Map(users.map(u => [u.id, u]))
 
@@ -1264,9 +1251,133 @@ export default function AdminClient({
         </div>
       )}
       {activeTab === 'appeals' && (
-        <div className="rounded-lg border border-white/10 bg-zinc-900/30 p-8 text-center">
-          <p className="text-gray-400 text-sm">No pending appeals.</p>
-          <p className="text-gray-600 text-xs mt-2">Appeal flow ships Day 55.</p>
+        <div>
+          {appealModal && (
+            <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
+              <div className="bg-zinc-900 border border-white/10 rounded-lg max-w-lg w-full p-6">
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h3 className="text-white font-semibold">{appealModal.business_name}</h3>
+                    <p className="text-xs text-gray-500 mt-0.5">{appealModal.submitter_email} · {new Date(appealModal.submitted_at).toLocaleString()}</p>
+                  </div>
+                  <button onClick={() => { setAppealModal(null); setDecisionNote(''); setDecisionError(null) }} className="text-gray-500 hover:text-white text-xl leading-none cursor-pointer">×</button>
+                </div>
+                <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Appeal message</p>
+                <div className="bg-white/5 rounded-lg px-4 py-3 mb-4 max-h-40 overflow-y-auto">
+                  <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">{appealModal.message}</p>
+                </div>
+                <label className="block text-xs text-gray-400 mb-1">Decision note (optional — shown to customer)</label>
+                <textarea
+                  value={decisionNote}
+                  onChange={e => setDecisionNote(e.target.value)}
+                  disabled={decidingAppeal}
+                  rows={3}
+                  maxLength={500}
+                  placeholder="Reason for this decision…"
+                  className="w-full bg-[#161616] border border-white/15 rounded-lg px-3 py-2 text-sm text-white resize-none focus:border-[#F5B84B]/60 focus:outline-none transition-colors placeholder:text-gray-600 disabled:opacity-50 mb-3"
+                />
+                {decisionError && <p className="text-red-400 text-sm mb-3">{decisionError}</p>}
+                <div className="flex justify-end gap-2">
+                  <button
+                    onClick={async () => {
+                      setDecidingAppeal(true)
+                      setDecisionError(null)
+                      const res = await fetch('/api/admin/appeal-decide', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ appeal_id: appealModal.id, action: 'deny', note: decisionNote.trim() || undefined }),
+                      })
+                      setDecidingAppeal(false)
+                      if (res.ok) {
+                        setAppeals(prev => prev.filter(a => a.id !== appealModal.id))
+                        setAppealModal(null)
+                        setDecisionNote('')
+                      } else {
+                        const err = await res.json().catch(() => ({}))
+                        setDecisionError(err.error ?? 'Request failed')
+                      }
+                    }}
+                    disabled={decidingAppeal}
+                    className="px-3 py-1.5 text-xs border border-red-500/40 text-red-400 font-medium rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {decidingAppeal ? 'Processing…' : 'Deny'}
+                  </button>
+                  <button
+                    onClick={async () => {
+                      setDecidingAppeal(true)
+                      setDecisionError(null)
+                      const res = await fetch('/api/admin/appeal-decide', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ appeal_id: appealModal.id, action: 'approve', note: decisionNote.trim() || undefined }),
+                      })
+                      setDecidingAppeal(false)
+                      if (res.ok) {
+                        setAppeals(prev => prev.filter(a => a.id !== appealModal.id))
+                        setUsers(arr => arr.map(u =>
+                          u.business_id === appealModal.business_id
+                            ? { ...u, is_blocked: false, risk_level: 'green', subscription_status: 'inactive' }
+                            : u
+                        ))
+                        setBlockedList(prev => prev.filter(b => b.business_id !== appealModal.business_id))
+                        setAppealModal(null)
+                        setDecisionNote('')
+                      } else {
+                        const err = await res.json().catch(() => ({}))
+                        setDecisionError(err.error ?? 'Request failed')
+                      }
+                    }}
+                    disabled={decidingAppeal}
+                    className="px-3 py-1.5 text-xs bg-[#F5B84B] text-black font-medium rounded-lg hover:bg-[#F5B84B]/90 transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {decidingAppeal ? 'Processing…' : 'Approve'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {appeals.length === 0 ? (
+            <div className="rounded-lg border border-white/10 bg-zinc-900/30 p-8 text-center">
+              <p className="text-gray-400 text-sm">No pending appeals.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-[800px] w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs uppercase tracking-wider text-gray-500 border-b border-white/10">
+                    <th className="py-2 pr-4">Business</th>
+                    <th className="py-2 pr-4">Submitter</th>
+                    <th className="py-2 pr-4">Submitted</th>
+                    <th className="py-2 pr-4">Message</th>
+                    <th className="py-2 pr-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {appeals.map(a => (
+                    <tr key={a.id} className="border-b border-white/5 hover:bg-white/[0.02]">
+                      <td className="py-3 pr-4 text-white">{a.business_name}</td>
+                      <td className="py-3 pr-4 text-gray-400 font-mono text-xs">{a.submitter_email}</td>
+                      <td className="py-3 pr-4 text-gray-500 text-xs">{new Date(a.submitted_at).toLocaleString()}</td>
+                      <td className="py-3 pr-4 text-gray-300 max-w-xs">
+                        <span title={a.message}>
+                          {a.message.length > 80 ? a.message.slice(0, 80) + '…' : a.message}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <button
+                          onClick={() => { setAppealModal(a); setDecisionNote(''); setDecisionError(null) }}
+                          className="text-[#F5B84B] hover:text-[#F5B84B]/80 text-xs font-medium cursor-pointer"
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </div>

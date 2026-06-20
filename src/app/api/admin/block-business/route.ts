@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient, createClient } from '@/lib/supabase/server'
 import Stripe from 'stripe'
+import { Resend } from 'resend'
+import { blockSuspendedEmail } from '@/lib/email/templates/block-suspended'
 
 const FOUNDER_EMAIL = 'nishantaduttaa@gmail.com'
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
@@ -77,9 +79,40 @@ export async function POST(req: NextRequest) {
     payload: { reason: body.reason.trim(), blocked_by: user.email },
   })
 
-  // NOTE Day 54: block email is intentionally NOT sent. Day 55 ships
-  // the /blocked page, /appeal flow, and the block notice email. Do not
-  // add Resend imports or email sends in this file in Phase B.
+  // Send block-suspended email to business owner
+  try {
+    const { data: memberRow } = await db
+      .from('business_members')
+      .select('user_id')
+      .eq('business_id', business.id)
+      .eq('role', 'owner')
+      .limit(1)
+      .maybeSingle()
+
+    if (memberRow) {
+      const { data: ownerData } = await db.auth.admin.getUserById(memberRow.user_id)
+      const ownerEmail = ownerData?.user?.email
+      if (ownerEmail) {
+        const { subject, html, text } = blockSuspendedEmail({
+          businessName: business.name ?? '(unknown)',
+          reasonText: body.reason.trim(),
+          appealUrl: `https://ominvo.com/appeal/${blockRow.id}`,
+        })
+        const resend = new Resend(process.env.RESEND_API_KEY)
+        const { error: emailErr } = await resend.emails.send({
+          from: 'Ominvo Notices <notices@ominvo.com>',
+          to: ownerEmail,
+          replyTo: 'support@ominvo.com',
+          subject,
+          html,
+          text,
+        })
+        if (emailErr) console.error('[block-business] email send failed:', emailErr)
+      }
+    }
+  } catch (e) {
+    console.error('[block-business] owner email lookup failed:', e)
+  }
 
   return NextResponse.json({ success: true, blocked_id: blockRow.id })
 }
