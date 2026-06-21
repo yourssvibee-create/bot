@@ -64,6 +64,26 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  if (tier === 'lifetime') {
+    const now = new Date()
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+    const { count, error: countError } = await supabase
+      .from('ai_responses')
+      .select('id', { count: 'exact', head: true })
+      .eq('business_id', ctx.businessId)
+      .gte('created_at', monthStart)
+    if (countError) {
+      console.error('Failed to count AI responses (lifetime):', countError)
+      return NextResponse.json({ error: 'server_error' }, { status: 500 })
+    }
+    if ((count ?? 0) >= 30) {
+      return NextResponse.json(
+        { error: 'limit_reached', limit: 30, used: count },
+        { status: 403 }
+      )
+    }
+  }
+
   // Chad + GigaChad hourly + daily rate limits
   if (tier === 'chad' || tier === 'gigachad') {
     const limits = RATE_LIMITS[tier]
