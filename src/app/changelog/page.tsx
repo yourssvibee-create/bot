@@ -18,6 +18,15 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 21, 2026',
+    day: 'Day 56',
+    title: 'SMS features marked Coming Soon',
+    changes: [
+      'Review generation via SMS is now clearly marked Coming soon across pricing and feature pages.',
+      'SMS replies launch with our Twilio rollout after beta — QR-based review generation remains available on GigaChad.',
+    ],
+  },
+  {
     date: 'June 20, 2026',
     day: 'Day 55',
     title: 'Customer-facing block flow, appeal system, and Refund Policy page',
