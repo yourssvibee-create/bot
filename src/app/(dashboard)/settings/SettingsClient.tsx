@@ -6,7 +6,7 @@ import { Loader2, Lock, Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 type BusinessType = 'salon' | 'restaurant' | 'gym' | 'dentist' | 'other'
-type SubscriptionTier = 'noob' | 'chad' | 'gigachad'
+type SubscriptionTier = 'noob' | 'chad' | 'gigachad' | 'lifetime'
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 interface Props {
@@ -30,6 +30,7 @@ const TIER_LABELS: Record<SubscriptionTier, string> = {
   noob: 'Noob',
   chad: 'Chad',
   gigachad: 'GigaChad',
+  lifetime: 'Lifetime Deal',
 }
 
 const TIER_BENEFITS: Record<SubscriptionTier, string> = {
@@ -37,6 +38,7 @@ const TIER_BENEFITS: Record<SubscriptionTier, string> = {
   chad: 'Unlimited reviews & AI replies, Google + Facebook + Trustpilot, email alerts',
   gigachad:
     'Everything in Chad, plus SMS alerts, team accounts, competitor tracking, AI auto-reply',
+  lifetime: 'Unlimited reviews & 50 AI replies/month, Google + Facebook + Trustpilot, email alerts',
 }
 
 const BUSINESS_TYPES: { label: string; value: BusinessType }[] = [
@@ -48,7 +50,7 @@ const BUSINESS_TYPES: { label: string; value: BusinessType }[] = [
 ]
 
 function isValidTier(value: string): value is SubscriptionTier {
-  return value === 'noob' || value === 'chad' || value === 'gigachad'
+  return value === 'noob' || value === 'chad' || value === 'gigachad' || value === 'lifetime'
 }
 
 function isValidBusinessType(value: string): value is BusinessType {
@@ -108,6 +110,7 @@ export default function SettingsClient({
   const [showUpgradedBanner, setShowUpgradedBanner] = useState(false)
   const [billingInterval, setBillingInterval] = useState<'monthly' | 'annual'>('annual')
   const [loadingTier, setLoadingTier] = useState<'chad' | 'gigachad' | null>(null)
+  const [showUpgradeFromLifetime, setShowUpgradeFromLifetime] = useState(false)
 
   useEffect(() => {
     if (searchParams.get('upgraded') === 'true') {
@@ -854,6 +857,38 @@ export default function SettingsClient({
 
         {tier === 'gigachad' ? (
           <p className="text-gray-400 text-sm mt-6">You&apos;re on the top plan.</p>
+        ) : tier === 'lifetime' ? (
+          <div className="mt-6 bg-white/[0.03] border border-white/[0.08] rounded-2xl p-6">
+            <div>
+              <span
+                className="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold border"
+                style={{ color: '#F5B84B', borderColor: 'rgba(245,184,75,0.3)', backgroundColor: 'rgba(245,184,75,0.1)' }}
+              >
+                Lifetime Deal
+              </span>
+              <p className="font-serif text-xl font-semibold text-white mt-4 mb-2">
+                Lifetime Deal — you&apos;re all set.
+              </p>
+              <p className="text-gray-300 text-sm leading-relaxed mb-2">
+                50 AI replies/month · 1 location · Google only · no subscription
+              </p>
+              <p className="text-gray-500 text-xs leading-relaxed">
+                Want more? Upgrading to Chad starts a new monthly or annual
+                subscription — your lifetime access ends when you upgrade.
+              </p>
+            </div>
+            {isOwner && (
+              <div className="mt-6">
+                <button
+                  onClick={() => setShowUpgradeFromLifetime(true)}
+                  disabled={loadingTier !== null}
+                  className={`block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#e5a93b]'}`}
+                >
+                  Upgrade to Chad
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="mt-6">
             {/* Billing interval toggle */}
@@ -1208,6 +1243,75 @@ export default function SettingsClient({
             </div>
           </div>
         </>
+      )}
+
+      {/* Lifetime → Chad upgrade confirmation modal */}
+      {showUpgradeFromLifetime && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+          <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-8 max-w-md w-full">
+            <h3 className="font-serif text-2xl text-white mb-3">Upgrade to Chad</h3>
+            <p className="text-gray-400 text-sm leading-relaxed mb-6">
+              Your lifetime access ends permanently when you upgrade. You&apos;ll be charged on the schedule you choose below.
+            </p>
+            <div className="flex justify-start mb-5">
+              <div className="inline-flex items-center bg-[#0A0A0A] border border-white/[0.12] rounded-full p-1">
+                <button
+                  onClick={() => setBillingInterval('monthly')}
+                  className={
+                    billingInterval === 'monthly'
+                      ? 'bg-[#F5B84B] text-black font-semibold rounded-full px-5 py-1.5 text-sm'
+                      : 'text-gray-400 px-5 py-1.5 text-sm hover:text-white transition-colors rounded-full'
+                  }
+                >
+                  Monthly
+                </button>
+                <button
+                  onClick={() => setBillingInterval('annual')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-sm ${
+                    billingInterval === 'annual'
+                      ? 'bg-[#F5B84B] text-black font-semibold'
+                      : 'text-gray-400 hover:text-white transition-colors'
+                  }`}
+                >
+                  Annual
+                  <span
+                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                      billingInterval === 'annual'
+                        ? 'bg-black/20 text-black'
+                        : 'bg-[#F5B84B]/15 text-[#F5B84B] border border-[#F5B84B]/30'
+                    }`}
+                  >
+                    Save 20%
+                  </span>
+                </button>
+              </div>
+            </div>
+            <p className="text-gray-500 text-sm mb-6">
+              {billingInterval === 'annual' ? '$24/mo — billed $288/yr' : '$30/mo — billed monthly'}
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => handleUpgrade('chad')}
+                disabled={loadingTier !== null}
+                className={`flex-1 text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold transition-colors ${loadingTier !== null ? 'opacity-70 cursor-not-allowed' : 'hover:bg-[#e5a93b]'}`}
+              >
+                {loadingTier === 'chad' ? (
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <Loader2 size={14} className="animate-spin" />
+                    Loading...
+                  </span>
+                ) : 'Confirm upgrade'}
+              </button>
+              <button
+                onClick={() => setShowUpgradeFromLifetime(false)}
+                disabled={loadingTier !== null}
+                className="flex-1 text-center border border-white/20 text-white rounded-full py-3 text-sm font-medium hover:bg-white/5 transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

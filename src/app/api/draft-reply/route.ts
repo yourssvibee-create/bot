@@ -76,9 +76,9 @@ export async function POST(request: NextRequest) {
       console.error('Failed to count AI responses (lifetime):', countError)
       return NextResponse.json({ error: 'server_error' }, { status: 500 })
     }
-    if ((count ?? 0) >= 30) {
+    if ((count ?? 0) >= 50) {
       return NextResponse.json(
-        { error: 'limit_reached', limit: 30, used: count },
+        { error: 'limit_reached', limit: 50, used: count },
         { status: 403 }
       )
     }
