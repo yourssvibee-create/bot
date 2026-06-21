@@ -93,6 +93,37 @@ export async function POST(req: NextRequest) {
           break
         }
 
+        if (session.mode === 'payment' && session.metadata?.tier === 'lifetime') {
+          const { data: currentBusiness } = await supabase
+            .from('businesses')
+            .select('subscription_tier')
+            .eq('id', businessId)
+            .single()
+          const fromTier = currentBusiness?.subscription_tier ?? null
+
+          const { error: lifetimeError } = await supabase
+            .from('businesses')
+            .update({
+              subscription_tier: 'lifetime',
+              subscription_status: 'active',
+            })
+            .eq('id', businessId)
+
+          if (lifetimeError) {
+            console.error('Failed to update business on lifetime checkout:', lifetimeError)
+          } else {
+            console.log(`Business ${businessId} upgraded to lifetime`)
+            await supabase.from('tier_history').insert({
+              user_id: supabaseUserId,
+              business_id: businessId,
+              from_tier: fromTier,
+              to_tier: 'lifetime',
+              changed_by: 'stripe_webhook',
+            })
+          }
+          break
+        }
+
         const subscriptionId = session.subscription as string
         const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId)
         const priceId = stripeSubscription.items.data[0]?.price.id ?? ''

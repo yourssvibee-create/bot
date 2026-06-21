@@ -14,11 +14,11 @@ export async function POST(req: Request) {
     // no body or non-JSON — defaults apply
   }
 
-  if (tier !== 'chad' && tier !== 'gigachad') {
+  if (tier !== 'chad' && tier !== 'gigachad' && tier !== 'lifetime') {
     return Response.json({ error: 'Invalid tier' }, { status: 400 })
   }
 
-  if (billingInterval !== 'monthly' && billingInterval !== 'annual') {
+  if (tier !== 'lifetime' && billingInterval !== 'monthly' && billingInterval !== 'annual') {
     return Response.json({ error: 'Invalid billingInterval' }, { status: 400 })
   }
 
@@ -29,6 +29,41 @@ export async function POST(req: Request) {
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+
+  if (tier === 'lifetime') {
+    const lifetimePriceId = process.env.STRIPE_LIFETIME_PRICE_ID
+    if (!lifetimePriceId) {
+      console.error('STRIPE_LIFETIME_PRICE_ID not configured')
+      return NextResponse.json({ error: 'Lifetime price not configured' }, { status: 500 })
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://ominvo.com'
+
+    try {
+      const session = await stripe.checkout.sessions.create({
+        mode: 'payment',
+        line_items: [{ price: lifetimePriceId, quantity: 1 }],
+        success_url: `${appUrl}/dashboard?upgraded=true`,
+        cancel_url: `${appUrl}/settings`,
+        metadata: {
+          supabase_user_id: ownerCheck.userId,
+          business_id: ownerCheck.businessId,
+          tier: 'lifetime',
+        },
+        allow_promotion_codes: true,
+      })
+
+      if (!session.url) {
+        console.error('Lifetime checkout session created but no URL returned')
+        return NextResponse.json({ error: 'no_session_url' }, { status: 500 })
+      }
+
+      return NextResponse.json({ url: session.url })
+    } catch (err) {
+      console.error('Stripe lifetime checkout session error:', err)
+      return NextResponse.json({ error: 'checkout_failed' }, { status: 500 })
+    }
+  }
 
   const priceIdMap: Record<string, string | undefined> = {
     'chad-monthly': process.env.STRIPE_CHAD_PRICE_ID,
