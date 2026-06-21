@@ -53,7 +53,7 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
       { name: 'Google reviews', noob: true, chad: true, gigachad: true },
       { name: 'Facebook reviews', noob: false, chad: 'Coming soon', gigachad: 'Coming soon' },
       { name: 'Trustpilot reviews', noob: false, chad: 'Coming soon', gigachad: 'Coming soon' },
-      { name: 'Review generation (QR + SMS)', noob: false, chad: false, gigachad: true },
+      { name: 'Review generation (QR + SMS · coming soon)', noob: false, chad: false, gigachad: true },
     ],
   },
   {
@@ -359,7 +359,12 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
                 ].map(f => (
                   <li key={f} className="flex items-start gap-3">
                     <span className="text-[#F5B84B]/70 text-sm mt-0.5">✓</span>
-                    <span className="text-gray-300 text-sm leading-relaxed">{f}</span>
+                    <span className="text-gray-300 text-sm leading-relaxed">
+                      {f}
+                      {f === 'Review generation (QR + SMS)' && (
+                        <span className="ml-2 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-white/10 text-white/50 align-middle">Coming soon</span>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>

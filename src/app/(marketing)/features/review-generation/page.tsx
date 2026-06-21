@@ -225,7 +225,12 @@ export default function ReviewGenerationPage() {
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <Check className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-sm text-gray-300 leading-relaxed">{item}</span>
+                    <span className="text-sm text-gray-300 leading-relaxed">
+                      {item}
+                      {item === 'Plus pre-filled SMS templates to send after each appointment' && (
+                        <span className="ml-2 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-white/10 text-white/50 align-middle">Coming soon</span>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>
