@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 22, 2026',
+    day: 'Day 57',
+    title: 'Lifetime Deal launched',
+    changes: [
+      'New lifetime tier added — $79 one-time payment, 50 AI replies/month, 1 location, Google only',
+      'Stripe one-time checkout + webhook handler — tier set to lifetime on payment confirmation',
+      '/lifetime landing page live — hero, what\'s included, why capped, what\'s not included, FAQ',
+      'Lifetime Deal added to site nav (desktop + mobile)',
+      'Settings page: lifetime buyers see dedicated plan card with upgrade-to-Chad modal',
+      '50 AI replies/month cap enforced server-side in draft-reply route',
+    ],
+  },
+  {
     date: 'June 21, 2026',
     day: 'Day 56',
     title: 'SMS features marked Coming Soon',
