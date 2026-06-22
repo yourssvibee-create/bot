@@ -19,6 +19,17 @@ type Entry = {
 const ENTRIES: Entry[] = [
   {
     date: 'June 22, 2026',
+    day: 'Day 58',
+    title: 'Globe toggle + lifetime E2E verified',
+    changes: [
+      'Billing toggle on /pricing and Settings replaced with animated 3D globe — rolls between Monthly and Annual with gold dust particles and Save 20% badge on annual',
+      'GlobeToggle is a shared React component used in all 3 billing toggle locations (pricing page, Settings upgrade section, lifetime → Chad upgrade modal)',
+      'Full E2E test of lifetime deal flow completed — Stripe $79 checkout, webhook tier flip to lifetime, Settings plan card, and lifetime → Chad upgrade all verified clean in production',
+      'GBP profile activated ahead of July 9 API eligibility window — photos, opening date, and business post added',
+    ],
+  },
+  {
+    date: 'June 22, 2026',
     day: 'Day 57',
     title: 'Lifetime Deal launched',
     changes: [
