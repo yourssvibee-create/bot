@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2, Lock, Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import GlobeToggle from '@/components/ui/GlobeToggle'
 
 type BusinessType = 'salon' | 'restaurant' | 'gym' | 'dentist' | 'other'
 type SubscriptionTier = 'noob' | 'chad' | 'gigachad' | 'lifetime'
@@ -893,37 +894,7 @@ export default function SettingsClient({
           <div className="mt-6">
             {/* Billing interval toggle */}
             <div className="flex justify-start mb-5">
-              <div className="inline-flex items-center bg-[#161616] border border-white/[0.12] rounded-full p-1">
-                <button
-                  onClick={() => setBillingInterval('monthly')}
-                  className={
-                    billingInterval === 'monthly'
-                      ? 'bg-[#F5B84B] text-black font-semibold rounded-full px-5 py-1.5 text-sm'
-                      : 'text-gray-400 px-5 py-1.5 text-sm hover:text-white transition-colors rounded-full'
-                  }
-                >
-                  Monthly
-                </button>
-                <button
-                  onClick={() => setBillingInterval('annual')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-sm ${
-                    billingInterval === 'annual'
-                      ? 'bg-[#F5B84B] text-black font-semibold'
-                      : 'text-gray-400 hover:text-white transition-colors'
-                  }`}
-                >
-                  Annual
-                  <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                      billingInterval === 'annual'
-                        ? 'bg-black/20 text-black'
-                        : 'bg-[#F5B84B]/15 text-[#F5B84B] border border-[#F5B84B]/30'
-                    }`}
-                  >
-                    Save 20%
-                  </span>
-                </button>
-              </div>
+              <GlobeToggle value={billingInterval} onChange={setBillingInterval} />
             </div>
 
             {/* Upgrade cards */}
@@ -1254,37 +1225,7 @@ export default function SettingsClient({
               Your lifetime access ends permanently when you upgrade. You&apos;ll be charged on the schedule you choose below.
             </p>
             <div className="flex justify-start mb-5">
-              <div className="inline-flex items-center bg-[#0A0A0A] border border-white/[0.12] rounded-full p-1">
-                <button
-                  onClick={() => setBillingInterval('monthly')}
-                  className={
-                    billingInterval === 'monthly'
-                      ? 'bg-[#F5B84B] text-black font-semibold rounded-full px-5 py-1.5 text-sm'
-                      : 'text-gray-400 px-5 py-1.5 text-sm hover:text-white transition-colors rounded-full'
-                  }
-                >
-                  Monthly
-                </button>
-                <button
-                  onClick={() => setBillingInterval('annual')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-sm ${
-                    billingInterval === 'annual'
-                      ? 'bg-[#F5B84B] text-black font-semibold'
-                      : 'text-gray-400 hover:text-white transition-colors'
-                  }`}
-                >
-                  Annual
-                  <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                      billingInterval === 'annual'
-                        ? 'bg-black/20 text-black'
-                        : 'bg-[#F5B84B]/15 text-[#F5B84B] border border-[#F5B84B]/30'
-                    }`}
-                  >
-                    Save 20%
-                  </span>
-                </button>
-              </div>
+              <GlobeToggle value={billingInterval} onChange={setBillingInterval} />
             </div>
             <p className="text-gray-500 text-sm mb-6">
               {billingInterval === 'annual' ? '$24/mo — billed $288/yr' : '$30/mo — billed monthly'}

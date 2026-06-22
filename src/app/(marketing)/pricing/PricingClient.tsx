@@ -3,6 +3,7 @@
 import { useState, Fragment } from 'react'
 import Link from 'next/link'
 import { ChevronDown, Shield, Lock, Clock, Heart } from 'lucide-react'
+import GlobeToggle from '@/components/ui/GlobeToggle'
 
 type Tier = 'noob' | 'chad' | 'gigachad'
 type BillingInterval = 'monthly' | 'annual'
@@ -169,37 +170,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
 
           {/* Billing interval toggle */}
           <div className="flex justify-center mb-10">
-            <div className="inline-flex items-center bg-[#161616] border border-white/[0.12] rounded-full p-1">
-              <button
-                onClick={() => setBillingInterval('monthly')}
-                className={
-                  billingInterval === 'monthly'
-                    ? 'bg-[#F5B84B] text-black font-semibold rounded-full px-5 py-1.5 text-sm'
-                    : 'text-gray-400 px-5 py-1.5 text-sm hover:text-white transition-colors rounded-full'
-                }
-              >
-                Monthly
-              </button>
-              <button
-                onClick={() => setBillingInterval('annual')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-5 py-1.5 text-sm ${
-                  billingInterval === 'annual'
-                    ? 'bg-[#F5B84B] text-black font-semibold'
-                    : 'text-gray-400 hover:text-white transition-colors'
-                }`}
-              >
-                Annual
-                <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                    billingInterval === 'annual'
-                      ? 'bg-black/20 text-black'
-                      : 'bg-[#F5B84B]/15 text-[#F5B84B] border border-[#F5B84B]/30'
-                  }`}
-                >
-                  Save 20%
-                </span>
-              </button>
-            </div>
+            <GlobeToggle value={billingInterval} onChange={setBillingInterval} />
           </div>
 
           {/* Cards grid */}
