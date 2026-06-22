@@ -4,7 +4,7 @@ import SiteFooter from '@/components/home/SiteFooter'
 import LifetimeClient from './LifetimeClient'
 
 // FLIP TO false ON JULY 23 LAUNCH DAY
-const PRE_LAUNCH = false
+const PRE_LAUNCH = true
 
 export const metadata: Metadata = {
   title: 'Ominvo Lifetime Deal — AI Review Management, No Monthly Fees',
