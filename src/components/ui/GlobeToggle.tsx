@@ -67,7 +67,7 @@ export default function GlobeToggle({ value, onChange }: GlobeToggleProps) {
     onChange(next)
   }
 
-  const tx = value === 'annual' ? 38 : -38
+  const tx = value === 'annual' ? 58 : -58
   const isAnnual = value === 'annual'
 
   const labelStyle = (active: boolean): React.CSSProperties => ({
@@ -86,21 +86,24 @@ export default function GlobeToggle({ value, onChange }: GlobeToggleProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       {/* Toggle row */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, position: 'relative' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, position: 'relative' }}>
 
         <button onClick={() => handleClick('monthly')} style={labelStyle(!isAnnual)}>
           Monthly
         </button>
 
-        {/* Globe — translation layer */}
-        <div style={{
-          position: 'relative',
-          flexShrink: 0,
-          width: 20,
-          height: 20,
-          transform: `translateX(${tx}px)`,
-          transition: 'transform 600ms cubic-bezier(0.34,1.18,0.64,1)',
-        }}>
+        {/* Zero-width anchor — globe floats absolutely, takes no flex space */}
+        <div style={{ position: 'relative', width: 0, height: 20, flexShrink: 0 }}>
+          {/* Globe — translation layer */}
+          <div style={{
+            position: 'absolute',
+            left: -10,
+            top: 0,
+            width: 20,
+            height: 20,
+            transform: `translateX(${tx}px)`,
+            transition: 'transform 600ms cubic-bezier(0.34,1.18,0.64,1)',
+          }}>
           {/* Globe — rotation + drop-shadow layer */}
           <div style={{
             width: '100%',
@@ -180,6 +183,7 @@ export default function GlobeToggle({ value, onChange }: GlobeToggleProps) {
               } as React.CSSProperties}
             />
           ))}
+          </div>
         </div>
 
         <button onClick={() => handleClick('annual')} style={labelStyle(isAnnual)}>
