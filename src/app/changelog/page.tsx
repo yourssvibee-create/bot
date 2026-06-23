@@ -18,6 +18,16 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 23, 2026',
+    day: 'Day 59',
+    title: 'Loading skeletons on dashboard, reviews, and settings',
+    changes: [
+      'Dashboard, reviews, and settings now show a skeleton while data loads — matches each page\'s layout to prevent content shift on hydration.',
+      'One shared pattern across all three: bg-white/[0.06] placeholder blocks with animate-pulse, no JavaScript, no external library.',
+      'Settings skeleton is tier-agnostic (generic card placeholders) to avoid flashing the wrong tier\'s UI before the real page loads.',
+    ],
+  },
+  {
     date: 'June 22, 2026',
     day: 'Day 58',
     title: 'Globe toggle + lifetime E2E verified',
