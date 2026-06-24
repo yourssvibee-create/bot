@@ -42,3 +42,6 @@ next-env.d.ts
 
 tsc-errors.txt
 .vercel
+
+# Sentry Config File
+.env.sentry-build-plugin
