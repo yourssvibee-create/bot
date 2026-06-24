@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 24, 2026',
+    day: 'Day 60',
+    title: 'Error monitoring + health check',
+    changes: [
+      'Sentry installed across client, server, and edge runtimes',
+      '10% trace sampling, PII disabled, DSN in env vars',
+      'Branded global-error.tsx — navy background, gold CTA, "Something went wrong" message',
+      '/api/health endpoint checks Supabase, Stripe, and Anthropic',
+      'Returns 200 ok / 503 degraded with per-service breakdown',
+      'UptimeRobot now monitors /api/health every 5 minutes',
+    ],
+  },
+  {
     date: 'June 23, 2026',
     day: 'Day 59',
     title: 'Loading skeletons on dashboard, reviews, and settings',
