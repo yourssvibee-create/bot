@@ -299,7 +299,11 @@ export default function SettingsClient({
     try {
       const res = await fetch('/api/create-portal-session', { method: 'POST' })
       const data = await res.json()
-      if (data.url) window.location.href = data.url
+      if (!res.ok || !data.url) {
+        setManagingBilling(false)
+        return
+      }
+      window.location.href = data.url
     } catch {
       setManagingBilling(false)
     }
