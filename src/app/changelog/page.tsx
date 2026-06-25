@@ -18,6 +18,20 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 25, 2026',
+    day: 'Day 61',
+    title: 'Auto-rollback with shallow + deep health checks',
+    changes: [
+      'GitHub Actions cron polls /api/ping every 5 minutes',
+      '3-layer confirmation: T+0, T+5min, T+6min — only rolls back if all 3 fail',
+      'Calls Vercel API to roll back to previous READY deployment',
+      'Opens a GitHub issue on every rollback with per-check status codes',
+      '/api/ping — shallow health check, drives rollback (Next.js alive only)',
+      '/api/health — deep health check, drives alerts only (Supabase + Stripe + Anthropic)',
+      'Two-tier separation eliminates rollback misfires from 3rd-party outages',
+    ],
+  },
+  {
     date: 'June 24, 2026',
     day: 'Day 60',
     title: 'Error monitoring + health check',
