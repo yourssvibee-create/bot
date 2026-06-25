@@ -1,15 +1,48 @@
 name: Auto-Rollback on Health Check Failure
 
 on:
-  repository_dispatch:
-    types: [health-check-failed]
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
 
 jobs:
-  rollback:
+  check-and-rollback:
     runs-on: ubuntu-latest
     steps:
+      - name: Check 1 — initial health check
+        id: check1
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/health)
+          echo "Check 1 HTTP status: $STATUS"
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
+
+      - name: Wait 5 minutes before check 2
+        if: steps.check1.outputs.status == '503'
+        run: sleep 300
+
+      - name: Check 2 — confirm after 5 minutes
+        id: check2
+        if: steps.check1.outputs.status == '503'
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/health)
+          echo "Check 2 HTTP status: $STATUS"
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
+
+      - name: Wait 1 minute before check 3
+        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503'
+        run: sleep 60
+
+      - name: Check 3 — final confirmation
+        id: check3
+        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503'
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/health)
+          echo "Check 3 HTTP status: $STATUS"
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
+
       - name: Get previous READY deployment
         id: get-deployment
+        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503' && steps.check3.outputs.status == '503'
         run: |
           RESPONSE=$(curl -s \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
@@ -19,6 +52,7 @@ jobs:
           echo "deployment_id=$PREV_ID" >> $GITHUB_OUTPUT
 
       - name: Rollback to previous deployment
+        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503' && steps.check3.outputs.status == '503'
         run: |
           curl -s -X POST \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
@@ -26,7 +60,8 @@ jobs:
             "https://api.vercel.com/v9/projects/ominvo/rollback/${{ steps.get-deployment.outputs.deployment_id }}"
           echo "Rollback triggered to ${{ steps.get-deployment.outputs.deployment_id }}"
 
-      - name: Notify via GitHub issue
+      - name: Create GitHub issue on rollback
+        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503' && steps.check3.outputs.status == '503'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -34,7 +69,7 @@ jobs:
             github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: '🚨 Auto-rollback triggered — health check failed',
-              body: `Auto-rollback fired at ${new Date().toISOString()}.\n\nRolled back to deployment: ${{ steps.get-deployment.outputs.deployment_id }}\n\nCheck Sentry for the root cause.`,
+              title: '🚨 Auto-rollback triggered — 3 consecutive 503 health checks',
+              body: `Auto-rollback fired at ${new Date().toISOString()}.\n\nAll 3 health checks returned 503 (T+0, T+5min, T+6min).\n\nRolled back to deployment: ${{ steps.get-deployment.outputs.deployment_id }}\n\nCheck Sentry for the root cause.`,
               labels: ['incident']
             })
