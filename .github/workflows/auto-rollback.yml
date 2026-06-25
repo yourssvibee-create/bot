@@ -1,4 +1,4 @@
-name: Auto-Rollback on Health Check Failure
+name: Auto-Rollback on App Failure
 
 on:
   schedule:
@@ -9,40 +9,40 @@ jobs:
   check-and-rollback:
     runs-on: ubuntu-latest
     steps:
-      - name: Check 1 — initial health check
+      - name: Check 1 — initial ping
         id: check1
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/health)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/ping)
           echo "Check 1 HTTP status: $STATUS"
           echo "status=$STATUS" >> $GITHUB_OUTPUT
 
       - name: Wait 5 minutes before check 2
-        if: steps.check1.outputs.status == '503'
+        if: steps.check1.outputs.status != '200'
         run: sleep 300
 
       - name: Check 2 — confirm after 5 minutes
         id: check2
-        if: steps.check1.outputs.status == '503'
+        if: steps.check1.outputs.status != '200'
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/health)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/ping)
           echo "Check 2 HTTP status: $STATUS"
           echo "status=$STATUS" >> $GITHUB_OUTPUT
 
       - name: Wait 1 minute before check 3
-        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503'
+        if: steps.check1.outputs.status != '200' && steps.check2.outputs.status != '200'
         run: sleep 60
 
       - name: Check 3 — final confirmation
         id: check3
-        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503'
+        if: steps.check1.outputs.status != '200' && steps.check2.outputs.status != '200'
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/health)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 https://ominvo.com/api/ping)
           echo "Check 3 HTTP status: $STATUS"
           echo "status=$STATUS" >> $GITHUB_OUTPUT
 
       - name: Get previous READY deployment
         id: get-deployment
-        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503' && steps.check3.outputs.status == '503'
+        if: steps.check1.outputs.status != '200' && steps.check2.outputs.status != '200' && steps.check3.outputs.status != '200'
         run: |
           RESPONSE=$(curl -s \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
@@ -52,7 +52,7 @@ jobs:
           echo "deployment_id=$PREV_ID" >> $GITHUB_OUTPUT
 
       - name: Rollback to previous deployment
-        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503' && steps.check3.outputs.status == '503'
+        if: steps.check1.outputs.status != '200' && steps.check2.outputs.status != '200' && steps.check3.outputs.status != '200'
         run: |
           curl -s -X POST \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
@@ -61,7 +61,7 @@ jobs:
           echo "Rollback triggered to ${{ steps.get-deployment.outputs.deployment_id }}"
 
       - name: Create GitHub issue on rollback
-        if: steps.check1.outputs.status == '503' && steps.check2.outputs.status == '503' && steps.check3.outputs.status == '503'
+        if: steps.check1.outputs.status != '200' && steps.check2.outputs.status != '200' && steps.check3.outputs.status != '200'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -69,7 +69,7 @@ jobs:
             github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: '🚨 Auto-rollback triggered — 3 consecutive 503 health checks',
-              body: `Auto-rollback fired at ${new Date().toISOString()}.\n\nAll 3 health checks returned 503 (T+0, T+5min, T+6min).\n\nRolled back to deployment: ${{ steps.get-deployment.outputs.deployment_id }}\n\nCheck Sentry for the root cause.`,
+              title: '🚨 Auto-rollback triggered — /api/ping failed 3 consecutive checks',
+              body: `Auto-rollback fired at ${new Date().toISOString()}.\n\nCheck 1: ${{ steps.check1.outputs.status }}\nCheck 2: ${{ steps.check2.outputs.status }}\nCheck 3: ${{ steps.check3.outputs.status }}\n\nRolled back to deployment: ${{ steps.get-deployment.outputs.deployment_id }}\n\nThis means our Next.js app was failing — not a third-party outage. Check Sentry immediately for the root cause.`,
               labels: ['incident']
             })
