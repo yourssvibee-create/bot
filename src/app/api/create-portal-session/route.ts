@@ -22,7 +22,14 @@ export async function POST() {
   }
 
   if (!businessRow.stripe_customer_id) {
-    return NextResponse.json({ error: 'no_customer' }, { status: 400 })
+    return NextResponse.json(
+      {
+        error: 'no_billing_account',
+        message: 'No billing account on file. This usually means your account was upgraded manually. Contact support to set up billing.',
+        retryable: false,
+      },
+      { status: 400 }
+    )
   }
 
   if (businessRow.subscription_tier === 'noob') {

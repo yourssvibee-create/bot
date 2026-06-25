@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2, Lock, Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import GlobeToggle from '@/components/ui/GlobeToggle'
+import ServiceOutageBanner from '@/components/ui/ServiceOutageBanner'
 
 type BusinessType = 'salon' | 'restaurant' | 'gym' | 'dentist' | 'other'
 type SubscriptionTier = 'noob' | 'chad' | 'gigachad' | 'lifetime'
@@ -108,6 +109,7 @@ export default function SettingsClient({
   const router = useRouter()
   const searchParams = useSearchParams()
   const [managingBilling, setManagingBilling] = useState(false)
+  const [billingError, setBillingError] = useState<string | null>(null)
   const [showUpgradedBanner, setShowUpgradedBanner] = useState(false)
   const [billingInterval, setBillingInterval] = useState<'monthly' | 'annual'>('annual')
   const [loadingTier, setLoadingTier] = useState<'chad' | 'gigachad' | null>(null)
@@ -295,16 +297,19 @@ export default function SettingsClient({
   }
 
   async function handleManageBilling() {
+    setBillingError(null)
     setManagingBilling(true)
     try {
       const res = await fetch('/api/create-portal-session', { method: 'POST' })
       const data = await res.json()
       if (!res.ok || !data.url) {
+        setBillingError(data.message || 'Something went wrong. Please try again.')
         setManagingBilling(false)
         return
       }
       window.location.href = data.url
     } catch {
+      setBillingError('Something went wrong. Please try again.')
       setManagingBilling(false)
     }
   }
@@ -855,6 +860,11 @@ export default function SettingsClient({
           >
             {managingBilling ? 'Redirecting...' : 'Manage billing'}
           </button>
+        )}
+        {billingError && (
+          <div className="mt-3">
+            <ServiceOutageBanner message={billingError} onDismiss={() => setBillingError(null)} />
+          </div>
         )}
         {!isOwner && (
           <p className="text-gray-500 text-sm mt-4">Billing is managed by the business owner.</p>
