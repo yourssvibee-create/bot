@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Inbox, Lock, Loader2, Check } from 'lucide-react'
 import { formatTimeAgo } from '@/components/dashboard/StatsBar'
 import type { Review } from '@/types/reviews'
+import ServiceOutageBanner from '@/components/ui/ServiceOutageBanner'
 
 type FilterType = 'all' | 'needs-reply' | 'replied'
 
@@ -99,6 +100,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
   const [postedReplyIds, setPostedReplyIds] = useState<Set<number>>(new Set())
   const [copySuccess, setCopySuccess] = useState(false)
   const [replyError, setReplyError] = useState<string | null>(null)
+  const [aiError, setAiError] = useState<string | null>(null)
   const [repliesUsed, setRepliesUsed] = useState(aiRepliesUsed)
   const [showBadOnly, setShowBadOnly] = useState(false)
   const [tone, setTone] = useState<'professional' | 'friendly' | 'apologetic' | 'concise'>('professional')
@@ -134,6 +136,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
   async function handleDraftReply(review: Review) {
     setLoadingReplyId(review.id)
     setReplyError(null)
+    setAiError(null)
     try {
       const res = await fetch('/api/draft-reply', {
         method: 'POST',
@@ -154,13 +157,17 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
         }
       }
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed')
+      if (!res.ok || data.error) {
+        setAiError(data.message || 'AI replies are temporarily unavailable. Try again in a few minutes.')
+        return
+      }
+      setAiError(null)
       setDraftReply(data.reply)
       setAiResponseId(data.id)
       setModalReview(review)
       setRepliesUsed(prev => prev + 1)
     } catch {
-      setReplyError('Failed to generate reply. Please try again.')
+      setAiError('AI replies are temporarily unavailable. Try again in a few minutes.')
     } finally {
       setLoadingReplyId(null)
     }
@@ -549,6 +556,9 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
               {replyError && (
                 <p className="text-red-400 text-xs mt-3">{replyError}</p>
               )}
+            {aiError && (
+              <ServiceOutageBanner message={aiError} onDismiss={() => setAiError(null)} />
+            )}
             </>
           )}
 

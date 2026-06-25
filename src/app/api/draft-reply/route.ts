@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Anthropic from '@anthropic-ai/sdk'
+import Anthropic, { RateLimitError } from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { getBusinessContext } from '@/lib/business'
@@ -177,7 +177,9 @@ HARD RULES:
 - Every word must earn its place`,
     }
     const toneInstruction = toneInstructions[selectedTone]
-    const message = await anthropic.messages.create({
+    let message: Awaited<ReturnType<typeof anthropic.messages.create>>
+    try {
+    message = await anthropic.messages.create({
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 300,
       messages: [{
@@ -212,6 +214,19 @@ Write only the reply text. No quotes. No preamble. No sign-off.
 <review_text>${reviewText}</review_text>`,
       }],
     })
+    } catch (anthropicErr) {
+      console.error('Anthropic API error:', anthropicErr)
+      if (anthropicErr instanceof RateLimitError) {
+        return NextResponse.json(
+          { error: 'ai_rate_limited', message: 'AI is at capacity right now. Try again in a few minutes.', retryable: true },
+          { status: 429 }
+        )
+      }
+      return NextResponse.json(
+        { error: 'ai_unavailable', message: 'AI replies are temporarily unavailable. Try again in a few minutes.', retryable: true },
+        { status: 503 }
+      )
+    }
 
     const reply = message.content[0].type === 'text' ? message.content[0].text : ''
 
@@ -270,6 +285,9 @@ Write only the reply text. No quotes. No preamble. No sign-off.
     return NextResponse.json({ reply, id: insertedRow.id })
   } catch (error) {
     console.error('Draft reply error:', error)
-    return NextResponse.json({ error: 'Failed to generate reply' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'ai_unavailable', message: 'AI replies are temporarily unavailable. Try again in a few minutes.', retryable: true },
+      { status: 503 }
+    )
   }
 }

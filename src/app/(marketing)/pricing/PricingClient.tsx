@@ -4,6 +4,7 @@ import { useState, Fragment } from 'react'
 import Link from 'next/link'
 import { ChevronDown, Shield, Lock, Clock, Heart } from 'lucide-react'
 import GlobeToggle from '@/components/ui/GlobeToggle'
+import ServiceOutageBanner from '@/components/ui/ServiceOutageBanner'
 
 type Tier = 'noob' | 'chad' | 'gigachad'
 type BillingInterval = 'monthly' | 'annual'
@@ -142,7 +143,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
   const [compareOpen, setCompareOpen] = useState(false)
   const [openFAQ, setOpenFAQ] = useState<number | null>(null)
   const [checkoutLoading, setCheckoutLoading] = useState<Tier | null>(null)
-  const [checkoutError, setCheckoutError] = useState<Tier | null>(null)
+  const [checkoutError, setCheckoutError] = useState<string | null>(null)
 
   async function handleCheckout(tier: 'chad' | 'gigachad') {
     setCheckoutLoading(tier)
@@ -154,10 +155,15 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
         body: JSON.stringify({ tier, billingInterval }),
       })
       const data = await res.json()
-      if (!res.ok || !data.url) throw new Error('checkout_failed')
+      if (!res.ok || !data.url) {
+        setCheckoutError(data.message || 'Payment processing is temporarily unavailable. Please try again in a few minutes.')
+        setCheckoutLoading(null)
+        return
+      }
+      setCheckoutError(null)
       window.location.href = data.url
     } catch {
-      setCheckoutError(tier)
+      setCheckoutError('Payment processing is temporarily unavailable. Please try again in a few minutes.')
       setCheckoutLoading(null)
     }
   }
@@ -280,9 +286,6 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
                   >
                     {checkoutLoading === 'chad' ? 'Redirecting…' : 'Get Chad'}
                   </button>
-                  {checkoutError === 'chad' && (
-                    <p className="text-red-400 text-xs mt-2 text-center">Something went wrong. Please try again.</p>
-                  )}
                 </>
               )}
             </div>
@@ -356,13 +359,14 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
                   >
                     {checkoutLoading === 'gigachad' ? 'Redirecting…' : 'Get GigaChad'}
                   </button>
-                  {checkoutError === 'gigachad' && (
-                    <p className="text-red-400 text-xs mt-2 text-center">Something went wrong. Please try again.</p>
-                  )}
                 </>
               )}
             </div>
           </div>
+
+          {checkoutError && (
+            <ServiceOutageBanner message={checkoutError} onDismiss={() => setCheckoutError(null)} />
+          )}
 
           <p className="mt-12 text-center text-gray-600 text-xs px-4">
             All plans include 14-day review history. No setup fees. Cancel any time.

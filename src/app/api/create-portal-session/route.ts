@@ -40,6 +40,9 @@ export async function POST() {
     return NextResponse.json({ url: session.url })
   } catch (err) {
     console.error('Billing portal session error:', err)
-    return NextResponse.json({ error: 'portal_failed' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'payment_unavailable', message: 'Payment processing is temporarily unavailable. Please try again in a few minutes.', retryable: true },
+      { status: 503 }
+    )
   }
 }
