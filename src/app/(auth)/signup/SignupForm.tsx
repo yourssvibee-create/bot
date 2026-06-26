@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import * as Sentry from '@sentry/nextjs'
 
@@ -78,6 +79,12 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
 
     if (authError) {
       setError(authError.message)
+      resetCaptcha()
+      return
+    }
+
+    if (signUpData?.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0) {
+      setError('This email is already registered.')
       resetCaptcha()
       return
     }
@@ -253,6 +260,16 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
           {error && (
             <p role="alert" className="text-red-400 text-sm">
               {error}
+            </p>
+          )}
+          {error === 'This email is already registered.' && (
+            <p className="text-sm text-center">
+              <Link
+                href={redirectTo ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/login'}
+                className="text-ominvo-gold underline hover:text-ominvo-gold/80 transition-colors"
+              >
+                Sign in instead
+              </Link>
             </p>
           )}
 
