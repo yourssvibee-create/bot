@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 26, 2026',
+    day: 'Day 62',
+    title: 'Graceful degradation UI',
+    changes: [
+      'ServiceOutageBanner component — amber, inline, dismissible. Shared across Reviews and Pricing.',
+      '/api/draft-reply now returns structured JSON on failure. RateLimitError → 429 ai_rate_limited. All other errors → 503 ai_unavailable.',
+      '/api/create-checkout-session and /api/create-portal-session catch Stripe failures and return 503 payment_unavailable with consistent shape.',
+      'ReviewsClient and PricingClient surface outage messages inline below the relevant button instead of failing silently.',
+      "Manage Billing button now resets cleanly on API failure instead of locking on 'Redirecting...'.",
+      "Manage Billing distinguishes 'no billing account' (400, admin-upgraded accounts) from 'payment unavailable' (503, Stripe outage). Honest message in each case.",
+    ],
+  },
+  {
     date: 'June 25, 2026',
     day: 'Day 61',
     title: 'Auto-rollback with shallow + deep health checks',
