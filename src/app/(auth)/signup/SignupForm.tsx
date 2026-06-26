@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import { createClient } from '@/lib/supabase/client'
+import * as Sentry from '@sentry/nextjs'
 
 export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter()
@@ -43,7 +44,26 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
 
     setLoading(true)
     const supabase = createClient()
-    const { error: authError } = await supabase.auth.signUp({
+
+    let __precheckAttemptId: string | null = null;
+    try {
+      const __pre = await fetch('/api/signup-precheck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (__pre.ok) {
+        const __preData = await __pre.json();
+        if (__preData?.attemptId) __precheckAttemptId = __preData.attemptId;
+      }
+    } catch (err) {
+      // Silent — must not block real signup
+      if (typeof Sentry !== 'undefined') {
+        Sentry.captureException(err);
+      }
+    }
+
+    const { data: signUpData, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -60,6 +80,20 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
       setError(authError.message)
       resetCaptcha()
       return
+    }
+
+    const __newUserId = signUpData?.user?.id ?? null;
+    if (__precheckAttemptId && __newUserId) {
+      // Fire-and-forget — DO NOT await. Must not delay redirect.
+      fetch('/api/signup-precheck/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ attemptId: __precheckAttemptId, userId: __newUserId }),
+      }).catch((err) => {
+        if (typeof Sentry !== 'undefined') {
+          Sentry.captureException(err);
+        }
+      });
     }
 
     router.push(
