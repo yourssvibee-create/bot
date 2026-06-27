@@ -18,6 +18,21 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 27, 2026',
+    day: 'Day 63',
+    title: 'Signup abuse: soft-warning modal + admin review tab',
+    changes: [
+      '/api/signup-precheck now counts completed signups from the same IP in the last 24h and returns flagged:true when the count hits 5 or more. Threshold is a soft warning, not a block.',
+      '/api/signup-precheck/dismiss accepts flag_dismissed (user clicked Continue anyway) or flag_shown_abandoned (user clicked Cancel) and updates the signup_attempts row.',
+      'SignupWarningModal — shown before supabase.auth.signUp fires when the precheck returns flagged. Same dark UI as the signup form. Two buttons: Continue anyway, Cancel.',
+      'Signup logic refactored into runSignup() helper called from both the normal path and the modal Continue path. Behaviour for non-flagged signups is byte-for-byte identical to Day 62.',
+      'Admin gets a 10th tab — Suspicious Signups. Groups signup_attempts by IP, last 24h, shows email list, abandoned vs continued counts, first/last seen, Mark Reviewed button.',
+      'signup_attempts table gained reviewed (bool, default false), reviewed_at (timestamptz), reviewed_by (uuid → auth.users). Mark Reviewed updates all flagged rows from that IP at once.',
+      'Carryover from Day 62: /api/signup-precheck silent backend logging. Every signup attempt writes IP, email, user_agent to signup_attempts. ADMIN_SIGNUP_BYPASS_IPS env var skips logging for admin IPs. Both calls wrapped in try/catch and fire-and-forget — never block real signup.',
+      'Carryover from Day 62: duplicate-email signup now shows "This email is already registered" with "Sign in instead" link. Detects Supabase anti-enumeration empty-identities signal. signup_attempts row stays as pending (accurate data) instead of misleading completed.',
+    ],
+  },
+  {
     date: 'June 26, 2026',
     day: 'Day 62',
     title: 'Graceful degradation UI',
