@@ -7,6 +7,7 @@ import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import * as Sentry from '@sentry/nextjs'
+import SignupWarningModal from '@/components/auth/SignupWarningModal'
 
 export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter()
@@ -19,11 +20,62 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileInstance | null>(null)
 
+  // Warning modal state
+  const [showWarningModal, setShowWarningModal] = useState(false)
+  const [pendingAttemptId, setPendingAttemptId] = useState<string | null>(null)
+  const [modalLoading, setModalLoading] = useState(false)
+
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''
 
   function resetCaptcha() {
     turnstileRef.current?.reset()
     setCaptchaToken(null)
+  }
+
+  async function runSignup(attemptId: string | null, wasFlagged: boolean) {
+    const supabase = createClient()
+    const { data: signUpData, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        captchaToken: captchaToken!,
+        emailRedirectTo: redirectTo
+          ? `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`
+          : `${window.location.origin}/auth/callback`,
+        data: { business_name: businessName.trim() },
+      },
+    })
+
+    if (authError) {
+      setError(authError.message)
+      resetCaptcha()
+      return false
+    }
+
+    if (signUpData?.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0) {
+      setError('This email is already registered.')
+      resetCaptcha()
+      return false
+    }
+
+    // Flagged rows already have a terminal outcome (flag_dismissed) — skip complete
+    const newUserId = signUpData?.user?.id ?? null
+    if (attemptId && newUserId && !wasFlagged) {
+      fetch('/api/signup-precheck/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ attemptId, userId: newUserId }),
+      }).catch((err) => {
+        if (typeof Sentry !== 'undefined') Sentry.captureException(err)
+      })
+    }
+
+    router.push(
+      redirectTo
+        ? `/check-email?email=${encodeURIComponent(email)}&redirectTo=${encodeURIComponent(redirectTo)}`
+        : `/check-email?email=${encodeURIComponent(email)}`
+    )
+    return true
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -44,70 +96,67 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
     }
 
     setLoading(true)
-    const supabase = createClient()
 
-    let __precheckAttemptId: string | null = null;
+    let precheckAttemptId: string | null = null
+    let flagged = false
     try {
-      const __pre = await fetch('/api/signup-precheck', {
+      const pre = await fetch('/api/signup-precheck', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
-      });
-      if (__pre.ok) {
-        const __preData = await __pre.json();
-        if (__preData?.attemptId) __precheckAttemptId = __preData.attemptId;
+      })
+      if (pre.ok) {
+        const preData = await pre.json()
+        if (preData?.attemptId) precheckAttemptId = preData.attemptId
+        if (preData?.flagged === true) flagged = true
       }
     } catch (err) {
       // Silent — must not block real signup
-      if (typeof Sentry !== 'undefined') {
-        Sentry.captureException(err);
-      }
+      if (typeof Sentry !== 'undefined') Sentry.captureException(err)
     }
 
-    const { data: signUpData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        captchaToken,
-        emailRedirectTo: redirectTo
-            ? `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`
-            : `${window.location.origin}/auth/callback`,
-        data: { business_name: businessName.trim() },
-      },
-    })
-    setLoading(false)
-
-    if (authError) {
-      setError(authError.message)
-      resetCaptcha()
+    if (flagged && precheckAttemptId) {
+      setLoading(false)
+      setPendingAttemptId(precheckAttemptId)
+      setShowWarningModal(true)
       return
     }
 
-    if (signUpData?.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0) {
-      setError('This email is already registered.')
-      resetCaptcha()
-      return
-    }
+    const ok = await runSignup(precheckAttemptId, false)
+    if (!ok) setLoading(false)
+  }
 
-    const __newUserId = signUpData?.user?.id ?? null;
-    if (__precheckAttemptId && __newUserId) {
-      // Fire-and-forget — DO NOT await. Must not delay redirect.
-      fetch('/api/signup-precheck/complete', {
+  async function handleModalContinue() {
+    setModalLoading(true)
+    try {
+      await fetch('/api/signup-precheck/dismiss', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ attemptId: __precheckAttemptId, userId: __newUserId }),
-      }).catch((err) => {
-        if (typeof Sentry !== 'undefined') {
-          Sentry.captureException(err);
-        }
-      });
+        body: JSON.stringify({ attemptId: pendingAttemptId, outcome: 'flag_dismissed' }),
+      })
+    } catch (err) {
+      if (typeof Sentry !== 'undefined') Sentry.captureException(err)
     }
+    setShowWarningModal(false)
+    setModalLoading(false)
+    setLoading(true)
+    const ok = await runSignup(pendingAttemptId, true)
+    if (!ok) setLoading(false)
+  }
 
-    router.push(
-      redirectTo
-        ? `/check-email?email=${encodeURIComponent(email)}&redirectTo=${encodeURIComponent(redirectTo)}`
-        : `/check-email?email=${encodeURIComponent(email)}`
-    )
+  async function handleModalCancel() {
+    try {
+      fetch('/api/signup-precheck/dismiss', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ attemptId: pendingAttemptId, outcome: 'flag_shown_abandoned' }),
+      }).catch(() => {})
+    } catch {
+      // ignore
+    }
+    setShowWarningModal(false)
+    setPendingAttemptId(null)
+    resetCaptcha()
   }
 
   async function handleGoogleSignIn() {
@@ -127,7 +176,15 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
   }
 
   return (
-    <div className="w-full max-w-sm">
+    <>
+      {showWarningModal && (
+        <SignupWarningModal
+          onContinue={handleModalContinue}
+          onCancel={handleModalCancel}
+          loading={modalLoading}
+        />
+      )}
+      <div className="w-full max-w-sm">
       <div className="rounded-xl border border-white/[0.12] bg-[#161616] px-8 py-10">
         <h2 className="font-serif text-2xl font-semibold text-white mb-1">
           Create your account
@@ -295,5 +352,6 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
         </p>
       </div>
     </div>
+    </>
   )
 }
