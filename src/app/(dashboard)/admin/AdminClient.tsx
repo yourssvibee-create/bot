@@ -74,7 +74,7 @@ interface HealthLogsResponse {
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals' | 'suspicious_signups'
 
 type Testimonial = {
   id: string
@@ -98,6 +98,16 @@ type BlockedBusiness = {
   blocked_by_email: string
 }
 
+type SuspiciousGroup = {
+  ip_address: string
+  emails: string[]
+  count: number
+  first_seen: string
+  last_seen: string
+  outcomes: string[]
+  reviewed: boolean
+}
+
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'customers', label: 'Customers' },
@@ -108,6 +118,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'testimonials', label: 'Testimonials' },
   { id: 'blocked', label: 'Blocked' },
   { id: 'appeals', label: 'Appeals' },
+  { id: 'suspicious_signups', label: 'Suspicious Signups' },
 ]
 
 function timeAgo(iso: string): string {
@@ -180,6 +191,12 @@ export default function AdminClient({
   const [decidingAppeal, setDecidingAppeal] = useState(false)
   const [decisionError, setDecisionError] = useState<string | null>(null)
 
+  // Suspicious signups tab
+  const [suspiciousData, setSuspiciousData] = useState<{ groups: SuspiciousGroup[]; fetchedAt: string } | null>(null)
+  const [suspiciousLoading, setSuspiciousLoading] = useState(false)
+  const [suspiciousError, setSuspiciousError] = useState<string | null>(null)
+  const [suspiciousReviewState, setSuspiciousReviewState] = useState<Map<string, RowState>>(new Map())
+
   const userMap = new Map(users.map(u => [u.id, u]))
 
   // Fetch revenue data once when the tab is first opened
@@ -251,6 +268,18 @@ export default function AdminClient({
     loadHealthLogs()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [logsServiceFilter, logsStatusFilter, logsLimit, logsRange])
+
+  // Fetch suspicious signups once when the tab is first opened
+  useEffect(() => {
+    if (activeTab !== 'suspicious_signups' || suspiciousData !== null || suspiciousLoading) return
+    setSuspiciousLoading(true)
+    setSuspiciousError(null)
+    fetch('/api/admin/suspicious-signups')
+      .then(res => res.ok ? res.json() : res.json().then(d => Promise.reject(d.error ?? 'Error')))
+      .then((data: { groups: SuspiciousGroup[]; fetchedAt: string }) => setSuspiciousData(data))
+      .catch(err => setSuspiciousError(typeof err === 'string' ? err : 'Failed to load suspicious signups'))
+      .finally(() => setSuspiciousLoading(false))
+  }, [activeTab, suspiciousData, suspiciousLoading])
 
   // Fetch flagged testimonials once when the tab is first opened (skips if SSR data already loaded)
   useEffect(() => {
@@ -1033,6 +1062,123 @@ export default function AdminClient({
     )
   }
 
+  function renderSuspiciousSignups() {
+    if (suspiciousLoading) {
+      return (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 size={24} className="text-gray-400 animate-spin" />
+        </div>
+      )
+    }
+    if (suspiciousError) {
+      return (
+        <div className="bg-white/5 border border-red-500/20 rounded-2xl p-8 text-center">
+          <XCircle size={20} className="text-red-400 mx-auto mb-2" />
+          <p className="text-red-400 text-sm">{suspiciousError}</p>
+        </div>
+      )
+    }
+    const groups = suspiciousData?.groups ?? []
+    return (
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs uppercase tracking-wide text-gray-500">Flagged IPs — Last 24h</p>
+          <button
+            onClick={() => { setSuspiciousData(null); setSuspiciousError(null) }}
+            className="text-xs text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"
+          >
+            Refresh
+          </button>
+        </div>
+        {groups.length === 0 ? (
+          <p className="text-gray-500 text-sm py-8 text-center">No flagged activity in the last 24 hours.</p>
+        ) : (
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+            {groups.map((group, i) => {
+              const state = suspiciousReviewState.get(group.ip_address) ?? 'idle'
+              const isLast = i === groups.length - 1
+              const abandonedCount = group.outcomes.filter(o => o === 'flag_shown_abandoned').length
+              const dismissedCount = group.outcomes.filter(o => o === 'flag_dismissed').length
+              return (
+                <div
+                  key={group.ip_address}
+                  className={`px-4 py-4 hover:bg-white/[0.03] transition-colors ${isLast ? '' : 'border-b border-white/5'} ${group.reviewed ? 'opacity-50' : ''}`}
+                >
+                  <div className="flex items-start justify-between gap-4 mb-2">
+                    <div className="min-w-0">
+                      <p className="font-mono text-sm text-white">{group.ip_address}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {group.count} flagged event{group.count !== 1 ? 's' : ''} · {abandonedCount} abandoned · {dismissedCount} continued
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      {group.reviewed ? (
+                        <span className="text-xs text-green-400 flex items-center gap-1">
+                          <Check size={12} /> Reviewed
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            onClick={async () => {
+                              setSuspiciousReviewState(m => new Map(m).set(group.ip_address, 'saving'))
+                              const res = await fetch('/api/admin/suspicious-signups/review', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ ip_address: group.ip_address }),
+                              })
+                              if (res.ok) {
+                                setSuspiciousData(prev => prev ? {
+                                  ...prev,
+                                  groups: prev.groups.map(g =>
+                                    g.ip_address === group.ip_address ? { ...g, reviewed: true } : g
+                                  ),
+                                } : prev)
+                                setSuspiciousReviewState(m => new Map(m).set(group.ip_address, 'saved'))
+                                setTimeout(() => setSuspiciousReviewState(m => { const n = new Map(m); n.delete(group.ip_address); return n }), 1500)
+                              } else {
+                                setSuspiciousReviewState(m => new Map(m).set(group.ip_address, 'error'))
+                                setTimeout(() => setSuspiciousReviewState(m => new Map(m).set(group.ip_address, 'idle')), 2500)
+                              }
+                            }}
+                            disabled={state === 'saving'}
+                            className="px-3 py-1.5 text-xs border border-white/20 text-gray-300 font-medium rounded-lg hover:bg-white/5 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            Mark Reviewed
+                          </button>
+                          {state === 'saving' && <Loader2 size={14} className="text-gray-400 animate-spin" />}
+                          {state === 'saved' && <Check size={14} className="text-green-400" />}
+                          {state === 'error' && <XCircle size={14} className="text-red-400" />}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {group.emails.slice(0, 5).map(email => (
+                      <span key={email} className="font-mono text-xs bg-white/5 border border-white/10 rounded px-2 py-0.5 text-gray-400">
+                        {email}
+                      </span>
+                    ))}
+                    {group.emails.length > 5 && (
+                      <span className="text-xs text-gray-600 px-2 py-0.5">+{group.emails.length - 5} more</span>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-600">
+                    First seen {timeAgo(group.first_seen)} · Last seen {timeAgo(group.last_seen)}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        )}
+        {suspiciousData && (
+          <p className="text-xs text-gray-600 mt-3">
+            Fetched {timeAgo(suspiciousData.fetchedAt)} · {groups.length} IP{groups.length !== 1 ? 's' : ''} with flagged activity
+          </p>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div>
       <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
@@ -1250,6 +1396,7 @@ export default function AdminClient({
           </section>
         </div>
       )}
+      {activeTab === 'suspicious_signups' && renderSuspiciousSignups()}
       {activeTab === 'appeals' && (
         <div>
           {appealModal && (
