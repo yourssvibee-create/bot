@@ -29,6 +29,6 @@ export const BLOCK_REASON_TEMPLATES: { label: string; text: string }[] = [
   },
   {
     label: 'Rate limit abuse',
-    text: 'Your account has been terminated for excessive automated traffic to our AI reply service. Our systems flagged unusually high request volumes from your network — beyond what any single small business legitimately needs. This violates Section 7 (Acceptable Use) of our Terms of Service. Per Section 14, this termination is for cause and no refund will be issued. If this was a mistake — for example, an office sharing one connection across multiple accounts — submit an appeal within 30 days using the link in your suspension email.',
+    text: 'Your account has been terminated for excessive automated traffic to our AI reply service, in violation of Section 7 (Acceptable Use) of our Terms. Per Section 14, this termination is for cause and no refund will be issued. If you share an office connection across multiple accounts and this was a false positive, submit an appeal within 30 days using the link in your suspension email.',
   },
 ]
