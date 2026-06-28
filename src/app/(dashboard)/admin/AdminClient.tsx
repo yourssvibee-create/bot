@@ -98,7 +98,16 @@ type BlockedBusiness = {
   blocked_by_email: string
 }
 
-type IpAbuseBusiness = { id: string; name: string; hits: number }
+type IpAbuseBusiness = {
+  id: string
+  name: string
+  tier: string
+  account_age_days: number
+  signed_up_from_this_ip: boolean
+  ai_replies_30d: number
+  hits: number
+  risk: 'red' | 'yellow' | 'green'
+}
 type IpAbuseGroup = {
   ip_address: string
   total_hits: number
@@ -106,6 +115,7 @@ type IpAbuseGroup = {
   daily_hits: number
   first_seen: string
   last_seen: string
+  signups_from_ip_24h: number
   businesses: IpAbuseBusiness[]
   reviewed: boolean
 }
@@ -1295,12 +1305,17 @@ export default function AdminClient({
                 <div>
                   <div className="font-mono text-sm text-white">{group.ip_address}</div>
                   <div className="mt-1 text-xs text-white/60">
-                    {group.total_hits} hit{group.total_hits === 1 ? '' : 's'}
+                    {group.total_hits} rate-limit hit{group.total_hits === 1 ? '' : 's'}
                     {' · '}
                     {group.hourly_hits} hourly, {group.daily_hits} daily
                     {' · '}
                     first {timeAgo(group.first_seen)}, last {timeAgo(group.last_seen)}
                   </div>
+                  {group.signups_from_ip_24h > 0 && (
+                    <div className="mt-1 text-xs text-amber-300/80">
+                      ⚠ {group.signups_from_ip_24h} signup{group.signups_from_ip_24h === 1 ? '' : 's'} from this IP in last 24h
+                    </div>
+                  )}
                 </div>
                 <button
                   onClick={() => handleMarkReviewed(group.ip_address)}
@@ -1319,22 +1334,54 @@ export default function AdminClient({
                   <div className="text-xs uppercase tracking-wider text-white/40">Associated businesses</div>
                   {group.businesses.map(biz => {
                     const blockState = ipAbuseBlockState.get(biz.id)
+                    const riskColor =
+                      biz.risk === 'red' ? 'bg-red-500' :
+                      biz.risk === 'green' ? 'bg-emerald-500' :
+                      'bg-amber-400'
+                    const riskTitle =
+                      biz.risk === 'red' ? 'High risk — recommend block' :
+                      biz.risk === 'green' ? 'Low risk — likely legitimate, contact before blocking' :
+                      'Medium risk — review context before deciding'
+                    const tierBadgeColor =
+                      biz.tier === 'gigachad' ? 'bg-[#F5B84B]/15 text-[#F5B84B] border-[#F5B84B]/30' :
+                      biz.tier === 'chad' ? 'bg-blue-500/15 text-blue-300 border-blue-500/30' :
+                      biz.tier === 'lifetime' ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' :
+                      'bg-white/[0.06] text-white/60 border-white/[0.10]'
                     return (
-                      <div key={biz.id} className="flex items-center justify-between rounded border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-                        <div>
-                          <div className="text-sm text-white">{biz.name}</div>
-                          <div className="text-xs text-white/40">{biz.hits} hit{biz.hits === 1 ? '' : 's'} · {biz.id.slice(0, 8)}…</div>
+                      <div key={biz.id} className="rounded border border-white/[0.06] bg-white/[0.02] px-3 py-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span
+                                className={`inline-block h-2.5 w-2.5 rounded-full ${riskColor}`}
+                                title={riskTitle}
+                              />
+                              <div className="text-sm text-white">{biz.name}</div>
+                              <span className={`inline-block rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${tierBadgeColor}`}>
+                                {biz.tier}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 text-xs text-white/50">
+                              Signed up {biz.account_age_days === 0 ? 'today' : `${biz.account_age_days} day${biz.account_age_days === 1 ? '' : 's'} ago`}
+                              {biz.signed_up_from_this_ip && (
+                                <span className="text-amber-300/80"> · from this IP</span>
+                              )}
+                            </div>
+                            <div className="mt-0.5 text-xs text-white/50">
+                              {biz.ai_replies_30d} AI repl{biz.ai_replies_30d === 1 ? 'y' : 'ies'} (last 30d) · {biz.hits} rate-limit hit{biz.hits === 1 ? '' : 's'}
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => handleBlock(biz.id, biz.name)}
+                            disabled={blockState === 'loading' || blockState === 'success'}
+                            className="shrink-0 rounded border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {blockState === 'loading' ? 'Blocking…' :
+                             blockState === 'success' ? 'Blocked ✓' :
+                             blockState === 'error' ? 'Retry block' :
+                             'Block business'}
+                          </button>
                         </div>
-                        <button
-                          onClick={() => handleBlock(biz.id, biz.name)}
-                          disabled={blockState === 'loading' || blockState === 'success'}
-                          className="rounded border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {blockState === 'loading' ? 'Blocking…' :
-                           blockState === 'success' ? 'Blocked ✓' :
-                           blockState === 'error' ? 'Retry block' :
-                           'Block business'}
-                        </button>
                       </div>
                     )
                   })}

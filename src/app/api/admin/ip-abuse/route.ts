@@ -3,6 +3,8 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 const ADMIN_EMAIL = 'nishantaduttaa@gmail.com'
 
+type Risk = 'red' | 'yellow' | 'green'
+
 type RawEvent = {
   id: string
   ip_address: string
@@ -10,10 +12,19 @@ type RawEvent = {
   attempted_at: string
   limit_type: 'hourly' | 'daily'
   reviewed: boolean
-  businesses: { id: string; name: string } | null
+  businesses: { id: string; name: string; subscription_tier: string; created_at: string } | null
 }
 
-type BusinessSummary = { id: string; name: string; hits: number }
+type BusinessSummary = {
+  id: string
+  name: string
+  tier: string
+  account_age_days: number
+  signed_up_from_this_ip: boolean
+  ai_replies_30d: number
+  hits: number
+  risk: Risk
+}
 
 type IpAbuseGroup = {
   ip_address: string
@@ -22,8 +33,19 @@ type IpAbuseGroup = {
   daily_hits: number
   first_seen: string
   last_seen: string
+  signups_from_ip_24h: number
   businesses: BusinessSummary[]
   reviewed: boolean
+}
+
+function computeRisk(tier: string, ageDays: number, signedUpFromIp: boolean): Risk {
+  if (tier === 'noob' && (signedUpFromIp || ageDays < 7)) return 'red'
+  if (
+    (tier === 'chad' || tier === 'gigachad' || tier === 'lifetime') &&
+    ageDays >= 30 &&
+    !signedUpFromIp
+  ) return 'green'
+  return 'yellow'
 }
 
 export async function GET() {
@@ -34,24 +56,79 @@ export async function GET() {
   }
 
   const service = createServiceClient()
-  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
 
-  const { data, error } = await service
+  const { data: rawData, error: eventsError } = await service
     .from('ip_rate_limit_events')
-    .select('id, ip_address, business_id, attempted_at, limit_type, reviewed, businesses(id, name)')
-    .gte('attempted_at', since)
+    .select('id, ip_address, business_id, attempted_at, limit_type, reviewed, businesses(id, name, subscription_tier, created_at)')
+    .gte('attempted_at', sevenDaysAgo)
     .order('attempted_at', { ascending: false })
 
-  if (error) {
-    return NextResponse.json({ error: 'fetch_failed' }, { status: 500 })
+  if (eventsError) {
+    return NextResponse.json({ error: 'events_fetch_failed' }, { status: 500 })
   }
 
-  const events = (data ?? []) as unknown as RawEvent[]
+  const events = (rawData ?? []) as unknown as RawEvent[]
 
-  const map = new Map<string, { group: IpAbuseGroup; bizMap: Map<string, BusinessSummary> }>()
+  // Collect unique IPs and business_ids for fan-out queries
+  const uniqueIps = Array.from(new Set(events.map(e => e.ip_address)))
+  const uniqueBizIds = Array.from(new Set(events.map(e => e.business_id).filter((id): id is string => !!id)))
+
+  // 1. Total completed signups per IP, last 24h
+  const signupCountsByIp = new Map<string, number>()
+  // 2. Set of "this business signed up from this IP" pairs (any time, not just 24h)
+  const signedUpFromIpPairs = new Set<string>() // key = `${ip}::${business_id}`
+
+  if (uniqueIps.length > 0) {
+    const { data: signupRows, error: signupErr } = await service
+      .from('signup_attempts')
+      .select('ip_address, business_id, attempted_at, outcome')
+      .in('ip_address', uniqueIps)
+      .eq('outcome', 'completed')
+
+    if (!signupErr && signupRows) {
+      for (const row of signupRows) {
+        // For "signed up from this IP" — match any completed signup of this business from this IP, ever
+        if (row.business_id) {
+          signedUpFromIpPairs.add(`${row.ip_address}::${row.business_id}`)
+        }
+        // For "X signups from this IP, last 24h"
+        if (row.attempted_at >= twentyFourHoursAgo) {
+          signupCountsByIp.set(row.ip_address, (signupCountsByIp.get(row.ip_address) ?? 0) + 1)
+        }
+      }
+    }
+  }
+
+  // 3. AI replies in last 30d per business
+  const repliesCountByBiz = new Map<string, number>()
+
+  if (uniqueBizIds.length > 0) {
+    const { data: replyRows, error: replyErr } = await service
+      .from('ai_responses')
+      .select('business_id')
+      .in('business_id', uniqueBizIds)
+      .gte('created_at', thirtyDaysAgo)
+
+    if (!replyErr && replyRows) {
+      for (const row of replyRows) {
+        if (row.business_id) {
+          repliesCountByBiz.set(row.business_id, (repliesCountByBiz.get(row.business_id) ?? 0) + 1)
+        }
+      }
+    }
+  }
+
+  // Group events by IP, aggregate business hits
+  const ipMap = new Map<string, {
+    group: Omit<IpAbuseGroup, 'businesses'>
+    bizHits: Map<string, { name: string; tier: string; createdAt: string; hits: number }>
+  }>()
 
   for (const ev of events) {
-    let entry = map.get(ev.ip_address)
+    let entry = ipMap.get(ev.ip_address)
     if (!entry) {
       entry = {
         group: {
@@ -61,12 +138,12 @@ export async function GET() {
           daily_hits: 0,
           first_seen: ev.attempted_at,
           last_seen: ev.attempted_at,
-          businesses: [],
+          signups_from_ip_24h: signupCountsByIp.get(ev.ip_address) ?? 0,
           reviewed: true,
         },
-        bizMap: new Map(),
+        bizHits: new Map(),
       }
-      map.set(ev.ip_address, entry)
+      ipMap.set(ev.ip_address, entry)
     }
     const g = entry.group
     g.total_hits++
@@ -77,22 +154,41 @@ export async function GET() {
     if (!ev.reviewed) g.reviewed = false
 
     if (ev.business_id) {
-      const existing = entry.bizMap.get(ev.business_id)
+      const biz = ev.businesses
+      const existing = entry.bizHits.get(ev.business_id)
       if (existing) {
         existing.hits++
       } else {
-        entry.bizMap.set(ev.business_id, {
-          id: ev.business_id,
-          name: ev.businesses?.name ?? 'Unknown',
+        entry.bizHits.set(ev.business_id, {
+          name: biz?.name ?? 'Unknown',
+          tier: biz?.subscription_tier ?? 'unknown',
+          createdAt: biz?.created_at ?? new Date().toISOString(),
           hits: 1,
         })
       }
     }
   }
 
-  const groups: IpAbuseGroup[] = Array.from(map.values())
-    .map(e => ({ ...e.group, businesses: Array.from(e.bizMap.values()).sort((a, b) => b.hits - a.hits) }))
-    .sort((a, b) => b.total_hits - a.total_hits)
+  // Build final response
+  const now = Date.now()
+  const groups: IpAbuseGroup[] = Array.from(ipMap.entries()).map(([ip, entry]) => {
+    const businesses: BusinessSummary[] = Array.from(entry.bizHits.entries()).map(([bizId, b]) => {
+      const ageDays = Math.floor((now - new Date(b.createdAt).getTime()) / (1000 * 60 * 60 * 24))
+      const signedUp = signedUpFromIpPairs.has(`${ip}::${bizId}`)
+      return {
+        id: bizId,
+        name: b.name,
+        tier: b.tier,
+        account_age_days: ageDays,
+        signed_up_from_this_ip: signedUp,
+        ai_replies_30d: repliesCountByBiz.get(bizId) ?? 0,
+        hits: b.hits,
+        risk: computeRisk(b.tier, ageDays, signedUp),
+      }
+    }).sort((a, b) => b.hits - a.hits)
+
+    return { ...entry.group, businesses }
+  }).sort((a, b) => b.total_hits - a.total_hits)
 
   return NextResponse.json({ groups, fetchedAt: new Date().toISOString() })
 }
