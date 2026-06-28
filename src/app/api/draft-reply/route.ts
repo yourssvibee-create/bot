@@ -17,6 +17,9 @@ const RATE_LIMIT_MESSAGES: Record<string, string> = {
   gigachad: 'Daily limit reached. This catches automation — if you\'re hitting it legitimately, email support@ominvo.com and we\'ll raise your cap.',
 }
 
+const IP_HOURLY_LIMIT = 150
+const IP_DAILY_LIMIT = 800
+
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -39,6 +42,61 @@ export async function POST(request: NextRequest) {
   }
 
   const tier = businessRow.subscription_tier as string
+
+  // Per-IP rate limit (defense-in-depth across accounts behind one IP)
+  const forwarded = request.headers.get('x-forwarded-for')
+  const clientIp =
+    (forwarded ? forwarded.split(',')[0].trim() : null) ||
+    request.headers.get('x-real-ip') ||
+    'unknown'
+
+  if (clientIp !== 'unknown') {
+    const ipServiceClient = createServiceClient()
+    const nowUtcForIp = new Date()
+    const todayUtcForIp = nowUtcForIp.toISOString().slice(0, 10)
+    const currentHourForIp = nowUtcForIp.getUTCHours()
+
+    const { data: ipUsageRow, error: ipUsageError } = await ipServiceClient
+      .from('ip_usage')
+      .select('hourly_count, daily_count, hour_bucket')
+      .eq('ip_address', clientIp)
+      .eq('date', todayUtcForIp)
+      .maybeSingle()
+
+    if (ipUsageError) {
+      console.error('Failed to read ip_usage (fail open):', ipUsageError)
+    } else {
+      const isNewHourIp = !ipUsageRow || ipUsageRow.hour_bucket !== currentHourForIp
+      const ipHourly = isNewHourIp ? 0 : (ipUsageRow?.hourly_count ?? 0)
+      const ipDaily = ipUsageRow?.daily_count ?? 0
+
+      if (ipDaily >= IP_DAILY_LIMIT) {
+        await ipServiceClient.from('ip_rate_limit_events').insert({
+          ip_address: clientIp,
+          business_id: ctx.businessId,
+          limit_type: 'daily',
+        })
+        console.warn(`IP daily limit hit: ${clientIp} (daily=${ipDaily})`)
+        return NextResponse.json(
+          { error: 'ip_rate_limit', message: 'Too many requests from your network today. Try again tomorrow.' },
+          { status: 429 }
+        )
+      }
+
+      if (ipHourly >= IP_HOURLY_LIMIT) {
+        await ipServiceClient.from('ip_rate_limit_events').insert({
+          ip_address: clientIp,
+          business_id: ctx.businessId,
+          limit_type: 'hourly',
+        })
+        console.warn(`IP hourly limit hit: ${clientIp} (hourly=${ipHourly})`)
+        return NextResponse.json(
+          { error: 'ip_rate_limit', message: 'Too many requests from your network. Try again in an hour.' },
+          { status: 429 }
+        )
+      }
+    }
+  }
 
   // Noob monthly cap — unchanged
   if (tier === 'noob') {
@@ -279,6 +337,38 @@ Write only the reply text. No quotes. No preamble. No sign-off.
             updated_at: new Date().toISOString(),
           },
           { onConflict: 'business_id,date' }
+        )
+    }
+
+    // Increment ip_usage AFTER successful Claude call
+    if (clientIp !== 'unknown') {
+      const nowUtcForIpIncr = new Date()
+      const todayUtc = nowUtcForIpIncr.toISOString().slice(0, 10)
+      const currentHour = nowUtcForIpIncr.getUTCHours()
+      const ipUsageServiceClient = createServiceClient()
+      const { data: existingIpRow } = await ipUsageServiceClient
+        .from('ip_usage')
+        .select('hourly_count, daily_count, hour_bucket')
+        .eq('ip_address', clientIp)
+        .eq('date', todayUtc)
+        .maybeSingle()
+
+      const isNewHourIpIncr = !existingIpRow || existingIpRow.hour_bucket !== currentHour
+      const newIpHourly = isNewHourIpIncr ? 1 : (existingIpRow?.hourly_count ?? 0) + 1
+      const newIpDaily = (existingIpRow?.daily_count ?? 0) + 1
+
+      await ipUsageServiceClient
+        .from('ip_usage')
+        .upsert(
+          {
+            ip_address: clientIp,
+            date: todayUtc,
+            hour_bucket: currentHour,
+            hourly_count: newIpHourly,
+            daily_count: newIpDaily,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'ip_address,date' }
         )
     }
 

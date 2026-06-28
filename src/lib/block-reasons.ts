@@ -27,4 +27,8 @@ export const BLOCK_REASON_TEMPLATES: { label: string; text: string }[] = [
     label: 'Manual decision',
     text: 'This account has been terminated following a manual review by our team. The specific reasons are documented internally and were considered before this decision was made. Per Section 14 of our Terms, this termination is final unless overturned through the appeal process. No refund will be issued. You have 30 days from this notice to submit an appeal using the link below.',
   },
+  {
+    label: 'Rate limit abuse',
+    text: 'Your account has been terminated for excessive automated traffic to our AI reply service. Our systems flagged unusually high request volumes from your network — beyond what any single small business legitimately needs. This violates Section 7 (Acceptable Use) of our Terms of Service. Per Section 14, this termination is for cause and no refund will be issued. If this was a mistake — for example, an office sharing one connection across multiple accounts — submit an appeal within 30 days using the link in your suspension email.',
+  },
 ]
