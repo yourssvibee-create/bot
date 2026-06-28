@@ -795,6 +795,39 @@ export default function AdminClient({
 
     return (
       <div>
+        {/* STALE DATA WARNING */}
+        {(() => {
+          const checkedTimes = services
+            .map(s => s.checked_at ? new Date(s.checked_at).getTime() : 0)
+            .filter(t => t > 0)
+          const mostRecent = checkedTimes.length > 0 ? Math.max(...checkedTimes) : null
+          const now = Date.now()
+          const minutesStale = mostRecent ? Math.floor((now - mostRecent) / 60000) : null
+
+          if (mostRecent === null) {
+            return (
+              <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
+                <div className="font-medium">No health check data available</div>
+                <div className="mt-1 text-xs text-red-300/80">
+                  The /api/health endpoint may not be writing to service_health_log. Cards below show fallback values, not real status.
+                </div>
+              </div>
+            )
+          }
+
+          if (minutesStale !== null && minutesStale > 15) {
+            return (
+              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-300">
+                <div className="font-medium">Health checks have not run in {minutesStale} minutes</div>
+                <div className="mt-1 text-xs text-amber-300/80">
+                  Last check: {new Date(mostRecent).toLocaleString()}. Cards below may show stale data.
+                </div>
+              </div>
+            )
+          }
+
+          return null
+        })()}
         {/* OVERALL STATUS BANNER */}
         <div className="flex items-center justify-between mb-5 bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3">
           <div className="flex items-center gap-3">
