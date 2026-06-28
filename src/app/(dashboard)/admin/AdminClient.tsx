@@ -74,7 +74,7 @@ interface HealthLogsResponse {
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals' | 'suspicious_signups'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals' | 'suspicious_signups' | 'ip_abuse'
 
 type Testimonial = {
   id: string
@@ -98,6 +98,18 @@ type BlockedBusiness = {
   blocked_by_email: string
 }
 
+type IpAbuseBusiness = { id: string; name: string; hits: number }
+type IpAbuseGroup = {
+  ip_address: string
+  total_hits: number
+  hourly_hits: number
+  daily_hits: number
+  first_seen: string
+  last_seen: string
+  businesses: IpAbuseBusiness[]
+  reviewed: boolean
+}
+
 type SuspiciousGroup = {
   ip_address: string
   emails: string[]
@@ -119,6 +131,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'blocked', label: 'Blocked' },
   { id: 'appeals', label: 'Appeals' },
   { id: 'suspicious_signups', label: 'Suspicious Signups' },
+  { id: 'ip_abuse', label: 'IP Abuse' },
 ]
 
 function timeAgo(iso: string): string {
@@ -196,6 +209,11 @@ export default function AdminClient({
   const [suspiciousLoading, setSuspiciousLoading] = useState(false)
   const [suspiciousError, setSuspiciousError] = useState<string | null>(null)
   const [suspiciousReviewState, setSuspiciousReviewState] = useState<Map<string, RowState>>(new Map())
+  const [ipAbuseData, setIpAbuseData] = useState<{ groups: IpAbuseGroup[]; fetchedAt: string } | null>(null)
+  const [ipAbuseLoading, setIpAbuseLoading] = useState(false)
+  const [ipAbuseError, setIpAbuseError] = useState<string | null>(null)
+  const [ipAbuseReviewState, setIpAbuseReviewState] = useState<Map<string, 'loading' | 'success' | 'error'>>(new Map())
+  const [ipAbuseBlockState, setIpAbuseBlockState] = useState<Map<string, 'loading' | 'success' | 'error'>>(new Map())
 
   const userMap = new Map(users.map(u => [u.id, u]))
 
@@ -280,6 +298,17 @@ export default function AdminClient({
       .catch(err => setSuspiciousError(typeof err === 'string' ? err : 'Failed to load suspicious signups'))
       .finally(() => setSuspiciousLoading(false))
   }, [activeTab, suspiciousData, suspiciousLoading])
+
+  useEffect(() => {
+    if (activeTab !== 'ip_abuse' || ipAbuseData !== null || ipAbuseLoading) return
+    setIpAbuseLoading(true)
+    setIpAbuseError(null)
+    fetch('/api/admin/ip-abuse')
+      .then(res => res.ok ? res.json() : res.json().then(d => Promise.reject(d.error ?? 'Error')))
+      .then((data: { groups: IpAbuseGroup[]; fetchedAt: string }) => setIpAbuseData(data))
+      .catch(err => setIpAbuseError(typeof err === 'string' ? err : 'Failed to load IP abuse data'))
+      .finally(() => setIpAbuseLoading(false))
+  }, [activeTab, ipAbuseData, ipAbuseLoading])
 
   // Fetch flagged testimonials once when the tab is first opened (skips if SSR data already loaded)
   useEffect(() => {
@@ -1179,6 +1208,145 @@ export default function AdminClient({
     )
   }
 
+  const renderIpAbuse = () => {
+    if (ipAbuseLoading) {
+      return (
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-pulse text-white/60">Loading IP abuse data…</div>
+        </div>
+      )
+    }
+    if (ipAbuseError) {
+      return (
+        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+          {ipAbuseError}
+        </div>
+      )
+    }
+    if (!ipAbuseData || ipAbuseData.groups.length === 0) {
+      return (
+        <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-6 text-white/60">
+          No IP rate limit events in the last 7 days.
+        </div>
+      )
+    }
+
+    const handleMarkReviewed = async (ip: string) => {
+      setIpAbuseReviewState(prev => new Map(prev).set(ip, 'loading'))
+      try {
+        const res = await fetch('/api/admin/ip-abuse/review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ip_address: ip }),
+        })
+        if (!res.ok) throw new Error('Review failed')
+        setIpAbuseReviewState(prev => new Map(prev).set(ip, 'success'))
+        setIpAbuseData(prev => prev ? {
+          ...prev,
+          groups: prev.groups.map(g => g.ip_address === ip ? { ...g, reviewed: true } : g),
+        } : prev)
+      } catch {
+        setIpAbuseReviewState(prev => new Map(prev).set(ip, 'error'))
+      }
+    }
+
+    const handleBlock = async (businessId: string, businessName: string) => {
+      const key = businessId
+      const reasonTemplate = BLOCK_REASON_TEMPLATES.find(t => t.label === 'Rate limit abuse')
+      if (!reasonTemplate) {
+        alert('Rate limit abuse template missing in block-reasons.ts')
+        return
+      }
+      const confirmed = confirm(`Block ${businessName}?\n\nReason: ${reasonTemplate.label}\n\nThis cancels their Stripe subscription and sends a suspension email. Unblock available in the Blocked tab.`)
+      if (!confirmed) return
+
+      setIpAbuseBlockState(prev => new Map(prev).set(key, 'loading'))
+      try {
+        const res = await fetch('/api/admin/block-business', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ business_id: businessId, reason: reasonTemplate.text }),
+        })
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}))
+          throw new Error(errBody.error || 'Block failed')
+        }
+        setIpAbuseBlockState(prev => new Map(prev).set(key, 'success'))
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Block failed'
+        setIpAbuseBlockState(prev => new Map(prev).set(key, 'error'))
+        alert(`Block failed: ${msg}`)
+      }
+    }
+
+    return (
+      <div className="space-y-4">
+        <div className="text-sm text-white/60">
+          {ipAbuseData.groups.length} IP{ipAbuseData.groups.length === 1 ? '' : 's'} hit the rate limit in the last 7 days.
+        </div>
+        {ipAbuseData.groups.map(group => {
+          const reviewState = ipAbuseReviewState.get(group.ip_address)
+          return (
+            <div
+              key={group.ip_address}
+              className={`rounded-lg border border-white/[0.08] bg-white/[0.04] p-5 ${group.reviewed ? 'opacity-50' : ''}`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="font-mono text-sm text-white">{group.ip_address}</div>
+                  <div className="mt-1 text-xs text-white/60">
+                    {group.total_hits} hit{group.total_hits === 1 ? '' : 's'}
+                    {' · '}
+                    {group.hourly_hits} hourly, {group.daily_hits} daily
+                    {' · '}
+                    first {timeAgo(group.first_seen)}, last {timeAgo(group.last_seen)}
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleMarkReviewed(group.ip_address)}
+                  disabled={group.reviewed || reviewState === 'loading'}
+                  className="rounded border border-white/[0.12] px-3 py-1.5 text-xs text-white/80 hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {reviewState === 'loading' ? 'Marking…' :
+                   group.reviewed ? 'Reviewed ✓' :
+                   reviewState === 'error' ? 'Retry' :
+                   'Mark Reviewed'}
+                </button>
+              </div>
+
+              {group.businesses.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <div className="text-xs uppercase tracking-wider text-white/40">Associated businesses</div>
+                  {group.businesses.map(biz => {
+                    const blockState = ipAbuseBlockState.get(biz.id)
+                    return (
+                      <div key={biz.id} className="flex items-center justify-between rounded border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+                        <div>
+                          <div className="text-sm text-white">{biz.name}</div>
+                          <div className="text-xs text-white/40">{biz.hits} hit{biz.hits === 1 ? '' : 's'} · {biz.id.slice(0, 8)}…</div>
+                        </div>
+                        <button
+                          onClick={() => handleBlock(biz.id, biz.name)}
+                          disabled={blockState === 'loading' || blockState === 'success'}
+                          className="rounded border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {blockState === 'loading' ? 'Blocking…' :
+                           blockState === 'success' ? 'Blocked ✓' :
+                           blockState === 'error' ? 'Retry block' :
+                           'Block business'}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
   return (
     <div>
       <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
@@ -1397,6 +1565,7 @@ export default function AdminClient({
         </div>
       )}
       {activeTab === 'suspicious_signups' && renderSuspiciousSignups()}
+      {activeTab === 'ip_abuse' && renderIpAbuse()}
       {activeTab === 'appeals' && (
         <div>
           {appealModal && (
