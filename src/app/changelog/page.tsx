@@ -18,6 +18,19 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 29, 2026',
+    day: 'Day 65',
+    title: 'Health dashboard fix — /api/health restored + stale-data banner',
+    changes: [
+      '/api/health rewritten to check all 4 services with real network calls: Supabase (live query on businesses), Stripe (balance.retrieve), Resend (domains.list), Anthropic (models.list). Previous version dropped Resend entirely and checked Anthropic via env-var presence only.',
+      'Response time measurement restored per service (wall-clock ms from before the call to after).',
+      'Error message capture restored — if a check throws, the error message is stored in the log row alongside status and response_time_ms.',
+      'service_health_log write restored — all 4 result rows inserted after every /api/health call via service-role client. The Day 60 rewrite silently dropped this insert; the table had not received a new row since June 24 (4 days). Root cause: side effect was not carried through during the rewrite.',
+      'Log write is fire-and-forget (try/catch) — if the insert fails, the route still returns real service status to UptimeRobot. Health check must not fail because its own logging is broken.',
+      'Admin Health tab gets a stale-data warning banner. Red banner if service_health_log has no rows at all. Amber banner if the most recent row is older than 15 minutes (3 missed pings). No banner if data is fresh. Banner mounts at the top of the Health tab above the service cards.',
+    ],
+  },
+  {
     date: 'June 28, 2026',
     day: 'Day 64',
     title: 'Per-IP rate limiting + IP Abuse admin tab',
