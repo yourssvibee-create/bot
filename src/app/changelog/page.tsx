@@ -18,6 +18,21 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 28, 2026',
+    day: 'Day 64',
+    title: 'Per-IP rate limiting + IP Abuse admin tab',
+    changes: [
+      'IP rate limit on /api/draft-reply — 150 requests per hour and 800 per day from any single IP, across all accounts behind it. Defense layer above per-business tier caps to catch cross-account abuse from one human running multiple accounts.',
+      'New ip_usage table tracks per-IP counters (RLS-locked to service role, mirrors api_usage shape). Increment runs for all tiers, not just paid.',
+      'New ip_rate_limit_events table logs a row every time the limit fires, with business_id attribution. Indexed on ip_address and attempted_at for fast admin queries.',
+      'IP Abuse admin tab (11th tab) grouped by IP, last 7 days. Per-business rows show traffic-light risk dot (red/yellow/green), tier badge, account age, AI replies in last 30 days, and a "from this IP" tag when the business signed up from the same IP.',
+      'Risk scoring locked server-side as single source of truth — red = Noob + (signed up from this IP OR account younger than 7 days); green = paid tier + account 30+ days + NOT signed up from this IP; yellow = everything else.',
+      'IP group level shows total signups from that IP in last 24h, cross-referencing the Day 63 signup abuse detection. Same IP appearing in both tabs = strongest correlated signal.',
+      'Block button calls existing /api/admin/block-business with new 8th canned reason template "Rate limit abuse" — reuses Day 54 suspension, appeals, and email flow. No parallel block infrastructure.',
+      'Hotfix mid-session — Rate limit abuse template was 535 chars; block-business route validates 5-500. Caught during dogfood, zero DB writes occurred during the failed attempt. Trimmed to 385 chars. Full block flow then verified end-to-end on a test business.',
+    ],
+  },
+  {
     date: 'June 27, 2026',
     day: 'Day 63',
     title: 'Signup abuse: soft-warning modal + admin review tab',
