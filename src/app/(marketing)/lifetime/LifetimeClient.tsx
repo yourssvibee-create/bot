@@ -17,6 +17,20 @@ const GOLD_DIVIDER = (
   </div>
 )
 
+const PRICE_BLOCK = (
+  <div className="text-center mb-8">
+    <p
+      className="font-serif text-5xl sm:text-6xl leading-none mb-2"
+      style={GRADIENT_HEADING}
+    >
+      $79
+    </p>
+    <p className="text-gray-500 text-xs uppercase tracking-[0.15em]">
+      One-time · Yours forever · 50 AI replies/month
+    </p>
+  </div>
+)
+
 export default function LifetimeClient({ preLaunch }: { preLaunch: boolean }) {
   const [loading, setLoading] = useState(false)
   const [billingError, setBillingError] = useState<string | null>(null)
@@ -62,13 +76,14 @@ export default function LifetimeClient({ preLaunch }: { preLaunch: boolean }) {
           <p className="text-gray-400 text-base sm:text-lg max-w-xl mx-auto mb-8">
             One payment. AI-drafted replies to every Google review your business gets. No subscription, no surprises.
           </p>
+          {PRICE_BLOCK}
           <div className="flex flex-col items-center gap-3">
             {preLaunch ? (
               <Link
                 href="/waitlist"
                 className="inline-block bg-[#F5B84B] text-black rounded-full px-8 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
               >
-                Join the waitlist
+                Join the waitlist · Lock in $79
               </Link>
             ) : (
               <button
@@ -244,13 +259,14 @@ export default function LifetimeClient({ preLaunch }: { preLaunch: boolean }) {
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl mb-8" style={GRADIENT_HEADING}>
             Ready to stop paying monthly?
           </h2>
+          {PRICE_BLOCK}
           <div className="flex flex-col items-center gap-3 mb-6">
             {preLaunch ? (
               <Link
                 href="/waitlist"
                 className="inline-block bg-[#F5B84B] text-black rounded-full px-8 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
               >
-                Join the waitlist
+                Join the waitlist · Lock in $79
               </Link>
             ) : (
               <button
