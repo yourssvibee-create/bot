@@ -19,6 +19,18 @@ type Entry = {
 const ENTRIES: Entry[] = [
   {
     date: 'June 29, 2026',
+    day: 'Day 66',
+    title: 'Admin Errors tab (Sentry) + /lifetime price fix',
+    changes: [
+      'Admin Errors tab (12th tab) — Sentry issues with time/level filters, manual refresh, lazy-load on first visit.',
+      'New API route /api/admin/sentry-issues — admin-gated, maps Sentry response to minimal envelope, empty-data-fails-loud banners (green on 0 issues, red on Sentry unreachable).',
+      'Hotfix: Sentry time filter switched from statsPeriod (whitelist-limited to 24h/14d/empty) to age:-{period} query syntax — all 5 dropdown values (1h/24h/7d/14d/30d) work now.',
+      '/lifetime page — $79 price now visible in pre-launch mode via standalone PRICE_BLOCK constant (was hidden inside buy-button label, which is hidden when PRE_LAUNCH=true). Waitlist CTAs gain price anchor: "Join the waitlist · Lock in $79".',
+      'Two informal patterns logged: verify third-party API constraints from docs before spec, and Sentry Internal Integrations have separate Client Secret + Token fields (Token is what API calls need).',
+    ],
+  },
+  {
+    date: 'June 29, 2026',
     day: 'Day 65',
     title: 'Health dashboard fix — /api/health restored + stale-data banner',
     changes: [
