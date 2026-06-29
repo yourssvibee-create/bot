@@ -24,16 +24,15 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url)
-  const statsPeriod = (searchParams.get('statsPeriod') ?? '24h') as '1h' | '24h' | '7d' | '14d' | '30d'
+  const period = (searchParams.get('statsPeriod') ?? '24h') as '1h' | '24h' | '7d' | '14d' | '30d'
   const level = (searchParams.get('level') ?? 'all') as 'error' | 'warning' | 'info' | 'fatal' | 'debug' | 'all'
   const limitRaw = Number(searchParams.get('limit') ?? '25')
   const limit = Math.min(Math.max(1, isNaN(limitRaw) ? 25 : limitRaw), 100)
 
-  let query = 'is:unresolved'
+  let query = `is:unresolved age:-${period}`
   if (level !== 'all') query += ` level:${level}`
 
   const params = new URLSearchParams({
-    statsPeriod,
     environment: 'production',
     query,
     limit: String(limit),
@@ -84,7 +83,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     issues,
     count: issues.length,
-    filters: { statsPeriod, level, environment: 'production', limit },
+    filters: { period, level, environment: 'production', limit },
     fetchedAt: new Date().toISOString(),
   })
 }
