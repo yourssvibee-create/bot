@@ -74,7 +74,7 @@ interface HealthLogsResponse {
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals' | 'suspicious_signups' | 'ip_abuse'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals' | 'suspicious_signups' | 'ip_abuse' | 'errors'
 
 type Testimonial = {
   id: string
@@ -130,6 +130,28 @@ type SuspiciousGroup = {
   reviewed: boolean
 }
 
+type ErrorIssue = {
+  id: string
+  shortId: string
+  title: string
+  culprit: string | null
+  level: string
+  status: string
+  count: string
+  userCount: number
+  firstSeen: string
+  lastSeen: string
+  permalink: string
+  metadataValue: string | null
+  metadataType: string | null
+}
+type ErrorsData = {
+  issues: ErrorIssue[]
+  count: number
+  filters: { statsPeriod: string; level: string; environment: string; limit: number }
+  fetchedAt: string
+}
+
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'customers', label: 'Customers' },
@@ -142,6 +164,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'appeals', label: 'Appeals' },
   { id: 'suspicious_signups', label: 'Suspicious Signups' },
   { id: 'ip_abuse', label: 'IP Abuse' },
+  { id: 'errors', label: 'Errors' },
 ]
 
 function timeAgo(iso: string): string {
@@ -224,8 +247,42 @@ export default function AdminClient({
   const [ipAbuseError, setIpAbuseError] = useState<string | null>(null)
   const [ipAbuseReviewState, setIpAbuseReviewState] = useState<Map<string, 'loading' | 'success' | 'error'>>(new Map())
   const [ipAbuseBlockState, setIpAbuseBlockState] = useState<Map<string, 'loading' | 'success' | 'error'>>(new Map())
+  const [errorsData, setErrorsData] = useState<ErrorsData | null>(null)
+  const [errorsLoading, setErrorsLoading] = useState(false)
+  const [errorsError, setErrorsError] = useState<string | null>(null)
+  const [errorsStatsPeriod, setErrorsStatsPeriod] = useState<'1h' | '24h' | '7d' | '14d' | '30d'>('24h')
+  const [errorsLevel, setErrorsLevel] = useState<'all' | 'error' | 'warning' | 'info' | 'fatal'>('all')
 
   const userMap = new Map(users.map(u => [u.id, u]))
+
+  async function loadErrors() {
+    setErrorsLoading(true)
+    setErrorsError(null)
+    try {
+      const params = new URLSearchParams({
+        statsPeriod: errorsStatsPeriod,
+        level: errorsLevel,
+      })
+      const res = await fetch(`/api/admin/sentry-issues?${params.toString()}`)
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}))
+        throw new Error((json as { error?: string }).error ?? `Failed: ${res.status}`)
+      }
+      const json = await res.json()
+      setErrorsData(json)
+    } catch (e) {
+      setErrorsError(e instanceof Error ? e.message : 'Failed to load Sentry issues')
+    } finally {
+      setErrorsLoading(false)
+    }
+  }
+
+  // Load errors when Errors tab first opened (one-time auto-load)
+  useEffect(() => {
+    if (activeTab !== 'errors' || errorsData !== null || errorsLoading) return
+    loadErrors()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, errorsData, errorsLoading])
 
   // Fetch revenue data once when the tab is first opened
   useEffect(() => {
@@ -1427,6 +1484,124 @@ export default function AdminClient({
     )
   }
 
+  const renderErrors = () => {
+    const levelDotClass = (lvl: string) => {
+      if (lvl === 'fatal') return 'bg-red-500'
+      if (lvl === 'error') return 'bg-red-400'
+      if (lvl === 'warning') return 'bg-amber-400'
+      if (lvl === 'info') return 'bg-blue-400'
+      return 'bg-gray-500'
+    }
+
+    return (
+      <div>
+        {/* Filter row */}
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
+          <div className="flex flex-wrap gap-3 items-center">
+            <select
+              value={errorsStatsPeriod}
+              onChange={e => setErrorsStatsPeriod(e.target.value as '1h' | '24h' | '7d' | '14d' | '30d')}
+              className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors"
+            >
+              <option value="1h">Last 1h</option>
+              <option value="24h">Last 24h</option>
+              <option value="7d">Last 7d</option>
+              <option value="14d">Last 14d</option>
+              <option value="30d">Last 30d</option>
+            </select>
+            <select
+              value={errorsLevel}
+              onChange={e => setErrorsLevel(e.target.value as 'all' | 'error' | 'warning' | 'info' | 'fatal')}
+              className="bg-[#161616] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#F5B84B]/60 focus:outline-none transition-colors"
+            >
+              <option value="all">All levels</option>
+              <option value="fatal">Fatal</option>
+              <option value="error">Error</option>
+              <option value="warning">Warning</option>
+              <option value="info">Info</option>
+            </select>
+          </div>
+          <button
+            onClick={() => loadErrors()}
+            disabled={errorsLoading}
+            className="px-3 py-1.5 text-xs bg-[#F5B84B] text-black font-medium rounded-lg hover:bg-[#F5B84B]/90 transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
+          >
+            {errorsLoading
+              ? <Loader2 size={12} className="animate-spin" />
+              : <RefreshCw size={12} />
+            }
+            Refresh
+          </button>
+        </div>
+
+        {/* Banners */}
+        {errorsError && (
+          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
+            Sentry unreachable: {errorsError}
+          </div>
+        )}
+        {!errorsError && errorsData && errorsData.issues.length === 0 && (
+          <div className="mb-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-300">
+            No errors in this window — Sentry connected, no issues to show
+          </div>
+        )}
+        {!errorsError && !errorsData && !errorsLoading && (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 size={24} className="text-gray-400 animate-spin" />
+          </div>
+        )}
+
+        {/* Issue list */}
+        {errorsData && errorsData.issues.length > 0 && (
+          <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+            {errorsData.issues.map((issue, i) => {
+              const isLast = i === errorsData.issues.length - 1
+              const displayTitle = issue.title || issue.metadataValue || '(unknown error)'
+              return (
+                <div
+                  key={issue.id}
+                  className={`flex items-start gap-3 px-4 py-4 hover:bg-white/[0.03] transition-colors ${isLast ? '' : 'border-b border-white/5'}`}
+                >
+                  <span
+                    className={`mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full ${levelDotClass(issue.level)}`}
+                    title={issue.level}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-white truncate" title={displayTitle}>{displayTitle}</p>
+                    {issue.culprit && (
+                      <p className="text-xs text-gray-500 mt-0.5 truncate font-mono">{issue.culprit}</p>
+                    )}
+                    <p className="text-xs text-gray-600 mt-0.5">Last seen {timeAgo(issue.lastSeen)}</p>
+                  </div>
+                  <div className="flex items-center gap-3 flex-shrink-0">
+                    <span className="text-xs bg-white/5 border border-white/10 rounded px-2 py-0.5 text-gray-400">
+                      {issue.count} events
+                    </span>
+                    <a
+                      href={issue.permalink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-[#F5B84B] hover:text-[#F5B84B]/80 transition-colors"
+                    >
+                      Open ↗
+                    </a>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Footer */}
+        {errorsData && (
+          <p className="text-xs text-gray-600 mt-3">
+            Showing {errorsData.count} unresolved issues · Fetched {timeAgo(errorsData.fetchedAt)}
+          </p>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div>
       <div className="flex border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
@@ -1646,6 +1821,7 @@ export default function AdminClient({
       )}
       {activeTab === 'suspicious_signups' && renderSuspiciousSignups()}
       {activeTab === 'ip_abuse' && renderIpAbuse()}
+      {activeTab === 'errors' && renderErrors()}
       {activeTab === 'appeals' && (
         <div>
           {appealModal && (
