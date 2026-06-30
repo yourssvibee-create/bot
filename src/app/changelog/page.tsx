@@ -18,6 +18,17 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'June 30, 2026',
+    day: 'Day 67',
+    title: 'Errors tab rendering fixes + footer dedup + DKIM 9.7/10',
+    changes: [
+      'Errors tab fix — count display added singular/plural handling (was always showing "events" plural), and lastSeen relative time gained null-fallback to current ISO (was showing "20634d ago" when Sentry returned null lastSeen for freshly-ingested events).',
+      'Test trigger route removed — /api/admin/trigger-test-error was shipped Day 66 to verify the Errors tab data-rendering path against a real Sentry event. Verified clean, test event resolved in Sentry via MCP, route removed.',
+      'SiteFooter cleanup — Privacy Policy and Terms of Service were rendering twice (Legal column + bottom strip). Removed the bottom strip duplicates. Legal column intact.',
+      'Deliverability check — Resend dashboard SPF/DKIM/DMARC all verified green. mail-tester.com score on signup verification email: 9.7/10. SpamAssassin -0.3 on minor content flag, deferred.',
+    ],
+  },
+  {
     date: 'June 29, 2026',
     day: 'Day 66',
     title: 'Admin Errors tab (Sentry) + /lifetime price fix',
