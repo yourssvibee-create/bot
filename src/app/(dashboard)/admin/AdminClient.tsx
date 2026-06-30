@@ -1571,11 +1571,11 @@ export default function AdminClient({
                     {issue.culprit && (
                       <p className="text-xs text-gray-500 mt-0.5 truncate font-mono">{issue.culprit}</p>
                     )}
-                    <p className="text-xs text-gray-600 mt-0.5">Last seen {timeAgo(issue.lastSeen)}</p>
+                    <p className="text-xs text-gray-600 mt-0.5">Last seen {timeAgo(issue.lastSeen || new Date().toISOString())}</p>
                   </div>
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <span className="text-xs bg-white/5 border border-white/10 rounded px-2 py-0.5 text-gray-400">
-                      {issue.count} events
+                      {issue.count} {String(issue.count) === '1' ? 'event' : 'events'}
                     </span>
                     <a
                       href={issue.permalink}
