@@ -18,6 +18,21 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 1, 2026',
+    day: 'Day 68',
+    title: 'Cookie consent banner + preferences modal + Privacy Policy Section 6 rewrite',
+    changes: [
+      'Cookie consent banner — bottom-fixed dark card with brand palette. Three actions (Accept all / Reject all / Manage preferences) shown on first visit; disappears once a choice is stored in localStorage. Fails open on quota or private-mode errors.',
+      'Cookie preferences modal — Essential category always-on (Supabase auth session, Cloudflare Turnstile abuse-check, Stripe checkout). Analytics category toggleable. Body scroll lock, Escape close, backdrop click close.',
+      'Consent state stored in localStorage under cookie_consent_v1 with versioned schema. Adding new categories or processors bumps the schema version and re-prompts — a prior "accept all" does not carry over to categories that did not exist when it was given.',
+      'useConsent() hook + hasConsented(category) check exposed for future gating consumers. No analytics scripts are mounted today; the Analytics toggle stores your choice so it is honoured the moment we add them (Vercel Analytics is the likely first consumer).',
+      'Privacy Policy Section 6 rewritten. Previous copy said "we do not use analytics" (accurate but not future-proof). New copy describes both categories, the localStorage key, and commits to the schema-bump-and-re-prompt behaviour for future changes. Last-updated date bumped to June 30, 2026.',
+      'SiteFooter Policies column gains "Cookie Preferences" entry that reopens the modal from any page. Footer stays server-rendered — a client-only CookiePreferencesButton component was extracted so the parent footer does not need to hydrate.',
+      'ConsentProvider hydrates from localStorage after mount to avoid SSR mismatch; wraps the app in root layout above ServiceWorkerRegister and PWAInstallPrompt.',
+      'Cleanup: deleted the mail-tester test row from signup_attempts (Day 67 DKIM deliverability test residue). Handoff doc referenced a created_at column; actual column is attempted_at — Hard No #71 in action.',
+    ],
+  },
+  {
     date: 'June 30, 2026',
     day: 'Day 67',
     title: 'Errors tab rendering fixes + footer dedup + DKIM 9.7/10',
