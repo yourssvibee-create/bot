@@ -3,6 +3,7 @@ import { Manrope, Fraunces } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
+import ConsentProvider from "@/components/consent/ConsentProvider";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -55,7 +56,9 @@ export default function RootLayout({
       className={`${manrope.variable} ${fraunces.variable} h-full`}
     >
       <body className="min-h-full bg-ominvo-black text-white antialiased font-sans">
-        {children}
+        <ConsentProvider>
+          {children}
+        </ConsentProvider>
         <ServiceWorkerRegister />
         <PWAInstallPrompt />
       </body>

@@ -62,7 +62,13 @@ const sections = [
   },
   {
     title: "6. Cookies and Tracking",
-    body: "We use essential cookies for session authentication (Supabase auth tokens). We do not use advertising or tracking cookies. We do not use Google Analytics or any third-party analytics.",
+    body: "Ominvo uses two categories of cookies and similar local-storage data. You can review and change your choices at any time via the Cookie Preferences link in the footer.",
+    bullets: [
+      "Essential: required for the site to function. Includes Supabase authentication session tokens, Cloudflare Turnstile abuse-check tokens, and Stripe checkout session cookies. These cannot be disabled.",
+      "Analytics: optional. Anonymous usage data that would help us see which pages and features people actually use. Ominvo runs no analytics scripts today — this toggle stores your choice so it is honoured the moment we add them.",
+      "Your choice is stored in your browser's localStorage under the key cookie_consent_v1. No consent data is transmitted to our servers.",
+      "If we add new categories of cookies or new processors (for example, a product analytics tool or a marketing pixel), we will bump the consent schema version and re-prompt you for consent — a prior 'accept all' does not carry over to categories that did not exist when you gave it.",
+    ],
   },
   {
     title: "7. Data Security",
@@ -121,7 +127,7 @@ export default function PrivacyPage() {
           <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Legal</p>
           <h1 className="text-3xl font-semibold text-white mb-2">Privacy Policy</h1>
           <p className="text-gray-500 text-sm mb-12">
-            Effective date: July 1, 2026 &nbsp;·&nbsp; Last updated: July 1, 2026
+            Effective date: July 1, 2026 &nbsp;·&nbsp; Last updated: June 30, 2026
           </p>
 
           <div className="space-y-10">

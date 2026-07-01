@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import CookiePreferencesButton from '@/components/consent/CookiePreferencesButton'
 
 export default function SiteFooter() {
   return (
@@ -72,6 +73,7 @@ export default function SiteFooter() {
             <Link href="/security" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Security</Link>
             <Link href="/acceptable-use" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Acceptable Use</Link>
             <Link href="/legal" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Legal Hub</Link>
+            <CookiePreferencesButton />
           </div>
 
           {/* COLUMN 6 — Company */}
