@@ -20,6 +20,7 @@ import TrustSection from '@/components/home/TrustSection';
 // Testimonials component replaced inline below with beta feedback carousel
 import Pricing from '@/components/home/Pricing';
 import FAQ from '@/components/home/FAQ';
+import FeaturedResources from '@/components/home/FeaturedResources';
 import FloatingReviews from '@/components/home/FloatingReviews';
 import SiteHeader from '@/components/home/SiteHeader';
 import SiteFooter from '@/components/home/SiteFooter';
@@ -508,6 +509,10 @@ export default function Home() {
         <Divider />
 
         <FAQ />
+
+        <Divider />
+
+        <FeaturedResources />
 
         <Divider />
 
