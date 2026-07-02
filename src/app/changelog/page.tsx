@@ -18,6 +18,21 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 2, 2026',
+    day: 'Day 69',
+    title: '/resources hub + Content Library architecture',
+    changes: [
+      'New /resources page mirrors /help structure — hero, category grid, MDX article routes, sitemap coverage',
+      '3 categories: the-basics, damage-control, the-numbers (mirroring HELP_CATEGORIES Record pattern)',
+      '5 MDX article stubs live at /resources/<category>/<slug> — Days 70-74 replace stubs with real content',
+      'FeaturedResources component ships on both /resources (position 3) and homepage (between FAQ and Pricing) — one source of truth',
+      "Homepage tagline: 'Four things about Google reviews we learned the expensive way. If you have a Google profile, one of them pays for itself.'",
+      'Resources link added to SiteHeader primary nav (desktop + mobile) after ROI, and to SiteFooter Column 6 Company below Help center',
+      'Category route at /resources/category/[slug] to avoid Next.js sibling dynamic-segment collision with the flat /resources/[slug] article route',
+      'Post-ship polish: heading split into reverse-pyramid heading+subheading pattern mirroring Pricing typography, and FeaturedResources card className mirrored to Pricing tier card weight so the two sections feel unified',
+    ],
+  },
+  {
     date: 'July 1, 2026',
     day: 'Day 68',
     title: 'Cookie consent banner + preferences modal + Privacy Policy Section 6 rewrite',
