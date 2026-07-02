@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { getAllPostsMeta } from '@/lib/blog'
 import { getAllArticlePaths } from '@/lib/help'
 import { HELP_CATEGORIES, type HelpCategory } from '@/lib/help-types'
+import { getAllResourcesMeta } from '@/lib/resources'
+import { RESOURCE_CATEGORIES, type ResourceCategory } from '@/lib/resources-types'
 
 const SITE_URL = 'https://ominvo.com'
 
@@ -239,5 +241,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }))
 
-  return [...staticPages, ...blogPosts, ...helpStatic, ...helpArticles]
+  // Resources static entries
+  const resourcesStatic: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/resources`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    },
+    ...(Object.keys(RESOURCE_CATEGORIES) as ResourceCategory[]).map(cat => ({
+      url: `${SITE_URL}/resources/category/${cat}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ]
+
+  // Dynamic resource article URLs from MDX files in content/resources/
+  const resourceArticles: MetadataRoute.Sitemap = getAllResourcesMeta().map(article => ({
+    url: `${SITE_URL}/resources/${article.slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly' as const,
+    priority: 0.5,
+  }))
+
+  return [...staticPages, ...blogPosts, ...helpStatic, ...helpArticles, ...resourcesStatic, ...resourceArticles]
 }
