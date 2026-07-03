@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 3, 2026',
+    day: 'Day 70',
+    title: 'First real Content Library article + RelatedReading trailer',
+    changes: [
+      'First real article shipped at /resources/damage-control/fake-review-cost — 1,964 words on what a fake review actually costs a small business and three ways to fight it: flag through Google, reply publicly, escalate legally',
+      'Three external stats sourced from primary documents: Luca 2011 HBS working paper (5-9% revenue-per-star lift), Womply 28% revenue premium for the 4.0-4.5 star bracket (200,000-business study), FTC $51,744-per-violation penalty from the 2024 Rule on the Use of Consumer Reviews and Testimonials',
+      'Way 3 (legal escalation) framed correctly on review — the FTC penalty is leverage against fake-review farms and paid-fake operations, not a personal cause of action an individual sues under; Section 230 handled correctly too',
+      'RelatedReading trailer added to every /resources/[slug] page — up to 3 same-category articles, tops up from featured if the category is sparse, silent if there is nothing to surface',
+      'RelatedReading card weight kept intentionally lighter than the homepage FeaturedResources block — density matches the article context; beefy competes with a 1,964-word read, lighter invites',
+    ],
+  },
+  {
     date: 'July 2, 2026',
     day: 'Day 69',
     title: '/resources hub + Content Library architecture',
