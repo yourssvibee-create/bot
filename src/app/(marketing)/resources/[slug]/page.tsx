@@ -4,6 +4,7 @@ import { MDXRemote } from 'next-mdx-remote/rsc'
 import rehypeHighlight from 'rehype-highlight'
 import SiteHeader from '@/components/home/SiteHeader'
 import SiteFooter from '@/components/home/SiteFooter'
+import RelatedReading from '@/components/resources/RelatedReading'
 import { getResourceBySlug, getAllResourcesMeta } from '@/lib/resources'
 import { RESOURCE_CATEGORIES } from '@/lib/resources-types'
 
@@ -82,6 +83,11 @@ export default async function ResourceArticlePage({ params }: PageProps) {
           />
         </div>
       </article>
+
+      <RelatedReading
+        currentSlug={article.slug}
+        currentCategory={article.category}
+      />
 
       <SiteFooter />
     </div>
