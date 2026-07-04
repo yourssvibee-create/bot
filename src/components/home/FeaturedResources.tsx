@@ -33,9 +33,15 @@ export default function FeaturedResources() {
               href={`/resources/${article.slug}`}
               className="block bg-[#161616] border border-white/[0.08] rounded-2xl p-7 relative hover:border-[#F5B84B]/30 transition-colors group"
             >
-              <span className="inline-block text-[10px] uppercase tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2 py-0.5 rounded-full mb-3">
-                {cat.label}
-              </span>
+              <div className="flex items-center gap-2 mb-3">
+                <span className="inline-block text-[10px] uppercase tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2 py-0.5 rounded-full">
+                  {cat.label}
+                </span>
+                <span className="w-1 h-1 rounded-full bg-gray-600"></span>
+                <span className="text-[10px] text-gray-500 uppercase tracking-wide">
+                  {article.readingTimeText}
+                </span>
+              </div>
               <p className="font-serif text-lg font-semibold text-white group-hover:text-[#F5B84B] transition-colors">
                 {article.title}
               </p>

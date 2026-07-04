@@ -65,9 +65,15 @@ export default function ResourcesIndex({ articleCounts }: Props) {
                   href={`/resources/${article.slug}`}
                   className="block p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#F5B84B]/30 transition-colors group"
                 >
-                  <span className="inline-block text-[10px] uppercase tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2 py-0.5 rounded-full mb-3">
-                    {cat.label}
-                  </span>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="inline-block text-[10px] uppercase tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2 py-0.5 rounded-full">
+                      {cat.label}
+                    </span>
+                    <span className="w-1 h-1 rounded-full bg-gray-600"></span>
+                    <span className="text-[10px] text-gray-500 uppercase tracking-wide">
+                      {article.readingTimeText}
+                    </span>
+                  </div>
                   <p className="text-sm font-medium text-white group-hover:text-[#F5B84B] transition-colors">
                     {article.title}
                   </p>
