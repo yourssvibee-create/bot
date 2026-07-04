@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 4, 2026',
+    day: 'Day 71',
+    title: 'Second Content Library article + reading-time signal on cards',
+    changes: [
+      'Second real article shipped at /resources/the-numbers/how-many-reviews-needed — 1,936 words on why the honest answer to "how many reviews do I need" is not a number. Data-backed framework: match your local competitors, hold recency, defend the star floor.',
+      'Three verified stats from primary sources: BrightLocal Local Consumer Review Survey 2026 (n=1,002 US adults) — 47% of consumers won\'t use a business with fewer than 20 reviews, 74% only care about reviews from the last three months, 68% require four or more stars (up from 55% in 2025). Whitespark 2026 Local Search Ranking Factors — review signals ≈ 20% of Local Pack weight, velocity + recency outweighing raw count.',
+      'Frontmatter aligned mid-session — original title and excerpt promised per-industry breakdowns (salons/restaurants/dental) that the article delivers as a competitor-relative framework instead. Title rewritten to "The framework that beats a flat number," excerpt aligned to the actual thesis.',
+      'Reading-time pill added to all three card variants — RelatedReading, FeaturedResources, and the "More articles" block on ResourcesIndex. Small dot-separator pattern next to the category pill, matching the existing pattern in the article header meta row. article.readingTimeText was already on ResourceArticleMeta so no data plumbing changed — visual-only.',
+      'Card element density principle extended from Day 70 — density inside a card matches the density of the card itself. Beefy homepage cards get the reading-time pill just like the lighter trailer cards do, because it\'s a discreet secondary signal not a competing element.',
+    ],
+  },
+  {
     date: 'July 3, 2026',
     day: 'Day 70',
     title: 'First real Content Library article + RelatedReading trailer',
