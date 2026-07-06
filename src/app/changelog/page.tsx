@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 5, 2026',
+    day: 'Day 72',
+    title: 'Third Content Library article + sticky Article TOC sidebar',
+    changes: [
+      'Third real article shipped at /resources/the-basics/asking-every-customer — 1,985 words on how to ask every customer for a Google review without training your team to memorize a script.',
+      'Three primary-source-verified anchors: BrightLocal Local Consumer Review Survey 2026 (78% asked, 83% of those wrote a review), Google Business Profile Prohibited and Restricted Content policy, and the FTC Consumer Review Rule (16 CFR Part 465).',
+      'Google\'s April 2026 policy update explicitly banned in-store review tablets and staff-name mentions — the article\'s Section 2 carries a hard call-out on the kiosk ban with the "unplug it today" line.',
+      'Sticky Article TOC sidebar shipped on every /resources/[slug] route — H2 anchors with active-state highlight, hidden below lg, retroactively lifting Day 70 and Day 71 articles alongside today\'s ship.',
+      'Content Library sprint is now 3 of 5 real articles live; Days 73-74 remaining (policies-that-work, reputation-math).',
+    ],
+  },
+  {
     date: 'July 4, 2026',
     day: 'Day 71',
     title: 'Second Content Library article + reading-time signal on cards',
