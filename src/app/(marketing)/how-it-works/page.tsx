@@ -3,6 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 import SiteHeader from '@/components/home/SiteHeader'
 import SiteFooter from '@/components/home/SiteFooter'
+import { HowItWorksTOC } from '@/components/how-it-works/HowItWorksTOC'
 
 export const metadata: Metadata = {
   title: 'How It Works — Ominvo',
@@ -15,16 +16,6 @@ const GRADIENT_HEADING = {
   backgroundClip: 'text' as const,
   color: 'transparent' as const,
 }
-
-const NAV_ITEMS = [
-  { id: 'how-it-works',   label: 'How it works' },
-  { id: 'noob',           label: 'Noob — free' },
-  { id: 'chad',           label: 'Chad — $24/mo' },
-  { id: 'gigachad',       label: 'GigaChad — $79/mo' },
-  { id: 'compare',        label: 'Compare all plans' },
-  { id: 'platforms',      label: 'Platforms' },
-  { id: 'get-started',    label: 'Get started' },
-]
 
 export default function HowItWorksPage() {
   return (
@@ -47,30 +38,6 @@ export default function HowItWorksPage() {
       {/* MAIN LAYOUT — sidebar + content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-10 py-10">
         <div className="flex gap-10 items-start">
-
-          {/* SIDEBAR */}
-          <aside className="hidden md:block w-52 flex-shrink-0 sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto">
-            <p className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold mb-3 px-3">On this page</p>
-            <nav className="space-y-0.5">
-              {NAV_ITEMS.map(item => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className="block text-sm px-3 py-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.04] transition-colors"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-            <div className="mt-8 px-3">
-              <Link
-                href="/waitlist"
-                className="block w-full text-center bg-[#F5B84B] text-black rounded-full px-4 py-2 text-xs font-bold hover:bg-[#e5a93b] transition-colors"
-              >
-                Join waitlist
-              </Link>
-            </div>
-          </aside>
 
           {/* CONTENT */}
           <main className="flex-1 min-w-0 space-y-20">
@@ -680,6 +647,8 @@ export default function HowItWorksPage() {
             </section>
 
           </main>
+
+          <HowItWorksTOC />
         </div>
       </div>
 
