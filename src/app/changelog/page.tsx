@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 6, 2026',
+    day: 'Day 73',
+    title: 'Content Library Day 5 — policies that work, plus /how-it-works TOC unification',
+    changes: [
+      'Fourth real Content Library article shipped at /resources/damage-control/policies-that-work — 1,962 words covering Google\'s six prohibited content categories, the Gemini enforcement stack (Google removed 292 million policy-violating reviews in 2025), the appeal path mechanics, and the FTC layer above Google.',
+      'Verify-or-drop upstream discipline held for the third consecutive day. Every stat, quote, and dollar figure cross-checked against primary sources — Google\'s Prohibited & Restricted Content policy page, Google\'s 2025 Trust & Safety Report at blog.google, Google Business Profile appeals documentation, and 16 CFR Part 465 at federalregister.gov — before the CC prompt was written.',
+      'FTC civil penalty confirmed at $53,088 per violation through January 14, 2027. The 2026 annual inflation adjustment was cancelled because the October 2025 government shutdown prevented BLS from publishing the CPI-U data required for the adjustment calculation (OMB Memo M-26-11, April 17, 2026).',
+      'Site-wide TOC unification: /how-it-works moved from left-static TOC to right-sticky active-state TOC matching the Content Library pattern shipped Day 72. Clears the specific inconsistency Day 72 logged for Day 75 polish — paid same-week because I was already in the surface. New src/components/how-it-works/HowItWorksTOC.tsx client component.',
+      'Blog covers the finding from research that reshaped how I think about the enforcement layer: Google says review appeals take up to 5 business days, but practitioners report real-world backlogs of 4 to 6+ weeks. Plan around the reality, not the SLA.',
+    ],
+  },
+  {
     date: 'July 5, 2026',
     day: 'Day 72',
     title: 'Third Content Library article + sticky Article TOC sidebar',
