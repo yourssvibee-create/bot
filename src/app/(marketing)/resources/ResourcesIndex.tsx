@@ -5,8 +5,8 @@ import {
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react'
-import { RESOURCE_CATEGORIES, type ResourceCategory } from '@/lib/resources-types'
-import { getMoreResources } from '@/lib/resources'
+import { RESOURCE_CATEGORIES, type ResourceCategory, type ResourceArticleMeta } from '@/lib/resources-types'
+import { ResourcesFilterChips } from '@/components/resources/ResourcesFilterChips'
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Lightbulb,
@@ -16,11 +16,10 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 type Props = {
   articleCounts: Record<ResourceCategory, number>
+  moreResources: ResourceArticleMeta[]
 }
 
-export default function ResourcesIndex({ articleCounts }: Props) {
-  const moreResources = getMoreResources()
-
+export default function ResourcesIndex({ articleCounts, moreResources }: Props) {
   return (
     <>
       {/* Category grid */}
@@ -56,34 +55,7 @@ export default function ResourcesIndex({ articleCounts }: Props) {
       {moreResources.length > 0 && (
         <section className="max-w-5xl mx-auto px-6 mt-24 mb-24">
           <h2 className="font-serif text-2xl font-medium text-white mb-8">More articles</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {moreResources.map(article => {
-              const cat = RESOURCE_CATEGORIES[article.category]
-              return (
-                <Link
-                  key={`${article.category}/${article.slug}`}
-                  href={`/resources/${article.slug}`}
-                  className="block p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#F5B84B]/30 transition-colors group"
-                >
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="inline-block text-[10px] uppercase tracking-wide text-[#F5B84B] bg-[#F5B84B]/10 border border-[#F5B84B]/20 px-2 py-0.5 rounded-full">
-                      {cat.label}
-                    </span>
-                    <span className="w-1 h-1 rounded-full bg-gray-600"></span>
-                    <span className="text-[10px] text-gray-500 uppercase tracking-wide">
-                      {article.readingTimeText}
-                    </span>
-                  </div>
-                  <p className="text-sm font-medium text-white group-hover:text-[#F5B84B] transition-colors">
-                    {article.title}
-                  </p>
-                  <p className="text-xs text-gray-500 leading-relaxed mt-2 line-clamp-2">
-                    {article.excerpt}
-                  </p>
-                </Link>
-              )
-            })}
-          </div>
+          <ResourcesFilterChips articles={moreResources} />
         </section>
       )}
 

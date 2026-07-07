@@ -3,7 +3,7 @@ import SiteHeader from '@/components/home/SiteHeader'
 import SiteFooter from '@/components/home/SiteFooter'
 import SunEffect from '@/components/home/SunEffect'
 import FeaturedResources from '@/components/home/FeaturedResources'
-import { getResourcesByCategory } from '@/lib/resources'
+import { getResourcesByCategory, getMoreResources } from '@/lib/resources'
 import { RESOURCE_CATEGORIES, type ResourceCategory } from '@/lib/resources-types'
 import ResourcesIndex from './ResourcesIndex'
 
@@ -26,6 +26,8 @@ export default function ResourcesPage() {
     },
     {} as Record<ResourceCategory, number>
   )
+
+  const moreResources = getMoreResources()
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white overflow-hidden">
@@ -54,7 +56,7 @@ export default function ResourcesPage() {
 
       <FeaturedResources />
 
-      <ResourcesIndex articleCounts={articleCounts} />
+      <ResourcesIndex articleCounts={articleCounts} moreResources={moreResources} />
 
       <SiteFooter />
     </div>
