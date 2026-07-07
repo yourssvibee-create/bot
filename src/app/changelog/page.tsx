@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 7, 2026',
+    day: 'Day 74',
+    title: 'Content Library complete — reputation math ships, filter chips added, BrightLocal 4.5-star cliff nearly doubles',
+    changes: [
+      'Shipped fifth and final Content Library article at /resources/the-numbers/reputation-math — 2,020 words on how a one-star rating change translates into revenue for a $500k/year local business. Anchored on Michael Luca\'s HBS Working Paper 12-016 (5-9% revenue per one-star) with primary-source verification of every stat before writing.',
+      'Content Library sprint complete after 5 consecutive days. Five real articles now live across three categories: The Basics, Damage Control, The Numbers.',
+      'Added client-side category filter chips to /resources hub — All + 3 category buttons above the More Articles grid. Gold-pill visual language matching the existing category badges.',
+      'BrightLocal 2026 finding surfaced in today\'s blog: the share of US consumers who only use businesses rated 4.5+ stars jumped from 17% in 2025 to 31% in 2026. Nearly doubled in a single year.',
+      'Verify-or-drop upstream discipline held for the fourth consecutive day. Every stat in today\'s article and blog fetched from primary source in-chat before any code was written.',
+    ],
+  },
+  {
     date: 'July 6, 2026',
     day: 'Day 73',
     title: 'Content Library Day 5 — policies that work, plus /how-it-works TOC unification',
