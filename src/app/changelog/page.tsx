@@ -22,7 +22,7 @@ const ENTRIES: Entry[] = [
     day: 'Day 74',
     title: 'Content Library complete — reputation math ships, filter chips added, BrightLocal 4.5-star cliff nearly doubles',
     changes: [
-      'Shipped fifth and final Content Library article at /resources/the-numbers/reputation-math — 2,020 words on how a one-star rating change translates into revenue for a $500k/year local business. Anchored on Michael Luca\'s HBS Working Paper 12-016 (5-9% revenue per one-star) with primary-source verification of every stat before writing.',
+      'Shipped fifth and final Content Library article at /resources/reputation-math — 2,020 words on how a one-star rating change translates into revenue for a $500k/year local business. Anchored on Michael Luca\'s HBS Working Paper 12-016 (5-9% revenue per one-star) with primary-source verification of every stat before writing.',
       'Content Library sprint complete after 5 consecutive days. Five real articles now live across three categories: The Basics, Damage Control, The Numbers.',
       'Added client-side category filter chips to /resources hub — All + 3 category buttons above the More Articles grid. Gold-pill visual language matching the existing category badges.',
       'BrightLocal 2026 finding surfaced in today\'s blog: the share of US consumers who only use businesses rated 4.5+ stars jumped from 17% in 2025 to 31% in 2026. Nearly doubled in a single year.',
@@ -34,7 +34,7 @@ const ENTRIES: Entry[] = [
     day: 'Day 73',
     title: 'Content Library Day 5 — policies that work, plus /how-it-works TOC unification',
     changes: [
-      'Fourth real Content Library article shipped at /resources/damage-control/policies-that-work — 1,962 words covering Google\'s six prohibited content categories, the Gemini enforcement stack (Google removed 292 million policy-violating reviews in 2025), the appeal path mechanics, and the FTC layer above Google.',
+      'Fourth real Content Library article shipped at /resources/policies-that-work — 1,962 words covering Google\'s six prohibited content categories, the Gemini enforcement stack (Google removed 292 million policy-violating reviews in 2025), the appeal path mechanics, and the FTC layer above Google.',
       'Verify-or-drop upstream discipline held for the third consecutive day. Every stat, quote, and dollar figure cross-checked against primary sources — Google\'s Prohibited & Restricted Content policy page, Google\'s 2025 Trust & Safety Report at blog.google, Google Business Profile appeals documentation, and 16 CFR Part 465 at federalregister.gov — before the CC prompt was written.',
       'FTC civil penalty confirmed at $53,088 per violation through January 14, 2027. The 2026 annual inflation adjustment was cancelled because the October 2025 government shutdown prevented BLS from publishing the CPI-U data required for the adjustment calculation (OMB Memo M-26-11, April 17, 2026).',
       'Site-wide TOC unification: /how-it-works moved from left-static TOC to right-sticky active-state TOC matching the Content Library pattern shipped Day 72. Clears the specific inconsistency Day 72 logged for Day 75 polish — paid same-week because I was already in the surface. New src/components/how-it-works/HowItWorksTOC.tsx client component.',
@@ -46,7 +46,7 @@ const ENTRIES: Entry[] = [
     day: 'Day 72',
     title: 'Third Content Library article + sticky Article TOC sidebar',
     changes: [
-      'Third real article shipped at /resources/the-basics/asking-every-customer — 1,985 words on how to ask every customer for a Google review without training your team to memorize a script.',
+      'Third real article shipped at /resources/asking-every-customer — 1,985 words on how to ask every customer for a Google review without training your team to memorize a script.',
       'Three primary-source-verified anchors: BrightLocal Local Consumer Review Survey 2026 (78% asked, 83% of those wrote a review), Google Business Profile Prohibited and Restricted Content policy, and the FTC Consumer Review Rule (16 CFR Part 465).',
       'Google\'s April 2026 policy update explicitly banned in-store review tablets and staff-name mentions — the article\'s Section 2 carries a hard call-out on the kiosk ban with the "unplug it today" line.',
       'Sticky Article TOC sidebar shipped on every /resources/[slug] route — H2 anchors with active-state highlight, hidden below lg, retroactively lifting Day 70 and Day 71 articles alongside today\'s ship.',
@@ -58,7 +58,7 @@ const ENTRIES: Entry[] = [
     day: 'Day 71',
     title: 'Second Content Library article + reading-time signal on cards',
     changes: [
-      'Second real article shipped at /resources/the-numbers/how-many-reviews-needed — 1,936 words on why the honest answer to "how many reviews do I need" is not a number. Data-backed framework: match your local competitors, hold recency, defend the star floor.',
+      'Second real article shipped at /resources/how-many-reviews-needed — 1,936 words on why the honest answer to "how many reviews do I need" is not a number. Data-backed framework: match your local competitors, hold recency, defend the star floor.',
       'Three verified stats from primary sources: BrightLocal Local Consumer Review Survey 2026 (n=1,002 US adults) — 47% of consumers won\'t use a business with fewer than 20 reviews, 74% only care about reviews from the last three months, 68% require four or more stars (up from 55% in 2025). Whitespark 2026 Local Search Ranking Factors — review signals ≈ 20% of Local Pack weight, velocity + recency outweighing raw count.',
       'Frontmatter aligned mid-session — original title and excerpt promised per-industry breakdowns (salons/restaurants/dental) that the article delivers as a competitor-relative framework instead. Title rewritten to "The framework that beats a flat number," excerpt aligned to the actual thesis.',
       'Reading-time pill added to all three card variants — RelatedReading, FeaturedResources, and the "More articles" block on ResourcesIndex. Small dot-separator pattern next to the category pill, matching the existing pattern in the article header meta row. article.readingTimeText was already on ResourceArticleMeta so no data plumbing changed — visual-only.',
@@ -70,7 +70,7 @@ const ENTRIES: Entry[] = [
     day: 'Day 70',
     title: 'First real Content Library article + RelatedReading trailer',
     changes: [
-      'First real article shipped at /resources/damage-control/fake-review-cost — 1,964 words on what a fake review actually costs a small business and three ways to fight it: flag through Google, reply publicly, escalate legally',
+      'First real article shipped at /resources/fake-review-cost — 1,964 words on what a fake review actually costs a small business and three ways to fight it: flag through Google, reply publicly, escalate legally',
       'Three external stats sourced from primary documents: Luca 2011 HBS working paper (5-9% revenue-per-star lift), Womply 28% revenue premium for the 4.0-4.5 star bracket (200,000-business study), FTC $51,744-per-violation penalty from the 2024 Rule on the Use of Consumer Reviews and Testimonials',
       'Way 3 (legal escalation) framed correctly on review — the FTC penalty is leverage against fake-review farms and paid-fake operations, not a personal cause of action an individual sues under; Section 230 handled correctly too',
       'RelatedReading trailer added to every /resources/[slug] page — up to 3 same-category articles, tops up from featured if the category is sparse, silent if there is nothing to surface',
