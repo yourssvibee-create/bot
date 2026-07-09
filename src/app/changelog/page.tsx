@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 8, 2026',
+    day: 'Day 75',
+    title: 'Hardening headers ship, 26 dead Content Library URLs fixed, verify-before-fix discipline holds twice in one day',
+    changes: [
+      'Shipped four hardening headers site-wide via next.config.ts async headers() — X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy locking camera, microphone, and geolocation. Closes the missing-headers LOW finding from Day 74\'s blackbox security audit.',
+      'Verified the Day 74 audit\'s MEDIUM CORS wildcard finding against production before writing a fix. Turned out to be Vercel\'s CDN default on cached prerendered content — no /api/* endpoint has CORS headers set at all. Not a real vulnerability. No fix needed, no code written.',
+      'Discovered during E2E dogfooding: every /resources/[slug] cross-link across the Content Library had been shipping with the wrong URL shape since Day 70. 26 broken links total — 11 inside the 5 CL articles, 10 in Days 69-74 blog posts, 5 in changelog entry copy. All fixed in one mechanical URL-only rewrite commit.',
+      'E2E-verified all 5 CL article URLs return 200 with the new hardening headers present, blog HTML renders with corrected flat hrefs, and changelog live HTML has zero remaining broken URL shapes.',
+      'Site-wide guard grep confirmed zero remaining /resources/<category>/<slug> shapes across content/ and src/ before committing the link-fix batch.',
+    ],
+  },
+  {
     date: 'July 7, 2026',
     day: 'Day 74',
     title: 'Content Library complete — reputation math ships, filter chips added, BrightLocal 4.5-star cliff nearly doubles',
