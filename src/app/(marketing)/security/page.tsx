@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { Shield, Lock, Server, Eye, Bell, Key } from "lucide-react";
+import { Shield, Lock, Server, Eye, Bell, Key, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Security — Ominvo",
@@ -24,6 +24,26 @@ const sections = [
     icon: Server,
     title: "Your data is isolated from other businesses",
     body: "Ominvo uses Supabase row-level security (RLS) on every table. This means database queries are enforced at the row level — your reviews, AI responses, and account settings are mathematically inaccessible to any other Ominvo user, even in the event of an application-level bug.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Your browser rejects common attack patterns",
+    body: (
+      <>
+        <p className="text-gray-300 text-sm leading-relaxed">
+          Every response Ominvo serves — every page, every API endpoint — carries a set of HTTP security headers that instruct your browser to reject a class of attacks even if we ship a bug that would otherwise expose you. Layered defense: RLS at the database, headers at the browser.
+        </p>
+        <p className="text-gray-300 text-sm leading-relaxed mt-3">
+          Shipped on all routes: <strong>X-Frame-Options: DENY</strong> (nothing embeds Ominvo in an iframe, preventing clickjacking), <strong>X-Content-Type-Options: nosniff</strong> (blocks MIME-type confusion attacks), <strong>Referrer-Policy: strict-origin-when-cross-origin</strong> (limits what external sites learn about which Ominvo pages you visit), and <strong>Permissions-Policy</strong> (denies camera, microphone, and geolocation access — Ominvo has no product feature that needs any of them).
+        </p>
+        <p className="text-gray-300 text-sm leading-relaxed mt-3">
+          We also ship a <strong>Content-Security-Policy</strong> header that constrains what scripts, styles, images, and network calls the browser will honor. It&apos;s currently in report-only mode while we monitor for legitimate origins we may have missed — a defensive rollout pattern so we don&apos;t accidentally break a feature by locking down too aggressively. Once we&apos;re confident the allowlist is complete, we flip it to enforcing mode.
+        </p>
+        <p className="text-gray-300 text-sm leading-relaxed mt-3">
+          You can verify all of this yourself. Open your browser&apos;s developer tools on any Ominvo page — every header named above will be present in the response.
+        </p>
+      </>
+    ),
   },
   {
     icon: Eye,
@@ -77,7 +97,11 @@ export default function SecurityPage() {
                     <Icon className="text-[#F5B84B] shrink-0" size={18} />
                     <h2 className="text-white font-semibold text-base">{section.title}</h2>
                   </div>
-                  <p className="text-gray-300 text-sm leading-relaxed pl-[30px]">{section.body}</p>
+                  {typeof section.body === "string" ? (
+                    <p className="text-gray-300 text-sm leading-relaxed pl-[30px]">{section.body}</p>
+                  ) : (
+                    <div className="pl-[30px]">{section.body}</div>
+                  )}
                 </div>
               );
             })}
