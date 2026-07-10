@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 9, 2026',
+    day: 'Day 76',
+    title: 'Google Business Profile API application submitted at the 60-day mark, CSP shipped report-only, /security updated',
+    changes: [
+      'Submitted the Google Business Profile API access application the exact day the 60-day post-verification eligibility window opened (verified May 10, eligible July 9). Case ID 1-7489000041734.',
+      'Caught a misleading Google Cloud Console verification banner before acting on it — checked Business Profile Manager directly and confirmed the profile\'s core verified status was intact; the banner referred to one incomplete edit (missing phone/hours field), not a verification lapse.',
+      'Nearly recommended disabling the Day 61 auto-rollback workflow after a GitHub Actions failure email, before checking past chats confirmed it was deliberate three-layer design. Today\'s failure was GitHub runner allocation, not workflow logic — no change made.',
+      'Shipped the first Content-Security-Policy header on Ominvo via next.config.ts, in Content-Security-Policy-Report-Only mode — logs violations without enforcing, to be flipped to enforcing after a clean 48-72 hour observation window.',
+      '/security page updated with a new section explaining the shipped hardening headers, including the new report-only CSP.',
+    ],
+  },
+  {
     date: 'July 8, 2026',
     day: 'Day 75',
     title: 'Hardening headers ship, 26 dead Content Library URLs fixed, verify-before-fix discipline holds twice in one day',
