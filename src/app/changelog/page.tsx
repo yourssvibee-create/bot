@@ -18,6 +18,18 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'July 11, 2026',
+    day: 'Day 77',
+    title: 'Audited what I wouldn\'t ship; deferred two hardening items',
+    changes: [
+      'Read-only audit on src/middleware.ts revealed the plan to extend server-side auth redirects was based on a false handoff premise; only /onboarding actually has a client-side-only session check.',
+      'Deferred middleware matcher extension — high-blast-radius file, 32 days to launch, theoretical defense-in-depth win doesn\'t justify regression surface.',
+      'Deferred /api/health enumeration hardening — LOW finding, zero observed abuse in 76 days, reactive fix cheaper than proactive risk.',
+      'Blog post documents the pre-launch risk-taste principle behind both deferrals.',
+      'Content-only day; no application code shipped.',
+    ],
+  },
+  {
     date: 'July 9, 2026',
     day: 'Day 76',
     title: 'Google Business Profile API application submitted at the 60-day mark, CSP shipped report-only, /security updated',
