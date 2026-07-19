@@ -1,4 +1,5 @@
-export function waitlistBetaEmail(name?: string): { subject: string; html: string } {
+export function waitlistBetaEmail(params: { name?: string; position: number; referralCode: string }): { subject: string; html: string } {
+  const { name, position, referralCode } = params
   const subject = "You're in — Ominvo private beta"
   const greeting = name ? `<p style="margin:0 0 16px 0;color:#cccccc;font-size:15px;line-height:1.6;">Hi ${name},</p>` : ''
 
@@ -33,14 +34,28 @@ export function waitlistBetaEmail(name?: string): { subject: string; html: strin
           <tr>
             <td style="background-color:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:32px;">
 
-              <h1 style="margin:0 0 24px 0;color:#FFFFFF;font-family:Georgia,serif;font-size:26px;font-weight:400;letter-spacing:-0.5px;">You're in the beta.</h1>
+              <h1 style="margin:0 0 24px 0;color:#FFFFFF;font-family:Georgia,serif;font-size:26px;font-weight:400;letter-spacing:-0.5px;">You're #${position}. You're in the beta.</h1>
 
               ${greeting}
 
-              <p style="margin:0 0 16px 0;color:#cccccc;font-size:15px;line-height:1.6;">You're one of 20 owners getting early access to Ominvo before public launch. We'll reach out before July 23rd with everything you need to get started.</p>
+              <p style="margin:0 0 16px 0;color:#cccccc;font-size:15px;line-height:1.6;">You're one of 20 owners getting early access to Ominvo on July 23. We'll email you that morning with your setup link.</p>
 
               <p style="margin:0;color:#cccccc;font-size:15px;line-height:1.6;">In the meantime, keep building something great.</p>
 
+            </td>
+          </tr>
+
+          <!-- Referral -->
+          <tr>
+            <td style="padding:32px 0 0 0;">
+              <div style="background-color:#141414;border:1px solid rgba(245,184,75,0.2);border-radius:16px;padding:32px;">
+                <h2 style="margin:0 0 16px 0;color:#F5B84B;font-family:Georgia,serif;font-size:18px;font-weight:400;letter-spacing:-0.3px;">Share this with someone building the same thing.</h2>
+                <p style="margin:0 0 20px 0;color:#cccccc;font-size:14px;line-height:1.6;">If they join through your link, I'll credit you one free month when we launch. No cap. This is how solo founders grow — one honest recommendation at a time.</p>
+                <div style="background-color:#0A0A0A;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:16px;text-align:center;">
+                  <p style="margin:0 0 4px 0;color:#666666;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Your link</p>
+                  <p style="margin:0;color:#F5B84B;font-family:'SF Mono','Monaco','Menlo',monospace;font-size:15px;word-break:break-all;">https://ominvo.com/waitlist?ref=${referralCode}</p>
+                </div>
+              </div>
             </td>
           </tr>
 
