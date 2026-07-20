@@ -1,388 +1,447 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { CheckCircle2, Clock, Star } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { CheckCircle2, Clock, Copy, Check } from 'lucide-react'
 import SunEffect from '@/components/home/SunEffect'
+import CountryCounter from '@/components/waitlist/CountryCounter'
+import HeroVideo from '@/components/waitlist/HeroVideo'
 
 type FormState = 'idle' | 'loading' | 'success_beta' | 'success_launch' | 'already_registered' | 'error'
+type CountryCode = 'US' | 'CA' | 'UK' | 'AU' | 'other'
 
-const BUSINESS_TYPES = [
-  { value: 'salon', label: 'Salon & Barber' },
-  { value: 'restaurant', label: 'Restaurant & Cafe' },
-  { value: 'gym', label: 'Gym & Studio' },
-  { value: 'dentist', label: 'Dental Office' },
-  { value: 'other', label: 'Other' },
-]
+type SuccessData = {
+  cohort: 'beta' | 'launch'
+  position: number
+  referralCode: string
+}
 
-const REFERRAL_SOURCES = [
-  { value: 'instagram', label: 'Instagram' },
-  { value: 'facebook', label: 'Facebook' },
-  { value: 'tiktok', label: 'TikTok' },
-  { value: 'youtube', label: 'YouTube' },
-  { value: 'x', label: 'X (Twitter)' },
-  { value: 'linkedin', label: 'LinkedIn' },
-  { value: 'google', label: 'Google Search' },
-  { value: 'friend', label: 'Friend or Colleague' },
-  { value: 'other', label: 'Other' },
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const REF_RE = /^[0-9A-F]{8}$/i
+
+const COUNTRIES: { code: CountryCode; flag: string; label: string }[] = [
+  { code: 'US', flag: '🇺🇸', label: 'United States' },
+  { code: 'CA', flag: '🇨🇦', label: 'Canada' },
+  { code: 'UK', flag: '🇬🇧', label: 'United Kingdom' },
+  { code: 'AU', flag: '🇦🇺', label: 'Australia' },
+  { code: 'other', flag: '🌍', label: 'Other' },
 ]
 
 export default function WaitlistForm() {
   const [formState, setFormState] = useState<FormState>('idle')
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
-  const [businessName, setBusinessName] = useState('')
-  const [businessType, setBusinessType] = useState('')
-  const [referralSource, setReferralSource] = useState('')
-  const [showBusinessType, setShowBusinessType] = useState(false)
-  const [showReferralSource, setShowReferralSource] = useState(false)
-  const [businessTypeOther, setBusinessTypeOther] = useState('')
-  const [referralSourceOther, setReferralSourceOther] = useState('')
-
-  const businessTypeRef = useRef<HTMLDivElement>(null)
-  const referralSourceRef = useRef<HTMLDivElement>(null)
-
-  const getDropdownStyle = (ref: React.RefObject<HTMLDivElement | null>) => {
-    if (!ref.current) return {}
-    const rect = ref.current.getBoundingClientRect()
-    return {
-      position: 'fixed' as const,
-      top: rect.bottom + 4,
-      left: rect.left,
-      width: rect.width,
-      zIndex: 9999,
-    }
-  }
-
-  const getDropdownStyleUp = (ref: React.RefObject<HTMLDivElement | null>) => {
-    if (!ref.current) return {}
-    const rect = ref.current.getBoundingClientRect()
-    return {
-      position: 'fixed' as const,
-      bottom: window.innerHeight - rect.top + 4,
-      left: rect.left,
-      width: rect.width,
-      zIndex: 9999,
-    }
-  }
+  const [country, setCountry] = useState<CountryCode | ''>('')
+  const [countryOther, setCountryOther] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [successData, setSuccessData] = useState<SuccessData | null>(null)
+  const [ref, setRef] = useState<string | null>(null)
+  const [countryDropdownOpen, setCountryDropdownOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setShowBusinessType(false)
-      setShowReferralSource(false)
+    const params = new URLSearchParams(window.location.search)
+    const rawRef = params.get('ref')
+    if (rawRef && REF_RE.test(rawRef)) {
+      setRef(rawRef.toUpperCase())
     }
-    window.addEventListener('scroll', handleScroll, true)
-    return () => window.removeEventListener('scroll', handleScroll, true)
   }, [])
 
-  const handleSubmit = async () => {
-    if (!email.trim()) return
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setErrorMessage('')
+
+    if (!EMAIL_RE.test(email.trim())) {
+      setErrorMessage('Please enter a valid email address.')
+      setFormState('error')
+      return
+    }
+    if (!name.trim()) {
+      setErrorMessage('Please enter your name.')
+      setFormState('error')
+      return
+    }
+    if (!country) {
+      setErrorMessage('Please select your country.')
+      setFormState('error')
+      return
+    }
+    if (country === 'other' && !countryOther.trim()) {
+      setErrorMessage('Please tell us which country.')
+      setFormState('error')
+      return
+    }
+    if (country === 'other' && countryOther.trim().length > 100) {
+      setErrorMessage('Country name is too long.')
+      setFormState('error')
+      return
+    }
+
     setFormState('loading')
+
     try {
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email,
-          name,
-          business_name: businessName,
-          business_type: businessType,
-          referral_source: referralSource,
-          business_type_other: businessTypeOther.trim() || undefined,
-          referral_source_other: referralSourceOther.trim() || undefined,
+          email: email.trim(),
+          name: name.trim(),
+          country,
+          country_other: country === 'other' ? countryOther.trim() : undefined,
+          ref: ref ?? undefined,
         }),
       })
+
       const data = await res.json()
-      if (data.status === 'already_registered') {
-        setFormState('already_registered')
-      } else if (data.status === 'success' && data.cohort === 'beta') {
+
+      if (res.ok && data.status === 'success' && data.cohort === 'beta') {
+        setSuccessData({ cohort: data.cohort, position: data.position, referralCode: data.referralCode })
         setFormState('success_beta')
-      } else if (data.status === 'success' && data.cohort === 'launch') {
+      } else if (res.ok && data.status === 'success' && data.cohort === 'launch') {
+        setSuccessData({ cohort: data.cohort, position: data.position, referralCode: data.referralCode })
         setFormState('success_launch')
+      } else if (data.status === 'already_registered') {
+        setSuccessData({ cohort: data.cohort, position: data.position, referralCode: data.referralCode })
+        setFormState('already_registered')
+      } else if (res.status >= 400 && res.status < 500) {
+        setErrorMessage(data.error || 'Something went wrong. Please try again.')
+        setFormState('error')
       } else {
+        setErrorMessage('Something went wrong. Please try again.')
         setFormState('error')
       }
     } catch {
+      setErrorMessage('Something went wrong. Please try again.')
       setFormState('error')
     }
   }
 
-  const inputClass =
-    'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#F5B84B]/50 transition-colors'
+  const copyLink = () => {
+    if (!successData) return
+    navigator.clipboard.writeText(`https://ominvo.com/waitlist?ref=${successData.referralCode}`)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center relative overflow-hidden px-4 py-20">
-      {(showBusinessType || showReferralSource) && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => { setShowBusinessType(false); setShowReferralSource(false) }}
-        />
-      )}
+    <main className="relative min-h-screen bg-ominvo-black text-white overflow-x-hidden">
       <SunEffect />
-
-      <div className="relative max-w-md w-full bg-[#161616] border border-white/[0.12] rounded-2xl p-8">
-        <img src="/brand/ominvo-logo-horizontal.svg" alt="Ominvo" className="h-7 mb-6" />
-
-        {/* SUCCESS: BETA */}
-        {formState === 'success_beta' && (
-          <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <CheckCircle2 size={48} className="text-[#F5B84B]" />
-            <h1 className="text-2xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>You&apos;re in the beta.</h1>
-            <p className="text-sm text-gray-400">
-              We&apos;ll reach out before July 23rd with everything you need to get started. Keep
-              building something great.
-            </p>
-            <p className="text-xs text-gray-500">Check your inbox for a confirmation email.</p>
-          </div>
-        )}
-
-        {/* SUCCESS: LAUNCH LIST */}
-        {formState === 'success_launch' && (
-          <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <Clock size={48} className="text-[#F5B84B]" />
-            <h1 className="text-2xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>You&apos;re on the launch list.</h1>
-            <p className="text-sm text-gray-400">
-              The 20 beta spots filled up, but you&apos;re first in line when we open to everyone.
-              We&apos;ll email you before public launch with early access and beta pricing.
-            </p>
-            <p className="text-xs text-gray-500">Follow along as we build:</p>
-            <div className="flex items-center gap-2">
-              {/* X (Twitter) */}
-              <a
-                href="#"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/40 transition-colors"
-                aria-label="X (Twitter)"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.736-8.852L1.254 2.25H8.08l4.259 5.631 5.905-5.631Zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-              {/* LinkedIn */}
-              <a
-                href="#"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/40 transition-colors"
-                aria-label="LinkedIn"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                </svg>
-              </a>
-              {/* Instagram */}
-              <a
-                href="#"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/40 transition-colors"
-                aria-label="Instagram"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
-                </svg>
-              </a>
-              {/* YouTube */}
-              <a
-                href="#"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/40 transition-colors"
-                aria-label="YouTube"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                </svg>
-              </a>
+      <div className="relative z-10">
+        {/* Section 1 — Minimal logo header */}
+        <header className="px-6 py-6 md:px-10 md:py-8">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center">
+              <div className="w-2 h-2 rounded-full bg-[#F5B84B]" />
             </div>
+            <span className="font-serif text-xl">ominvo</span>
           </div>
-        )}
+        </header>
 
-        {/* ALREADY REGISTERED */}
-        {formState === 'already_registered' && (
-          <div className="flex flex-col items-center gap-4 py-4 text-center">
-            <Star size={48} className="text-[#F5B84B]" />
-            <h1 className="text-2xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>You&apos;re already on the list.</h1>
-            <p className="text-sm text-gray-400">
-              We already have your details. We&apos;ll be in touch before launch.
-            </p>
-          </div>
-        )}
-
-        {/* FORM (idle / loading / error) */}
+        {/* Section 2 — Hero + form, or success state */}
         {(formState === 'idle' || formState === 'loading' || formState === 'error') && (
-          <>
-            <div className="mb-6">
-              <span className="inline-block text-xs font-medium text-[#F5B84B] bg-[#F5B84B]/10 rounded-full px-3 py-1 mb-3">
-                Private Beta
+          <section className="max-w-md mx-auto px-6 pt-8 pb-16 md:pb-24">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 mb-6">
+              <span className="text-xs uppercase tracking-widest text-[#F5B84B] font-medium">
+                Private Beta · July 23
               </span>
-              <h1 className="text-2xl font-serif mb-2" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-                Get early access to Ominvo
-              </h1>
-              <p className="text-sm text-gray-400">
-                20 spots for the private beta. Be among the first owners to try it before public
-                launch.
-              </p>
             </div>
 
-            <div className="flex flex-col gap-4">
-              {/* Email */}
+            <h1
+              className="font-serif text-4xl md:text-5xl font-normal leading-tight tracking-tight mb-4"
+              style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
+            >
+              Google reviews, answered in your voice.
+            </h1>
+
+            <p className="text-gray-400 text-base md:text-lg leading-relaxed mb-10">
+              AI drafts every reply in seconds. You approve. It posts. Lock in $30/month for life — 20 spots for the private beta.
+            </p>
+
+            <div className="mb-10">
+              <HeroVideo />
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs text-gray-400 mb-1.5">Email address</label>
+                <label htmlFor="email" className="block text-sm text-gray-300 mb-2">Email address</label>
                 <input
+                  id="email"
                   type="email"
-                  placeholder="your@email.com"
+                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  disabled={formState === 'loading'}
-                  className={inputClass}
+                  placeholder="your@email.com"
+                  className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
                 />
               </div>
 
-              {/* Name */}
               <div>
-                <label className="block text-xs text-gray-400 mb-1.5">
-                  Your name <span className="text-gray-600">optional</span>
-                </label>
+                <label htmlFor="name" className="block text-sm text-gray-300 mb-2">Your name</label>
                 <input
+                  id="name"
                   type="text"
-                  placeholder="Maria"
+                  required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  disabled={formState === 'loading'}
-                  className={inputClass}
+                  placeholder="Maria"
+                  className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
                 />
               </div>
 
-              {/* Business name */}
               <div>
-                <label className="block text-xs text-gray-400 mb-1.5">
-                  Business name <span className="text-gray-600">optional</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Glow Studio"
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  disabled={formState === 'loading'}
-                  className={inputClass}
-                />
-              </div>
-
-              {/* Business type */}
-              <div>
-                <label className="block text-xs text-gray-400 mb-1.5">
-                  Business type <span className="text-gray-600">optional</span>
-                </label>
-                <div className="relative" ref={businessTypeRef}>
+                <label className="block text-sm text-gray-300 mb-2">Country</label>
+                <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setShowBusinessType(!showBusinessType)}
-                    disabled={formState === 'loading'}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-left flex items-center justify-between focus:outline-none focus:border-[#F5B84B]/50 transition-colors disabled:opacity-60"
+                    onClick={() => setCountryDropdownOpen(!countryDropdownOpen)}
+                    className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white text-left flex items-center justify-between focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
                   >
-                    <span className={businessType ? 'text-white' : 'text-gray-500'}>
-                      {businessType
-                        ? BUSINESS_TYPES.find(t => t.value === businessType)?.label
-                        : 'What type of business?'}
-                    </span>
-                    <svg
-                      width="12" height="12" viewBox="0 0 12 12" fill="none"
-                      className={`text-gray-400 transition-transform ${showBusinessType ? 'rotate-180' : ''}`}
-                    >
-                      <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    {country ? (
+                      <span className="flex items-center gap-2">
+                        <span className="text-lg leading-none">{COUNTRIES.find((c) => c.code === country)?.flag}</span>
+                        <span>{COUNTRIES.find((c) => c.code === country)?.label}</span>
+                      </span>
+                    ) : (
+                      <span className="text-gray-500">Where are you based?</span>
+                    )}
+                    <svg className={`w-4 h-4 transition-transform ${countryDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
-                  {showBusinessType && (
-                    <div style={getDropdownStyle(businessTypeRef)} className="bg-[#1a1a1a] border border-white/10 rounded-xl overflow-hidden shadow-xl">
-                      {BUSINESS_TYPES.map((option) => (
+                  {countryDropdownOpen && (
+                    <div className="absolute z-20 top-full mt-2 w-full rounded-lg bg-[#141414] border border-white/10 overflow-hidden shadow-2xl">
+                      {COUNTRIES.map((c) => (
                         <button
-                          key={option.value}
+                          key={c.code}
                           type="button"
-                          onClick={() => { setBusinessType(option.value); setShowBusinessType(false) }}
-                          className="w-full px-4 py-3 text-sm text-left text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
+                          onClick={() => { setCountry(c.code); setCountryDropdownOpen(false) }}
+                          className="w-full px-4 py-3 flex items-center gap-2 text-left hover:bg-white/[0.06] transition-colors"
                         >
-                          {option.label}
+                          <span className="text-lg leading-none">{c.flag}</span>
+                          <span>{c.label}</span>
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
-                {businessType === 'other' && (
-                  <input
-                    type="text"
-                    placeholder="Please describe your business type"
-                    value={businessTypeOther}
-                    onChange={(e) => setBusinessTypeOther(e.target.value.slice(0, 100))}
-                    disabled={formState === 'loading'}
-                    maxLength={100}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#F5B84B]/50 transition-colors mt-2"
-                  />
-                )}
               </div>
 
-              {/* Referral source */}
-              <div>
-                <label className="block text-xs text-gray-400 mb-1.5">
-                  Where did you hear about us? <span className="text-gray-600">optional</span>
-                </label>
-                <div className="relative" ref={referralSourceRef}>
-                  <button
-                    type="button"
-                    onClick={() => setShowReferralSource(!showReferralSource)}
-                    disabled={formState === 'loading'}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-left flex items-center justify-between focus:outline-none focus:border-[#F5B84B]/50 transition-colors disabled:opacity-60"
-                  >
-                    <span className={referralSource ? 'text-white' : 'text-gray-500'}>
-                      {referralSource
-                        ? REFERRAL_SOURCES.find(s => s.value === referralSource)?.label
-                        : 'How did you find us?'}
-                    </span>
-                    <svg
-                      width="12" height="12" viewBox="0 0 12 12" fill="none"
-                      className={`text-gray-400 transition-transform ${showReferralSource ? 'rotate-180' : ''}`}
-                    >
-                      <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                  {showReferralSource && (
-                    <div style={getDropdownStyleUp(referralSourceRef)} className="bg-[#1a1a1a] border border-white/10 rounded-xl overflow-hidden shadow-xl">
-                      {REFERRAL_SOURCES.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => { setReferralSource(option.value); setShowReferralSource(false) }}
-                          className="w-full px-4 py-3 text-sm text-left text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+              {country === 'other' && (
+                <div>
+                  <label htmlFor="countryOther" className="block text-sm text-gray-300 mb-2">Which country?</label>
+                  <input
+                    id="countryOther"
+                    type="text"
+                    required
+                    maxLength={100}
+                    value={countryOther}
+                    onChange={(e) => setCountryOther(e.target.value)}
+                    placeholder="e.g. Germany"
+                    className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
+                  />
                 </div>
-                {referralSource === 'other' && (
-                  <input
-                    type="text"
-                    placeholder="Tell us how you found us"
-                    value={referralSourceOther}
-                    onChange={(e) => setReferralSourceOther(e.target.value.slice(0, 100))}
-                    disabled={formState === 'loading'}
-                    maxLength={100}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#F5B84B]/50 transition-colors mt-2"
-                  />
-                )}
-              </div>
+              )}
 
-              {/* Submit */}
               <button
-                onClick={handleSubmit}
+                type="submit"
                 disabled={formState === 'loading'}
-                className="w-full bg-white text-black rounded-full py-3 font-semibold text-sm hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full px-6 py-4 rounded-lg bg-white text-black font-medium text-base hover:bg-[#F5B84B] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {formState === 'loading' ? 'Joining...' : 'Claim Your Spot'}
+                {formState === 'loading' ? 'Claiming your spot...' : 'Claim Your Spot'}
               </button>
 
+              <p className="text-xs text-gray-500 text-center leading-relaxed pt-2">
+                No credit card. No spam. Cancel anytime.<br />
+                Beta open in US, Canada, UK, and Australia.
+              </p>
+
               {formState === 'error' && (
-                <p className="text-sm text-red-400 text-center">
-                  Something went wrong. Please try again.
-                </p>
+                <p className="text-sm text-red-400 text-center">{errorMessage}</p>
+              )}
+            </form>
+          </section>
+        )}
+
+        {(formState === 'success_beta' || formState === 'success_launch' || formState === 'already_registered') && (
+          <section className="max-w-md mx-auto px-6 pt-8 pb-16 md:pb-24">
+            <div className="mb-6 flex justify-center">
+              {formState === 'success_launch' ? (
+                <div className="w-16 h-16 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 flex items-center justify-center">
+                  <Clock className="w-8 h-8 text-[#F5B84B]" />
+                </div>
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 flex items-center justify-center">
+                  <CheckCircle2 className="w-8 h-8 text-[#F5B84B]" />
+                </div>
               )}
             </div>
-          </>
+
+            <h1
+              className="font-serif text-3xl md:text-4xl font-normal leading-tight tracking-tight mb-4 text-center"
+              style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
+            >
+              {formState === 'success_beta' && successData && (
+                <>You&apos;re #{successData.position}. You&apos;re in the beta.</>
+              )}
+              {formState === 'success_launch' && successData && (
+                <>You&apos;re #{successData.position} on the launch list.</>
+              )}
+              {formState === 'already_registered' && (
+                <>You&apos;re already on the list.</>
+              )}
+            </h1>
+
+            <p className="text-gray-400 text-base leading-relaxed mb-8 text-center">
+              {formState === 'success_beta' && "July 23. First 20 people. Locked at $30/month for life."}
+              {formState === 'success_launch' && country === 'other' && "The private beta is US, Canada, UK, and Australia only. You'll get first access when we open publicly, with the $30/month price still locked for you."}
+              {formState === 'success_launch' && country !== 'other' && "The 20 beta spots filled, but you're first in line when we open publicly. Same $30/month lock-in for launch-list signups."}
+              {formState === 'already_registered' && successData && `You joined earlier. We'll email you before July 23 with your setup link. Your position: #${successData.position}.`}
+            </p>
+
+            <p className="text-gray-400 text-sm leading-relaxed mb-10 text-center">
+              Check your inbox — confirmation email coming in the next 5 minutes. If it&apos;s not there, check spam or email <a href="mailto:hello@ominvo.com" className="text-[#F5B84B] hover:underline">hello@ominvo.com</a>.
+            </p>
+
+            {successData && successData.referralCode && (
+              <div className="rounded-2xl bg-white/[0.04] border border-[#F5B84B]/20 p-6">
+                <h2 className="font-serif text-lg text-[#F5B84B] mb-3">
+                  Share this with someone building the same thing.
+                </h2>
+                <p className="text-gray-400 text-sm leading-relaxed mb-5">
+                  If they join through your link, I&apos;ll credit you one free month when we launch. No cap. This is how solo founders grow — one honest recommendation at a time.
+                </p>
+
+                <div className="rounded-lg bg-black/40 border border-white/10 p-4 mb-4">
+                  <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Your link</p>
+                  <div className="flex items-center gap-2">
+                    <code className="text-[#F5B84B] text-sm font-mono break-all flex-1">
+                      ominvo.com/waitlist?ref={successData.referralCode}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={copyLink}
+                      className="shrink-0 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition-colors text-xs flex items-center gap-1"
+                    >
+                      {copied ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2">
+                  <a
+                    href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Just joined the Ominvo private beta — AI-drafted replies for Google reviews. Locking in $30/mo for life:')}&url=${encodeURIComponent(`https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                  >
+                    X
+                  </a>
+                  <a
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`Just joined the Ominvo private beta — AI-drafted replies for Google reviews. Locking in $30/mo for life: https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                  >
+                    WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
         )}
+
+        {/* Section 3 — Country counter, rendered on all states */}
+        <CountryCounter />
+
+        {/* Section 4 — Stat strip */}
+        <section className="max-w-4xl mx-auto px-6 py-16 border-t border-white/5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+            <div>
+              <p className="font-serif text-4xl md:text-5xl text-[#F5B84B] mb-2">97%</p>
+              <p className="text-gray-400 text-sm leading-relaxed">of customers read reviews before visiting a local business</p>
+              <p className="text-gray-600 text-xs mt-2">BrightLocal, 2024</p>
+            </div>
+            <div>
+              <p className="font-serif text-4xl md:text-5xl text-[#F5B84B] mb-2">63%</p>
+              <p className="text-gray-400 text-sm leading-relaxed">of 1-3 star reviews never get a reply from the owner</p>
+              <p className="text-gray-600 text-xs mt-2">ReviewTrackers, 2024</p>
+            </div>
+            <div>
+              <p className="font-serif text-4xl md:text-5xl text-[#F5B84B] mb-2">41%</p>
+              <p className="text-gray-400 text-sm leading-relaxed">more likely to return if the owner responds to their review</p>
+              <p className="text-gray-600 text-xs mt-2">Harvard Business Review</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 5 — Founder note */}
+        <section className="max-w-2xl mx-auto px-6 py-16 border-t border-white/5">
+          <h2 className="font-serif text-2xl md:text-3xl mb-6">
+            I&apos;m building this solo. Here&apos;s what you get.
+          </h2>
+          <div className="space-y-4 text-gray-400 text-base leading-relaxed">
+            <p>
+              I&apos;m Nishant. I&apos;ve been building Ominvo alone for 81 days. On July 23, the first 20 people on this list get the full product at $30/month locked in for life — while everyone else pays the regular price after launch.
+            </p>
+            <p>
+              You also get a direct line to me. Every feature request you send goes into my inbox. Every bug you find gets a response from the person who wrote the code. That&apos;s the trade — you&apos;re early, so you shape what this becomes.
+            </p>
+            <p>
+              No fake urgency. If the 20 spots aren&apos;t full by July 23, they stay $30 for whoever&apos;s on the list. If they fill early, we open a launch list at standard pricing. Either way, you get in first.
+            </p>
+          </div>
+        </section>
+
+        {/* Section 6 — FAQ */}
+        <section className="max-w-2xl mx-auto px-6 py-16 border-t border-white/5">
+          <h2 className="font-serif text-2xl md:text-3xl mb-8">
+            Common questions.
+          </h2>
+          <div className="space-y-4">
+            <details open className="group border border-white/10 rounded-lg overflow-hidden">
+              <summary className="cursor-pointer px-5 py-4 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+                <span className="font-medium">When exactly do I get access?</span>
+                <svg className="w-4 h-4 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+              </summary>
+              <div className="px-5 pb-4 text-gray-400 text-sm leading-relaxed">
+                July 23, 2026. You&apos;ll get a setup email that morning with your login link and a 10-minute walkthrough video.
+              </div>
+            </details>
+            <details className="group border border-white/10 rounded-lg overflow-hidden">
+              <summary className="cursor-pointer px-5 py-4 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+                <span className="font-medium">Do I need a Google Business Profile?</span>
+                <svg className="w-4 h-4 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+              </summary>
+              <div className="px-5 pb-4 text-gray-400 text-sm leading-relaxed">
+                Yes. Ominvo connects to your GBP through Google&apos;s official OAuth. Your Google credentials never touch our servers — that&apos;s how the OAuth spec works, and it&apos;s why Google requires it.
+              </div>
+            </details>
+            <details className="group border border-white/10 rounded-lg overflow-hidden">
+              <summary className="cursor-pointer px-5 py-4 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+                <span className="font-medium">What if I don&apos;t like it?</span>
+                <svg className="w-4 h-4 text-gray-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+              </summary>
+              <div className="px-5 pb-4 text-gray-400 text-sm leading-relaxed">
+                Cancel anytime from your account. Month-to-month, no contracts. If you cancel in the first 30 days, I&apos;ll ask you why over email — that&apos;s the only follow-up you&apos;ll get.
+              </div>
+            </details>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   )
 }
