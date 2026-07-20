@@ -8,7 +8,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const REF_RE = /^[0-9A-F]{8}$/
 const VALID_COUNTRIES = ['US', 'CA', 'UK', 'AU', 'other'] as const
 const BETA_ELIGIBLE_COUNTRIES = ['US', 'CA', 'UK', 'AU'] as const
-const GEO_COUNTRY_MAP: Record<string, string> = { US: 'US', CA: 'CA', GB: 'UK', AU: 'AU' }
 
 const MAX_LENGTHS = {
   email: 254,
@@ -58,9 +57,11 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Invalid email format' }, { status: 400 })
     }
 
-    // Optional fields — clean returns null if missing/empty/too long
-    const name = rawName !== undefined ? clean(rawName, MAX_LENGTHS.name) : null
-    if (rawName !== undefined && name === null) {
+    if (typeof rawName !== 'string' || rawName.trim() === '') {
+      return Response.json({ error: 'Name is required' }, { status: 400 })
+    }
+    const name = clean(rawName, MAX_LENGTHS.name)
+    if (name === null) {
       return Response.json({ error: 'Invalid name' }, { status: 400 })
     }
 
@@ -79,15 +80,26 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Invalid referral source' }, { status: 400 })
     }
 
-    // Country — if provided, must be one of the allowed values exactly
-    if (rawCountry !== undefined && !VALID_COUNTRIES.includes(rawCountry)) {
+    // Country — required, must be one of the allowed values exactly
+    if (typeof rawCountry !== 'string') {
+      return Response.json({ error: 'Country is required' }, { status: 400 })
+    }
+    if (!VALID_COUNTRIES.includes(rawCountry as (typeof VALID_COUNTRIES)[number])) {
       return Response.json({ error: 'Invalid country' }, { status: 400 })
     }
+    const country = rawCountry
 
-    const country_other = rawCountryOther !== undefined ? clean(rawCountryOther, MAX_LENGTHS.country_other) : null
-    if (rawCountryOther !== undefined && country_other === null) {
-      return Response.json({ error: 'Invalid country name' }, { status: 400 })
+    let country_other: string | null = null
+    if (country === 'other') {
+      if (typeof rawCountryOther !== 'string' || rawCountryOther.trim() === '') {
+        return Response.json({ error: 'Country name is required when country is Other' }, { status: 400 })
+      }
+      country_other = clean(rawCountryOther, MAX_LENGTHS.country_other)
+      if (country_other === null) {
+        return Response.json({ error: 'Invalid country name' }, { status: 400 })
+      }
     }
+    // When country !== 'other', ignore country_other even if sent (silent drop)
 
     // Referral code of the referrer — if malformed, silently drop rather than reject the signup
     const referred_by = typeof rawRef === 'string' && REF_RE.test(rawRef) ? rawRef : null
@@ -97,15 +109,6 @@ export async function POST(request: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
-
-    // Country inference — only when the client didn't send one at all
-    let finalCountry: string
-    if (rawCountry !== undefined) {
-      finalCountry = rawCountry
-    } else {
-      const geoCountry = request.headers.get('x-vercel-ip-country')
-      finalCountry = (geoCountry && GEO_COUNTRY_MAP[geoCountry]) || 'other'
-    }
 
     const existingSelect = await supabase
       .from('waitlist')
@@ -130,7 +133,7 @@ export async function POST(request: Request) {
     }
 
     // Cohort logic — beta is limited to beta-eligible countries, and only counts beta-cohort rows
-    const isBetaEligibleCountry = (BETA_ELIGIBLE_COUNTRIES as readonly string[]).includes(finalCountry)
+    const isBetaEligibleCountry = (BETA_ELIGIBLE_COUNTRIES as readonly string[]).includes(country)
     let cohort: 'beta' | 'launch'
     let position: number
 
@@ -163,13 +166,13 @@ export async function POST(request: Request) {
 
     const buildInsertRow = (referralCode: string) => ({
       email,
-      ...(name !== null && { name }),
+      name,
       ...(business_name !== null && { business_name }),
       ...(business_type !== null && { business_type }),
       ...(referral_source !== null && { referral_source }),
       cohort,
-      country: finalCountry,
-      ...(finalCountry === 'other' && country_other !== null && { country_other }),
+      country,
+      ...(country === 'other' && country_other !== null && { country_other }),
       referral_code: referralCode,
       ...(referred_by !== null && { referred_by }),
     })
@@ -223,8 +226,8 @@ export async function POST(request: Request) {
     try {
       const resend = new Resend(process.env.RESEND_API_KEY)
       const template = cohort === 'beta'
-        ? waitlistBetaEmail({ name: name ?? undefined, position, referralCode })
-        : waitlistLaunchEmail({ name: name ?? undefined, position, referralCode })
+        ? waitlistBetaEmail({ name, position, referralCode })
+        : waitlistLaunchEmail({ name, position, referralCode })
 
       await resend.emails.send({
         from: 'Ominvo <alerts@ominvo.com>',
