@@ -11,12 +11,14 @@ type Counts = {
   total: number
 }
 
+const TWEMOJI_BASE = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg'
+
 const COUNTRIES = [
-  { key: 'us', flag: '🇺🇸', label: 'United States' },
-  { key: 'ca', flag: '🇨🇦', label: 'Canada' },
-  { key: 'uk', flag: '🇬🇧', label: 'United Kingdom' },
-  { key: 'au', flag: '🇦🇺', label: 'Australia' },
-  { key: 'other', flag: '🌍', label: 'Other' },
+  { key: 'us', flagSrc: `${TWEMOJI_BASE}/1f1fa-1f1f8.svg`, label: 'United States' },
+  { key: 'ca', flagSrc: `${TWEMOJI_BASE}/1f1e8-1f1e6.svg`, label: 'Canada' },
+  { key: 'uk', flagSrc: `${TWEMOJI_BASE}/1f1ec-1f1e7.svg`, label: 'United Kingdom' },
+  { key: 'au', flagSrc: `${TWEMOJI_BASE}/1f1e6-1f1fa.svg`, label: 'Australia' },
+  { key: 'other', flagSrc: `${TWEMOJI_BASE}/1f30d.svg`, label: 'Other' },
 ] as const
 
 export default function CountryCounter() {
@@ -43,7 +45,14 @@ export default function CountryCounter() {
       <div className="flex flex-wrap justify-center gap-3">
         {COUNTRIES.map((c) => (
           <div key={c.key} className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10">
-            <span className="text-lg leading-none">{c.flag}</span>
+            <img
+              src={c.flagSrc}
+              alt=""
+              width={20}
+              height={20}
+              loading="lazy"
+              className="w-5 h-5 flex-shrink-0"
+            />
             <span className="text-sm text-gray-300">{c.label}</span>
             <span className="text-sm text-[#F5B84B] font-medium tabular-nums">
               {counts[c.key as keyof Counts]}

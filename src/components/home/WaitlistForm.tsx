@@ -18,12 +18,14 @@ type SuccessData = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const REF_RE = /^[0-9A-F]{8}$/i
 
-const COUNTRIES: { code: CountryCode; flag: string; label: string }[] = [
-  { code: 'US', flag: '🇺🇸', label: 'United States' },
-  { code: 'CA', flag: '🇨🇦', label: 'Canada' },
-  { code: 'UK', flag: '🇬🇧', label: 'United Kingdom' },
-  { code: 'AU', flag: '🇦🇺', label: 'Australia' },
-  { code: 'other', flag: '🌍', label: 'Other' },
+const TWEMOJI_BASE = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg'
+
+const COUNTRIES: { code: CountryCode; flagSrc: string; label: string }[] = [
+  { code: 'US', flagSrc: `${TWEMOJI_BASE}/1f1fa-1f1f8.svg`, label: 'United States' },
+  { code: 'CA', flagSrc: `${TWEMOJI_BASE}/1f1e8-1f1e6.svg`, label: 'Canada' },
+  { code: 'UK', flagSrc: `${TWEMOJI_BASE}/1f1ec-1f1e7.svg`, label: 'United Kingdom' },
+  { code: 'AU', flagSrc: `${TWEMOJI_BASE}/1f1e6-1f1fa.svg`, label: 'Australia' },
+  { code: 'other', flagSrc: `${TWEMOJI_BASE}/1f30d.svg`, label: 'Other' },
 ]
 
 export default function WaitlistForm() {
@@ -124,7 +126,6 @@ export default function WaitlistForm() {
 
   return (
     <main className="relative min-h-screen bg-ominvo-black text-white overflow-x-hidden">
-      <SunEffect />
       <div className="relative z-10">
         {/* Section 1 — Minimal logo header */}
         <header className="px-6 py-6 md:px-10 md:py-8">
@@ -138,229 +139,247 @@ export default function WaitlistForm() {
 
         {/* Section 2 — Hero + form, or success state */}
         {(formState === 'idle' || formState === 'loading' || formState === 'error') && (
-          <section className="max-w-md mx-auto px-6 pt-8 pb-16 md:pb-24">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 mb-6">
-              <span className="text-xs uppercase tracking-widest text-[#F5B84B] font-medium">
-                Private Beta · July 23
-              </span>
+          <section className="relative overflow-hidden">
+            <div className="absolute inset-0 pointer-events-none">
+              <SunEffect />
             </div>
+            <div className="relative z-10 px-4 pt-4 pb-16 md:pb-24">
+              <div className="max-w-lg mx-auto">
+                <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 mb-6">
+                    <span className="text-xs uppercase tracking-widest text-[#F5B84B] font-medium">
+                      Private Beta · July 23
+                    </span>
+                  </div>
 
-            <h1
-              className="font-serif text-4xl md:text-5xl font-normal leading-tight tracking-tight mb-4"
-              style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
-            >
-              Google reviews, answered in your voice.
-            </h1>
-
-            <p className="text-gray-400 text-base md:text-lg leading-relaxed mb-10">
-              AI drafts every reply in seconds. You approve. It posts. Lock in $30/month for life — 20 spots for the private beta.
-            </p>
-
-            <div className="mb-10">
-              <HeroVideo />
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="email" className="block text-sm text-gray-300 mb-2">Email address</label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="name" className="block text-sm text-gray-300 mb-2">Your name</label>
-                <input
-                  id="name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Maria"
-                  className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm text-gray-300 mb-2">Country</label>
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setCountryDropdownOpen(!countryDropdownOpen)}
-                    className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white text-left flex items-center justify-between focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
+                  <h1
+                    className="font-serif text-3xl md:text-4xl font-normal leading-tight tracking-tight mb-4"
+                    style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
                   >
-                    {country ? (
-                      <span className="flex items-center gap-2">
-                        <span className="text-lg leading-none">{COUNTRIES.find((c) => c.code === country)?.flag}</span>
-                        <span>{COUNTRIES.find((c) => c.code === country)?.label}</span>
-                      </span>
-                    ) : (
-                      <span className="text-gray-500">Where are you based?</span>
-                    )}
-                    <svg className={`w-4 h-4 transition-transform ${countryDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-                  {countryDropdownOpen && (
-                    <div className="absolute z-20 top-full mt-2 w-full rounded-lg bg-[#141414] border border-white/10 overflow-hidden shadow-2xl">
-                      {COUNTRIES.map((c) => (
-                        <button
-                          key={c.code}
-                          type="button"
-                          onClick={() => { setCountry(c.code); setCountryDropdownOpen(false) }}
-                          className="w-full px-4 py-3 flex items-center gap-2 text-left hover:bg-white/[0.06] transition-colors"
-                        >
-                          <span className="text-lg leading-none">{c.flag}</span>
-                          <span>{c.label}</span>
-                        </button>
-                      ))}
+                    Google reviews, answered in your voice.
+                  </h1>
+
+                  <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-8">
+                    AI drafts every reply in seconds. You approve. It posts. Lock in $30/month for life — 20 spots for the private beta.
+                  </p>
+
+                  <div className="mb-8">
+                    <HeroVideo />
+                  </div>
+
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                      <label htmlFor="email" className="block text-sm text-gray-300 mb-2">Email address</label>
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="your@email.com"
+                        className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
+                      />
                     </div>
-                  )}
+
+                    <div>
+                      <label htmlFor="name" className="block text-sm text-gray-300 mb-2">Your name</label>
+                      <input
+                        id="name"
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Maria"
+                        className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm text-gray-300 mb-2">Country</label>
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setCountryDropdownOpen(!countryDropdownOpen)}
+                          className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white text-left flex items-center justify-between focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
+                        >
+                          {country ? (
+                            <span className="flex items-center gap-2">
+                              <img src={COUNTRIES.find((c) => c.code === country)?.flagSrc} alt="" width={20} height={20} className="w-5 h-5 flex-shrink-0" />
+                              <span>{COUNTRIES.find((c) => c.code === country)?.label}</span>
+                            </span>
+                          ) : (
+                            <span className="text-gray-500">Where are you based?</span>
+                          )}
+                          <svg className={`w-4 h-4 transition-transform ${countryDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </button>
+                        {countryDropdownOpen && (
+                          <div className="absolute z-20 top-full mt-2 w-full rounded-lg bg-[#141414] border border-white/10 overflow-hidden shadow-2xl">
+                            {COUNTRIES.map((c) => (
+                              <button
+                                key={c.code}
+                                type="button"
+                                onClick={() => { setCountry(c.code); setCountryDropdownOpen(false) }}
+                                className="w-full px-4 py-3 flex items-center gap-2 text-left hover:bg-white/[0.06] transition-colors"
+                              >
+                                <img src={c.flagSrc} alt="" width={20} height={20} loading="lazy" className="w-5 h-5 flex-shrink-0" />
+                                <span>{c.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {country === 'other' && (
+                      <div>
+                        <label htmlFor="countryOther" className="block text-sm text-gray-300 mb-2">Which country?</label>
+                        <input
+                          id="countryOther"
+                          type="text"
+                          required
+                          maxLength={100}
+                          value={countryOther}
+                          onChange={(e) => setCountryOther(e.target.value)}
+                          placeholder="e.g. Germany"
+                          className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
+                        />
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={formState === 'loading'}
+                      className="w-full px-6 py-4 rounded-lg bg-white text-black font-medium text-base hover:bg-[#F5B84B] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {formState === 'loading' ? 'Claiming your spot...' : 'Claim Your Spot'}
+                    </button>
+
+                    <p className="text-xs text-gray-500 text-center leading-relaxed pt-2">
+                      No credit card. No spam. Cancel anytime.<br />
+                      Beta open in US, Canada, UK, and Australia.
+                    </p>
+
+                    {formState === 'error' && (
+                      <p className="text-sm text-red-400 text-center">{errorMessage}</p>
+                    )}
+                  </form>
                 </div>
               </div>
-
-              {country === 'other' && (
-                <div>
-                  <label htmlFor="countryOther" className="block text-sm text-gray-300 mb-2">Which country?</label>
-                  <input
-                    id="countryOther"
-                    type="text"
-                    required
-                    maxLength={100}
-                    value={countryOther}
-                    onChange={(e) => setCountryOther(e.target.value)}
-                    placeholder="e.g. Germany"
-                    className="w-full px-4 py-3 rounded-lg bg-white/[0.04] border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-[#F5B84B]/50 transition-colors"
-                  />
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={formState === 'loading'}
-                className="w-full px-6 py-4 rounded-lg bg-white text-black font-medium text-base hover:bg-[#F5B84B] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {formState === 'loading' ? 'Claiming your spot...' : 'Claim Your Spot'}
-              </button>
-
-              <p className="text-xs text-gray-500 text-center leading-relaxed pt-2">
-                No credit card. No spam. Cancel anytime.<br />
-                Beta open in US, Canada, UK, and Australia.
-              </p>
-
-              {formState === 'error' && (
-                <p className="text-sm text-red-400 text-center">{errorMessage}</p>
-              )}
-            </form>
+            </div>
           </section>
         )}
 
         {(formState === 'success_beta' || formState === 'success_launch' || formState === 'already_registered') && (
-          <section className="max-w-md mx-auto px-6 pt-8 pb-16 md:pb-24">
-            <div className="mb-6 flex justify-center">
-              {formState === 'success_launch' ? (
-                <div className="w-16 h-16 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 flex items-center justify-center">
-                  <Clock className="w-8 h-8 text-[#F5B84B]" />
-                </div>
-              ) : (
-                <div className="w-16 h-16 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8 text-[#F5B84B]" />
-                </div>
-              )}
+          <section className="relative overflow-hidden">
+            <div className="absolute inset-0 pointer-events-none">
+              <SunEffect />
             </div>
-
-            <h1
-              className="font-serif text-3xl md:text-4xl font-normal leading-tight tracking-tight mb-4 text-center"
-              style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
-            >
-              {formState === 'success_beta' && successData && (
-                <>You&apos;re #{successData.position}. You&apos;re in the beta.</>
-              )}
-              {formState === 'success_launch' && successData && (
-                <>You&apos;re #{successData.position} on the launch list.</>
-              )}
-              {formState === 'already_registered' && (
-                <>You&apos;re already on the list.</>
-              )}
-            </h1>
-
-            <p className="text-gray-400 text-base leading-relaxed mb-8 text-center">
-              {formState === 'success_beta' && "July 23. First 20 people. Locked at $30/month for life."}
-              {formState === 'success_launch' && country === 'other' && "The private beta is US, Canada, UK, and Australia only. You'll get first access when we open publicly, with the $30/month price still locked for you."}
-              {formState === 'success_launch' && country !== 'other' && "The 20 beta spots filled, but you're first in line when we open publicly. Same $30/month lock-in for launch-list signups."}
-              {formState === 'already_registered' && successData && `You joined earlier. We'll email you before July 23 with your setup link. Your position: #${successData.position}.`}
-            </p>
-
-            <p className="text-gray-400 text-sm leading-relaxed mb-10 text-center">
-              Check your inbox — confirmation email coming in the next 5 minutes. If it&apos;s not there, check spam or email <a href="mailto:hello@ominvo.com" className="text-[#F5B84B] hover:underline">hello@ominvo.com</a>.
-            </p>
-
-            {successData && successData.referralCode && (
-              <div className="rounded-2xl bg-white/[0.04] border border-[#F5B84B]/20 p-6">
-                <h2 className="font-serif text-lg text-[#F5B84B] mb-3">
-                  Share this with someone building the same thing.
-                </h2>
-                <p className="text-gray-400 text-sm leading-relaxed mb-5">
-                  If they join through your link, I&apos;ll credit you one free month when we launch. No cap. This is how solo founders grow — one honest recommendation at a time.
-                </p>
-
-                <div className="rounded-lg bg-black/40 border border-white/10 p-4 mb-4">
-                  <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Your link</p>
-                  <div className="flex items-center gap-2">
-                    <code className="text-[#F5B84B] text-sm font-mono break-all flex-1">
-                      ominvo.com/waitlist?ref={successData.referralCode}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={copyLink}
-                      className="shrink-0 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition-colors text-xs flex items-center gap-1"
-                    >
-                      {copied ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
-                    </button>
+            <div className="relative z-10 px-4 pt-4 pb-16 md:pb-24">
+              <div className="max-w-lg mx-auto">
+                <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-sm">
+                  <div className="mb-6 flex justify-center">
+                    {formState === 'success_launch' ? (
+                      <div className="w-16 h-16 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 flex items-center justify-center">
+                        <Clock className="w-8 h-8 text-[#F5B84B]" />
+                      </div>
+                    ) : (
+                      <div className="w-16 h-16 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/30 flex items-center justify-center">
+                        <CheckCircle2 className="w-8 h-8 text-[#F5B84B]" />
+                      </div>
+                    )}
                   </div>
-                </div>
 
-                <div className="grid grid-cols-4 gap-2">
-                  <a
-                    href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Just joined the Ominvo private beta — AI-drafted replies for Google reviews. Locking in $30/mo for life:')}&url=${encodeURIComponent(`https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                  <h1
+                    className="font-serif text-2xl md:text-3xl font-normal leading-tight tracking-tight mb-4 text-center"
+                    style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}
                   >
-                    X
-                  </a>
-                  <a
-                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
-                  >
-                    LinkedIn
-                  </a>
-                  <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`Just joined the Ominvo private beta — AI-drafted replies for Google reviews. Locking in $30/mo for life: https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
-                  >
-                    WhatsApp
-                  </a>
-                  <button
-                    type="button"
-                    onClick={copyLink}
-                    className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
-                  >
-                    Copy
-                  </button>
+                    {formState === 'success_beta' && successData && (
+                      <>You&apos;re #{successData.position}. You&apos;re in the beta.</>
+                    )}
+                    {formState === 'success_launch' && successData && (
+                      <>You&apos;re #{successData.position} on the launch list.</>
+                    )}
+                    {formState === 'already_registered' && (
+                      <>You&apos;re already on the list.</>
+                    )}
+                  </h1>
+
+                  <p className="text-gray-400 text-base leading-relaxed mb-8 text-center">
+                    {formState === 'success_beta' && "July 23. First 20 people. Locked at $30/month for life."}
+                    {formState === 'success_launch' && country === 'other' && "The private beta is US, Canada, UK, and Australia only. You'll get first access when we open publicly, with the $30/month price still locked for you."}
+                    {formState === 'success_launch' && country !== 'other' && "The 20 beta spots filled, but you're first in line when we open publicly. Same $30/month lock-in for launch-list signups."}
+                    {formState === 'already_registered' && successData && `You joined earlier. We'll email you before July 23 with your setup link. Your position: #${successData.position}.`}
+                  </p>
+
+                  <p className="text-gray-400 text-sm leading-relaxed mb-10 text-center">
+                    Check your inbox — confirmation email coming in the next 5 minutes. If it&apos;s not there, check spam or email <a href="mailto:hello@ominvo.com" className="text-[#F5B84B] hover:underline">hello@ominvo.com</a>.
+                  </p>
+
+                  {successData && successData.referralCode && (
+                    <div className="rounded-2xl bg-white/[0.04] border border-[#F5B84B]/20 p-6">
+                      <h2 className="font-serif text-lg text-[#F5B84B] mb-3">
+                        Share this with someone building the same thing.
+                      </h2>
+                      <p className="text-gray-400 text-sm leading-relaxed mb-5">
+                        If they join through your link, I&apos;ll credit you one free month when we launch. No cap. This is how solo founders grow — one honest recommendation at a time.
+                      </p>
+
+                      <div className="rounded-lg bg-black/40 border border-white/10 p-4 mb-4">
+                        <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Your link</p>
+                        <div className="flex items-center gap-2">
+                          <code className="text-[#F5B84B] text-sm font-mono break-all flex-1">
+                            ominvo.com/waitlist?ref={successData.referralCode}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={copyLink}
+                            className="shrink-0 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 transition-colors text-xs flex items-center gap-1"
+                          >
+                            {copied ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-2">
+                        <a
+                          href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Just joined the Ominvo private beta — AI-drafted replies for Google reviews. Locking in $30/mo for life:')}&url=${encodeURIComponent(`https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                        >
+                          X
+                        </a>
+                        <a
+                          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                        >
+                          LinkedIn
+                        </a>
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(`Just joined the Ominvo private beta — AI-drafted replies for Google reviews. Locking in $30/mo for life: https://ominvo.com/waitlist?ref=${successData.referralCode}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                        >
+                          WhatsApp
+                        </a>
+                        <button
+                          type="button"
+                          onClick={copyLink}
+                          className="px-3 py-2 rounded-md border border-white/10 hover:border-[#F5B84B]/50 text-xs text-center transition-colors"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
+            </div>
           </section>
         )}
 
