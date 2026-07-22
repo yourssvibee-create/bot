@@ -32,7 +32,7 @@ export default function SiteHeader() {
               <span className="text-sm text-gray-300">
                 Ominvo beta launches{' '}
                 <span className="font-semibold text-white">July 23, 2026</span>
-                {' '}— only 10 spots remain{' '}
+                {' '}— only 20 spots remain{' '}
                 <a
                   href="/waitlist"
                   target="_blank"

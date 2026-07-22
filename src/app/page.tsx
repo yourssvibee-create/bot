@@ -537,7 +537,7 @@ export default function Home() {
             <span className="text-[#F5B84B]">July 23.</span>
           </h2>
           <p className="font-sans text-gray-400 text-lg mt-6 max-w-md mx-auto leading-relaxed">
-            10 businesses get early access. Join the waitlist and be first in line.
+            20 businesses get early access. Join the waitlist and be first in line.
           </p>
           <a
             href="/waitlist"

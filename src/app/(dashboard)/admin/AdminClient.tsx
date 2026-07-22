@@ -3,6 +3,7 @@
 import { useState, useEffect, type ReactElement } from 'react'
 import { Loader2, Check, XCircle, Database, CreditCard, Mail, Zap, RefreshCw, Activity } from 'lucide-react'
 import { BLOCK_REASON_TEMPLATES } from '@/lib/block-reasons'
+import OutreachTab from './OutreachTab'
 
 type User = {
   id: string
@@ -74,7 +75,7 @@ interface HealthLogsResponse {
 }
 
 type RowState = 'idle' | 'saving' | 'saved' | 'error'
-type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals' | 'suspicious_signups' | 'ip_abuse' | 'errors'
+type Tab = 'overview' | 'customers' | 'tier_movements' | 'at_risk' | 'revenue' | 'health' | 'testimonials' | 'blocked' | 'appeals' | 'suspicious_signups' | 'ip_abuse' | 'errors' | 'outreach'
 
 type Testimonial = {
   id: string
@@ -165,6 +166,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'suspicious_signups', label: 'Suspicious Signups' },
   { id: 'ip_abuse', label: 'IP Abuse' },
   { id: 'errors', label: 'Errors' },
+  { id: 'outreach', label: 'Outreach' },
 ]
 
 function timeAgo(iso: string): string {
@@ -1822,6 +1824,7 @@ export default function AdminClient({
       {activeTab === 'suspicious_signups' && renderSuspiciousSignups()}
       {activeTab === 'ip_abuse' && renderIpAbuse()}
       {activeTab === 'errors' && renderErrors()}
+      {activeTab === 'outreach' && <OutreachTab />}
       {activeTab === 'appeals' && (
         <div>
           {appealModal && (

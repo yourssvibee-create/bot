@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { CheckCircle2, Clock, Copy, Check } from 'lucide-react'
 import SunEffect from '@/components/home/SunEffect'
 import CountryCounter from '@/components/waitlist/CountryCounter'
+import Leaderboard from '@/components/waitlist/Leaderboard'
 import HeroVideo from '@/components/waitlist/HeroVideo'
 
 type FormState = 'idle' | 'loading' | 'success_beta' | 'success_launch' | 'already_registered' | 'error'
@@ -378,6 +379,10 @@ export default function WaitlistForm() {
                     </div>
                   )}
                 </div>
+
+                <div className="mt-4">
+                  <Leaderboard />
+                </div>
               </div>
             </div>
           </section>
@@ -385,6 +390,20 @@ export default function WaitlistForm() {
 
         {/* Section 3 — Country counter, rendered on all states */}
         <CountryCounter />
+
+        {/* Section 3b — Leaderboard, pre-signup states only (success view already has its own copy above) */}
+        {(formState === 'idle' || formState === 'loading' || formState === 'error') && (
+          <div className="max-w-4xl mx-auto px-6 -mt-8 pb-8">
+            <details className="max-w-sm mx-auto group">
+              <summary className="cursor-pointer text-center text-xs uppercase tracking-widest text-gray-500 hover:text-gray-300 transition-colors list-none">
+                See top referrers
+              </summary>
+              <div className="mt-4">
+                <Leaderboard />
+              </div>
+            </details>
+          </div>
+        )}
 
         {/* Section 4 — Stat strip */}
         <section className="max-w-4xl mx-auto px-6 py-16 border-t border-white/5">
