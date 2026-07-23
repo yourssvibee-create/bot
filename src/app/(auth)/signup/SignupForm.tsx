@@ -73,11 +73,10 @@ export default function SignupForm({ redirectTo, referredBy }: { redirectTo?: st
       })
     }
 
-    router.push(
-      redirectTo
-        ? `/check-email?email=${encodeURIComponent(email)}&redirectTo=${encodeURIComponent(redirectTo)}`
-        : `/check-email?email=${encodeURIComponent(email)}`
-    )
+    const checkEmailParams = new URLSearchParams({ email })
+    if (newUserId) checkEmailParams.set('uid', newUserId)
+    if (redirectTo) checkEmailParams.set('redirectTo', redirectTo)
+    router.push(`/check-email?${checkEmailParams.toString()}`)
     return true
   }
 

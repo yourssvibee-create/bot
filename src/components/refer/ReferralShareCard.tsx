@@ -23,11 +23,17 @@ export default function ReferralShareCard({ code, referrals, discount }: Props) 
   return (
     <div className="rounded-2xl bg-white/[0.04] border border-[#F5B84B]/20 p-6">
       <h2 className="font-serif text-lg text-[#F5B84B] mb-3">Your share link</h2>
-      <p className="text-gray-400 text-sm leading-relaxed mb-5">
-        Every business that signs up through your link drops your monthly bill. Currently at {discount}% off ({referrals} referral{referrals === 1 ? '' : 's'}).
-        {' '}
-        {6 - referrals > 0 ? `${6 - referrals} more to hit the 10% cap.` : `You're at the cap.`}
-      </p>
+      {referrals === 0 ? (
+        <p className="text-gray-400 text-sm leading-relaxed mb-5">
+          Share this link. Every business that signs up through it takes 5% off your monthly bill — up to 10% at six referrals.
+        </p>
+      ) : (
+        <p className="text-gray-400 text-sm leading-relaxed mb-5">
+          Every business that signs up through your link drops your monthly bill. Currently at {discount}% off ({referrals} referral{referrals === 1 ? '' : 's'}).
+          {' '}
+          {6 - referrals > 0 ? `${6 - referrals} more to hit the 10% cap.` : `You're at the cap.`}
+        </p>
+      )}
 
       <div className="rounded-lg bg-black/40 border border-white/10 p-4 mb-4">
         <p className="text-xs text-gray-500 uppercase tracking-widest mb-2">Your link</p>

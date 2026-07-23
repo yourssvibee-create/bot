@@ -4,10 +4,11 @@ import { useState, useEffect, useRef } from 'react'
 import { Mail, CheckCircle2 } from 'lucide-react'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import { createClient } from '@/lib/supabase/client'
+import ReferralShareCard from '@/components/refer/ReferralShareCard'
 
 type ResendState = 'idle' | 'loading' | 'sent' | 'error' | 'verified'
 
-export default function CheckEmailClient({ email, redirectTo }: { email: string; redirectTo?: string }) {
+export default function CheckEmailClient({ email, redirectTo, referralCode }: { email: string; redirectTo?: string; referralCode?: string | null }) {
   const [state, setState] = useState<ResendState>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [cooldown, setCooldown] = useState(0)
@@ -213,6 +214,15 @@ export default function CheckEmailClient({ email, redirectTo }: { email: string;
           </a>
         </div>
       </div>
+
+      {referralCode && (
+        <div className="mt-6">
+          <p className="text-xs uppercase tracking-widest text-gray-500 text-center mb-3">
+            While you&apos;re here
+          </p>
+          <ReferralShareCard code={referralCode} referrals={0} discount={0} />
+        </div>
+      )}
 
       {/* Help text */}
       <p className="mt-6 text-gray-500 text-xs text-center">
