@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import * as Sentry from '@sentry/nextjs'
 import SignupWarningModal from '@/components/auth/SignupWarningModal'
 
-export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
+export default function SignupForm({ redirectTo, ref }: { redirectTo?: string; ref?: string }) {
   const router = useRouter()
   const [businessName, setBusinessName] = useState('')
   const [email, setEmail] = useState('')
@@ -42,7 +42,10 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
         emailRedirectTo: redirectTo
           ? `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`
           : `${window.location.origin}/auth/callback`,
-        data: { business_name: businessName.trim() },
+        data: {
+          business_name: businessName.trim(),
+          ...(ref ? { referred_by: ref } : {}),
+        },
       },
     })
 
@@ -186,6 +189,11 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
       )}
       <div className="w-full max-w-sm">
       <div className="rounded-xl border border-white/[0.12] bg-[#161616] px-8 py-10">
+        {ref && (
+          <p className="text-xs text-[#F5B84B] mb-4 text-center">
+            You&apos;ve been referred — sign up to help someone earn a discount.
+          </p>
+        )}
         <h2 className="font-serif text-2xl font-semibold text-white mb-1">
           Create your account
         </h2>
@@ -341,13 +349,13 @@ export default function SignupForm({ redirectTo }: { redirectTo?: string }) {
 
         <p className="mt-6 text-center text-gray-600 text-xs">
           By signing up you agree to our{' '}
-          <a href="#" className="underline hover:text-gray-400 transition-colors">
+          <Link href="/terms" className="underline hover:text-gray-400 transition-colors">
             Terms
-          </a>{' '}
+          </Link>{' '}
           and{' '}
-          <a href="#" className="underline hover:text-gray-400 transition-colors">
+          <Link href="/privacy" className="underline hover:text-gray-400 transition-colors">
             Privacy Policy
-          </a>
+          </Link>
           .
         </p>
       </div>

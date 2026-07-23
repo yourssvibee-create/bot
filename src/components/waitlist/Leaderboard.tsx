@@ -9,6 +9,7 @@ type LeaderboardEntry = {
 
 export default function Leaderboard() {
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null)
+  const [errored, setErrored] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -17,9 +18,13 @@ export default function Leaderboard() {
       .then((data) => {
         if (!cancelled && data) setEntries(data.leaderboard)
       })
-      .catch(() => {}) // silent — no error UI on landing
+      .catch(() => {
+        if (!cancelled) setErrored(true)
+      })
     return () => { cancelled = true }
   }, [])
+
+  if (errored) return <p className="text-gray-600 text-xs text-center">Couldn&apos;t load leaderboard.</p>
 
   if (!entries) return null // during load, render nothing (no skeleton — keep page quiet)
 

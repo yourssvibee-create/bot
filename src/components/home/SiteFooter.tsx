@@ -86,7 +86,7 @@ export default function SiteFooter() {
             <Link href="/faq" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">FAQ</Link>
             <a href="mailto:support@ominvo.com" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Contact</a>
             <Link href="/faq" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Support</Link>
-            <a href="#" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Affiliate Program</a>
+            <Link href="/refer" className="block text-sm text-gray-400 hover:text-white transition-colors py-0.5">Refer &amp; Save</Link>
           </div>
         </div>
       </div>
@@ -180,7 +180,7 @@ export default function SiteFooter() {
           <div className="flex items-start gap-3">
             <span className="text-[#F5B84B] text-xs font-bold flex-shrink-0 mt-0.5">5</span>
             <p className="text-xs text-gray-500 leading-relaxed">
-              Beta pricing of $30/month for the Pro plan is locked for the lifetime of the account for the first ten waitlist customers. Subsequent customers may be subject to standard pricing announced at general availability.
+              Beta pricing of $30/month for the Chad plan is locked for the lifetime of the account for the first twenty waitlist customers. Subsequent customers may be subject to standard pricing announced at general availability.
             </p>
           </div>
           <div className="flex items-start gap-3">

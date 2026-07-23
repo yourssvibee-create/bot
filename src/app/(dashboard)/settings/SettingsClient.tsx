@@ -6,6 +6,8 @@ import { Loader2, Lock, Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import GlobeToggle from '@/components/ui/GlobeToggle'
 import ServiceOutageBanner from '@/components/ui/ServiceOutageBanner'
+import ReferralShareCard from '@/components/refer/ReferralShareCard'
+import { discountPercentForReferrals } from '@/lib/referrals'
 
 type BusinessType = 'salon' | 'restaurant' | 'gym' | 'dentist' | 'other'
 type SubscriptionTier = 'noob' | 'chad' | 'gigachad' | 'lifetime'
@@ -25,6 +27,8 @@ interface Props {
   emailDigestTime: string
   emailDigestDay: string
   emailMonthlyReport: boolean
+  referralCode: string
+  successfulReferrals: number
   role: 'owner' | 'member'
 }
 
@@ -73,6 +77,8 @@ export default function SettingsClient({
   emailDigestTime: initialDigestTime,
   emailDigestDay: initialDigestDay,
   emailMonthlyReport: initialEmailMonthlyReport,
+  referralCode,
+  successfulReferrals,
   role,
 }: Props) {
   const supabase = createClient()
@@ -991,6 +997,22 @@ export default function SettingsClient({
             </div>
           </div>
         )}
+      </div>
+
+      {/* ── Refer & Save ───────────────────────────────────────── */}
+      <div className="rounded-2xl bg-white/[0.02] border border-white/[0.08] p-6">
+        <h2 className="font-serif text-lg text-white mb-1">Refer & Save</h2>
+        <p className="text-gray-400 text-sm mb-5">
+          Send another business owner our way. If they sign up through your link, we cut your bill.
+        </p>
+        <ReferralShareCard
+          code={referralCode}
+          referrals={successfulReferrals}
+          discount={discountPercentForReferrals(successfulReferrals)}
+        />
+        <p className="text-xs text-gray-500 mt-4">
+          Discount ladder: 1 = 5%, 2 = 6%, 3 = 7%, 4 = 8%, 5 = 9%, 6 or more = 10% (cap). Applied to your monthly subscription. Manually credited during beta.
+        </p>
       </div>
 
       {/* ── Card 5: GigaChad Features (noob only, owner only) ─── */}
