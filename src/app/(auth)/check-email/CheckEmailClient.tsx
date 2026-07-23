@@ -213,16 +213,16 @@ export default function CheckEmailClient({ email, redirectTo, referralCode }: { 
             ← Sign up again
           </a>
         </div>
-      </div>
 
-      {referralCode && (
-        <div className="mt-6">
-          <p className="text-xs uppercase tracking-widest text-gray-500 text-center mb-3">
-            While you&apos;re here
-          </p>
-          <ReferralShareCard code={referralCode} referrals={0} discount={0} />
-        </div>
-      )}
+        {referralCode && (
+          <div className="mt-6 pt-6 border-t border-white/[0.12]">
+            <p className="text-xs uppercase tracking-widest text-gray-500 text-center mb-4">
+              While you&apos;re here
+            </p>
+            <ReferralShareCard code={referralCode} referrals={0} discount={0} flush />
+          </div>
+        )}
+      </div>
 
       {/* Help text */}
       <p className="mt-6 text-gray-500 text-xs text-center">
