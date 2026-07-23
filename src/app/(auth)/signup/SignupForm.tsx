@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import * as Sentry from '@sentry/nextjs'
 import SignupWarningModal from '@/components/auth/SignupWarningModal'
 
-export default function SignupForm({ redirectTo, ref }: { redirectTo?: string; ref?: string }) {
+export default function SignupForm({ redirectTo, referredBy }: { redirectTo?: string; referredBy?: string }) {
   const router = useRouter()
   const [businessName, setBusinessName] = useState('')
   const [email, setEmail] = useState('')
@@ -44,7 +44,7 @@ export default function SignupForm({ redirectTo, ref }: { redirectTo?: string; r
           : `${window.location.origin}/auth/callback`,
         data: {
           business_name: businessName.trim(),
-          ...(ref ? { referred_by: ref } : {}),
+          ...(referredBy ? { referred_by: referredBy } : {}),
         },
       },
     })
@@ -189,7 +189,7 @@ export default function SignupForm({ redirectTo, ref }: { redirectTo?: string; r
       )}
       <div className="w-full max-w-sm">
       <div className="rounded-xl border border-white/[0.12] bg-[#161616] px-8 py-10">
-        {ref && (
+        {referredBy && (
           <p className="text-xs text-[#F5B84B] mb-4 text-center">
             You&apos;ve been referred — sign up to help someone earn a discount.
           </p>

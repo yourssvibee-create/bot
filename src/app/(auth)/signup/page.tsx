@@ -14,7 +14,7 @@ export default async function SignupPage({
 }) {
   const params = await searchParams
   const redirectTo = isSafeRedirect(params.redirectTo) ?? undefined
-  const ref = normalizeReferralCode(params.ref) ?? undefined
+  const referredBy = normalizeReferralCode(params.ref) ?? undefined
 
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col relative overflow-hidden">
@@ -41,7 +41,7 @@ export default async function SignupPage({
 
       {/* Centered card */}
       <div className="relative z-10 flex flex-1 items-center justify-center px-6 py-12">
-        <SignupForm redirectTo={redirectTo} ref={ref} />
+        <SignupForm redirectTo={redirectTo} referredBy={referredBy} />
       </div>
     </div>
   )
