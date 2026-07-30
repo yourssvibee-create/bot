@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
 
   const { data: business, error: businessError } = await serviceClient
     .from('businesses')
-    .select('id, gbp_refresh_token, gbp_account_name, gbp_location_name, user_id')
+    .select('id, gbp_refresh_token, gbp_account_name, gbp_location_name')
     .eq('id', ctx.businessId)
     .single()
 
@@ -166,7 +166,7 @@ export async function POST(request: NextRequest) {
     }
 
     rows.push({
-      user_id: business.user_id,
+      user_id: user.id,
       business_id: ctx.businessId,
       platform: 'google',
       reviewer_name: review.reviewer?.displayName ?? 'Anonymous',
