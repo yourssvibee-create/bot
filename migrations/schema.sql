@@ -444,7 +444,7 @@ CREATE INDEX testimonials_status_idx ON public.testimonials USING btree (status)
 CREATE UNIQUE INDEX businesses_stripe_customer_uniq ON public.businesses USING btree (stripe_customer_id) WHERE (stripe_customer_id IS NOT NULL);
 CREATE UNIQUE INDEX idx_businesses_slug_unique ON public.businesses USING btree (slug) WHERE (slug IS NOT NULL);
 CREATE UNIQUE INDEX idx_team_invites_unique_pending ON public.team_invites USING btree (business_id, lower(email)) WHERE (status = 'pending'::text);
-CREATE UNIQUE INDEX reviews_business_external_uniq ON public.reviews USING btree (business_id, external_review_id) WHERE (external_review_id IS NOT NULL);
+CREATE UNIQUE INDEX reviews_business_external_uniq ON public.reviews USING btree (business_id, external_review_id);
 CREATE UNIQUE INDEX waitlist_referral_code_key ON public.waitlist USING btree (referral_code) WHERE (referral_code IS NOT NULL);
 
 
