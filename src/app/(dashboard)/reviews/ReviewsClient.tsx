@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Inbox, Lock, Loader2, Check } from 'lucide-react'
+import { Inbox, Lock, Loader2, Check, X } from 'lucide-react'
 import { formatTimeAgo } from '@/components/dashboard/StatsBar'
 import type { Review } from '@/types/reviews'
 import ServiceOutageBanner from '@/components/ui/ServiceOutageBanner'
@@ -13,6 +13,41 @@ type FilterType = 'all' | 'needs-reply' | 'replied'
 interface Props {
   subscriptionTier: string
   aiRepliesUsed: number
+  gbpConnectedAt: string | null
+  gbpLocationName: string | null
+}
+
+const GBP_MESSAGES: Record<string, string> = {
+  connected: 'Google Business Profile connected.',
+  connected_no_account:
+    'Connected, but no Business Profile was found on that Google account.',
+  denied: 'Connection cancelled.',
+}
+
+function getGbpMessage(reason: string): string {
+  return GBP_MESSAGES[reason] ?? 'Connection failed. Please try again.'
+}
+
+type GbpVariant = 'success' | 'warning' | 'error'
+
+const GBP_VARIANT_CLASSES: Record<GbpVariant, string> = {
+  success: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+  warning: 'bg-amber-500/10 border-amber-500/20 text-amber-400',
+  error: 'bg-red-500/10 border-red-500/20 text-red-400',
+}
+
+function getGbpVariant(reason: string): GbpVariant {
+  if (reason === 'connected') return 'success'
+  if (reason === 'connected_no_account') return 'warning'
+  return 'error'
+}
+
+function formatConnectedDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 const NOW = new Date('2026-05-23T12:00:00Z')
@@ -87,8 +122,11 @@ function StarRating({ rating }: { rating: number }) {
 
 const hasReviews = true
 
-export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props) {
+export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConnectedAt, gbpLocationName }: Props) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const gbpReason = searchParams.get('gbp')
+  const [gbpMessageDismissed, setGbpMessageDismissed] = useState(false)
   const [filter, setFilter] = useState<FilterType>('all')
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
   const [loadingReplyId, setLoadingReplyId] = useState<number | null>(null)
@@ -215,6 +253,48 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed }: Props
 
   return (
     <>
+      {gbpReason && !gbpMessageDismissed && (
+        <div
+          className={`flex items-center gap-2 rounded-lg border p-3 w-full mb-4 ${GBP_VARIANT_CLASSES[getGbpVariant(gbpReason)]}`}
+        >
+          <p className="text-sm flex-1">{getGbpMessage(gbpReason)}</p>
+          <button
+            onClick={() => setGbpMessageDismissed(true)}
+            className="flex-shrink-0 hover:opacity-75 transition-opacity"
+            aria-label="Dismiss"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6">
+        {gbpConnectedAt ? (
+          <>
+            <h2 className="text-white font-semibold text-base mb-1.5">Google Business Profile connected</h2>
+            <p className="text-gray-400 text-sm">
+              {gbpLocationName ?? 'Location not yet identified'}
+            </p>
+            <p className="text-gray-500 text-xs mt-1">
+              Connected {formatConnectedDate(gbpConnectedAt)}
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="text-white font-semibold text-base mb-1.5">Connect your Google Business Profile</h2>
+            <p className="text-gray-400 text-sm mb-4 max-w-lg">
+              Ominvo needs access to read your reviews and post replies on your behalf. You can disconnect at any time from Settings.
+            </p>
+            <a
+              href="/api/gbp/connect"
+              className="inline-flex items-center justify-center px-5 py-2.5 bg-white text-black text-sm font-medium rounded-full hover:bg-gray-100 transition-colors"
+            >
+              Connect Google Business Profile
+            </a>
+          </>
+        )}
+      </div>
+
       {hasReviews ? (
         <>
 

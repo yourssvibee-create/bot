@@ -25,11 +25,13 @@ export default async function ReviewsPage() {
 
   const { data: businessRow } = await supabase
     .from('businesses')
-    .select('subscription_tier')
+    .select('subscription_tier, gbp_connected_at, gbp_location_name')
     .eq('id', ctx.businessId)
     .single()
 
   const subscriptionTier = (businessRow?.subscription_tier as string) ?? 'noob'
+  const gbpConnectedAt = (businessRow?.gbp_connected_at as string | null) ?? null
+  const gbpLocationName = (businessRow?.gbp_location_name as string | null) ?? null
 
   let aiRepliesUsed = 0
   if (subscriptionTier === 'noob') {
@@ -119,40 +121,13 @@ export default async function ReviewsPage() {
                 Manage and respond to your customer reviews
               </p>
             </div>
-
-            {/* Connect button — disabled with tooltip */}
-            <div className="relative group flex-shrink-0">
-              <button
-                disabled
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm text-gray-500 cursor-not-allowed select-none"
-              >
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-                Connect Google Business
-              </button>
-              {/* Tooltip */}
-              <div className="pointer-events-none absolute right-0 top-full mt-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                <div className="rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-xs text-gray-300 whitespace-nowrap backdrop-blur-sm">
-                  Available after GBP verification
-                </div>
-              </div>
-            </div>
           </div>
 
           <ReviewsClient
             subscriptionTier={subscriptionTier}
             aiRepliesUsed={aiRepliesUsed}
+            gbpConnectedAt={gbpConnectedAt}
+            gbpLocationName={gbpLocationName}
           />
 
         </div>
