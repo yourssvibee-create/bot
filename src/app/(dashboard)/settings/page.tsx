@@ -33,7 +33,7 @@ export default async function SettingsPage() {
       .single(),
     supabase
       .from('businesses')
-      .select('name, business_type, subscription_tier, email_monthly_report, referral_code, referred_by, successful_referrals')
+      .select('name, business_type, subscription_tier, email_monthly_report, referral_code, referred_by, successful_referrals, gbp_connected_at, gbp_location_name')
       .eq('id', ctx.businessId)
       .single(),
   ])
@@ -45,6 +45,8 @@ export default async function SettingsPage() {
     email_monthly_report: businessProfile?.email_monthly_report ?? false,
     referral_code: businessProfile?.referral_code ?? '',
     successful_referrals: businessProfile?.successful_referrals ?? 0,
+    gbp_connected_at: businessProfile?.gbp_connected_at ?? null,
+    gbp_location_name: businessProfile?.gbp_location_name ?? null,
     email_alerts_enabled: userProfile?.email_alerts_enabled ?? true,
     email_alert_filter: userProfile?.email_alert_filter ?? 'all',
     email_digest_preference: userProfile?.email_digest_preference ?? 'instant',
@@ -132,6 +134,8 @@ export default async function SettingsPage() {
               emailMonthlyReport={profile.email_monthly_report as boolean}
               referralCode={profile.referral_code as string}
               successfulReferrals={profile.successful_referrals as number}
+              gbpConnectedAt={profile.gbp_connected_at as string | null}
+              gbpLocationName={profile.gbp_location_name as string | null}
               emailAlertsEnabled={profile.email_alerts_enabled as boolean}
               emailAlertFilter={profile.email_alert_filter as string}
               emailDigestPreference={profile.email_digest_preference as string}

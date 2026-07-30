@@ -29,6 +29,8 @@ interface Props {
   emailMonthlyReport: boolean
   referralCode: string
   successfulReferrals: number
+  gbpConnectedAt: string | null
+  gbpLocationName: string | null
   role: 'owner' | 'member'
 }
 
@@ -79,6 +81,8 @@ export default function SettingsClient({
   emailMonthlyReport: initialEmailMonthlyReport,
   referralCode,
   successfulReferrals,
+  gbpConnectedAt,
+  gbpLocationName,
   role,
 }: Props) {
   const supabase = createClient()
@@ -90,6 +94,11 @@ export default function SettingsClient({
   )
   const [bizStatus, setBizStatus] = useState<SaveStatus>('idle')
   const [bizError, setBizError] = useState('')
+
+  // Card: Google Business Profile
+  const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
+  const [disconnecting, setDisconnecting] = useState(false)
+  const [disconnectError, setDisconnectError] = useState<string | null>(null)
 
   // Card 2: Password
   const [newPassword, setNewPassword] = useState('')
@@ -466,6 +475,29 @@ export default function SettingsClient({
     }
   }
 
+  async function handleGbpDisconnect() {
+    if (disconnecting) return
+    setDisconnecting(true)
+    setDisconnectError(null)
+    try {
+      const res = await fetch('/api/gbp/disconnect', { method: 'POST' })
+      if (res.ok) {
+        router.refresh()
+      } else {
+        const j = await res.json().catch(() => ({}))
+        setDisconnectError(
+          j.error === 'forbidden'
+            ? 'Only the business owner can disconnect.'
+            : "Couldn't disconnect — please try again."
+        )
+        setDisconnecting(false)
+      }
+    } catch {
+      setDisconnectError('Network error — please try again.')
+      setDisconnecting(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       {!isOwner && (
@@ -536,6 +568,64 @@ export default function SettingsClient({
             )}
           </div>
         </div>
+      </div>
+
+      {/* ── Card: Google Business Profile ──────────────────────── */}
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+        <h2 className="font-serif text-xl font-semibold text-white mb-6">Google Business Profile</h2>
+        {gbpConnectedAt ? (
+          <>
+            <p className="text-white font-semibold text-sm">Google Business Profile connected</p>
+            <p className="text-gray-400 text-sm mt-1">{gbpLocationName ?? 'Location not yet identified'}</p>
+            <p className="text-gray-500 text-xs mt-1">
+              Connected {new Date(gbpConnectedAt).toLocaleDateString()}
+            </p>
+            {!confirmingDisconnect ? (
+              <button
+                onClick={() => setConfirmingDisconnect(true)}
+                className="mt-4 px-4 py-2 text-sm rounded-full border border-white/20 text-white hover:bg-white/5 transition-colors"
+              >
+                Disconnect
+              </button>
+            ) : (
+              <div className="border border-white/10 rounded-xl p-4 mt-4">
+                <p className="text-white font-semibold text-sm">Disconnect Google Business Profile?</p>
+                <p className="text-gray-400 text-sm mt-1">
+                  Ominvo will stop syncing new reviews and can no longer post replies on your behalf. Your existing reviews stay in your dashboard. You&apos;ll need to reconnect to resume.
+                </p>
+                {disconnectError && (
+                  <p className="text-red-400 text-sm mt-2">{disconnectError}</p>
+                )}
+                <div className="flex items-center gap-3 mt-4">
+                  <button
+                    onClick={handleGbpDisconnect}
+                    disabled={disconnecting}
+                    className="px-4 py-2 text-sm rounded-full bg-red-500/90 text-white hover:bg-red-500 transition-colors disabled:opacity-50"
+                  >
+                    {disconnecting ? 'Disconnecting…' : 'Yes, disconnect'}
+                  </button>
+                  <button
+                    onClick={() => { setConfirmingDisconnect(false); setDisconnectError(null) }}
+                    className="px-4 py-2 text-sm rounded-full border border-white/20 text-white hover:bg-white/5 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="text-white font-semibold text-sm">Google Business Profile not connected</p>
+            <p className="text-gray-400 text-sm mt-1">Connect to start syncing your reviews and posting replies.</p>
+            <a
+              href="/api/gbp/connect"
+              className="mt-4 inline-flex items-center justify-center px-5 py-2.5 bg-white text-black text-sm font-medium rounded-full hover:bg-gray-100 transition-colors"
+            >
+              Connect Google Business Profile
+            </a>
+          </>
+        )}
       </div>
 
       {/* ── Card 2: Account ────────────────────────────────────── */}

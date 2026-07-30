@@ -278,6 +278,12 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
             <p className="text-gray-500 text-xs mt-1">
               Connected {formatConnectedDate(gbpConnectedAt)}
             </p>
+            <a
+              href="/settings"
+              className="text-gray-400 text-xs mt-2 inline-block underline hover:text-gray-300 transition-colors"
+            >
+              Manage in Settings
+            </a>
           </>
         ) : (
           <>
