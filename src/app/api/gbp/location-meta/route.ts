@@ -95,10 +95,61 @@ export async function GET() {
 
   const googleResponse = await locationRes.json()
 
+  const persisted: Record<string, boolean> = {
+    gbp_latitude: false,
+    gbp_longitude: false,
+    gbp_place_id: false,
+    gbp_maps_uri: false,
+    gbp_new_review_uri: false,
+  }
+
+  if (locationRes.ok) {
+    const updateFields: Record<string, unknown> = {}
+
+    const latitude = googleResponse?.latlng?.latitude
+    const longitude = googleResponse?.latlng?.longitude
+    const placeId = googleResponse?.metadata?.placeId
+    const mapsUri = googleResponse?.metadata?.mapsUri
+    const newReviewUri = googleResponse?.metadata?.newReviewUri
+
+    if (typeof latitude === 'number') {
+      updateFields.gbp_latitude = latitude
+      persisted.gbp_latitude = true
+    }
+    if (typeof longitude === 'number') {
+      updateFields.gbp_longitude = longitude
+      persisted.gbp_longitude = true
+    }
+    if (typeof placeId === 'string') {
+      updateFields.gbp_place_id = placeId
+      persisted.gbp_place_id = true
+    }
+    if (typeof mapsUri === 'string') {
+      updateFields.gbp_maps_uri = mapsUri
+      persisted.gbp_maps_uri = true
+    }
+    if (typeof newReviewUri === 'string') {
+      updateFields.gbp_new_review_uri = newReviewUri
+      persisted.gbp_new_review_uri = true
+    }
+
+    if (Object.keys(updateFields).length > 0) {
+      const { error: persistError } = await serviceClient
+        .from('businesses')
+        .update(updateFields)
+        .eq('id', ctx.businessId)
+
+      if (persistError) {
+        console.error('GBP location-meta: failed to persist location fields:', persistError)
+      }
+    }
+  }
+
   return NextResponse.json({
     ok: locationRes.ok,
     status: locationRes.status,
     requestedReadMask: READ_MASK,
     googleResponse,
+    persisted,
   })
 }

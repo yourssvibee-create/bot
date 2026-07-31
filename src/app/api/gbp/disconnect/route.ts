@@ -22,6 +22,11 @@ export async function POST() {
       gbp_account_name: null,
       gbp_location_name: null,
       gbp_connected_at: null,
+      gbp_latitude: null,
+      gbp_longitude: null,
+      gbp_place_id: null,
+      gbp_maps_uri: null,
+      gbp_new_review_uri: null,
     })
     .eq('id', ctx.businessId)
 

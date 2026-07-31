@@ -135,6 +135,37 @@ export async function GET(request: NextRequest) {
     connectedNoAccount = true
   }
 
+  const locationMeta: Record<string, unknown> = {}
+
+  if (locationName) {
+    try {
+      const locationRes = await fetch(
+        `https://mybusinessbusinessinformation.googleapis.com/v1/${locationName}?readMask=name,title,storefrontAddress,latlng,metadata`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      )
+
+      if (locationRes.ok) {
+        const locationData = await locationRes.json()
+
+        const latitude = locationData?.latlng?.latitude
+        const longitude = locationData?.latlng?.longitude
+        const placeId = locationData?.metadata?.placeId
+        const mapsUri = locationData?.metadata?.mapsUri
+        const newReviewUri = locationData?.metadata?.newReviewUri
+
+        if (typeof latitude === 'number') locationMeta.gbp_latitude = latitude
+        if (typeof longitude === 'number') locationMeta.gbp_longitude = longitude
+        if (typeof placeId === 'string') locationMeta.gbp_place_id = placeId
+        if (typeof mapsUri === 'string') locationMeta.gbp_maps_uri = mapsUri
+        if (typeof newReviewUri === 'string') locationMeta.gbp_new_review_uri = newReviewUri
+      } else {
+        console.error('GBP callback: location detail fetch failed:', locationRes.status)
+      }
+    } catch (err) {
+      console.error('GBP callback: location detail fetch threw:', err)
+    }
+  }
+
   const serviceClient = createServiceClient()
   const { error: updateError } = await serviceClient
     .from('businesses')
@@ -143,6 +174,7 @@ export async function GET(request: NextRequest) {
       gbp_account_name: accountName,
       gbp_location_name: locationName,
       gbp_connected_at: new Date().toISOString(),
+      ...locationMeta,
     })
     .eq('id', businessId)
 
