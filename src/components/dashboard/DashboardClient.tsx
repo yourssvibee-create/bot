@@ -5,6 +5,7 @@ import { Lock } from 'lucide-react'
 import StatsBar from '@/components/dashboard/StatsBar'
 import RoiCards from '@/components/dashboard/RoiCards'
 import RatingTrend from '@/components/dashboard/RatingTrend'
+import CompetitorPanel from '@/components/dashboard/CompetitorPanel'
 import type { Review } from '@/types/reviews'
 
 const NOW = new Date('2026-05-23T12:00:00Z')
@@ -185,16 +186,7 @@ export default function DashboardClient({ totalPostedReplies, subscriptionTier }
 
       {/* Competitor Tracking */}
       {subscriptionTier === 'gigachad' ? (
-        <div className="mb-8">
-          <div className="mb-5 pl-3 border-l-2 border-[#F5B84B]/40">
-            <h2 className="text-white text-xl font-semibold">Competitor Tracking</h2>
-            <p className="text-gray-500 text-xs mt-0.5">How you stack up against nearby businesses</p>
-          </div>
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-            <p className="text-gray-500 text-sm">Available after Google Business Profile connects</p>
-            <p className="text-gray-600 text-xs mt-1">Competitor data requires Google Places API — estimated ~July 23</p>
-          </div>
-        </div>
+        <CompetitorPanel />
       ) : (
         <div className="relative mb-8 rounded-2xl overflow-hidden">
           <div className="pointer-events-none select-none blur-[2px] opacity-40">

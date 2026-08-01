@@ -1,0 +1,7 @@
+[33mcommit 8765a5efd7fdc62a73f8b151bf9f66895ac4e982[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/master[m[33m)[m
+Author: nishantaduttaa-collab <nishantaduttaa@gmail.com>
+Date:   Sat Aug 1 15:36:19 2026 +0530
+
+    Day 91: regen schema.sql for competitor tracking migrations
+    
+    Hand-reconstructed from the three migrations applied live today: five gbp_* location columns on businesses, the competitors table, and competitor_snapshots. Includes PKs, FKs, indexes, RLS enable, and policies. Header flags this as a manual reconstruction, not a live re-extraction - the three named objects are authoritative; unrelated objects remain as of the Day 88 baseline. Closes the stale-schema false-alarm source before it can misfire next session.
