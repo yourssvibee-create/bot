@@ -11,6 +11,13 @@
 -- NOTE: section 7's trigger lives on auth.users, NOT public. A dump taken with
 -- pg_dump --schema=public would silently omit it and every future signup would
 -- fail to create a profile. It is included here deliberately.
+--
+-- UPDATED Day 92, 1 Aug 2026: hand-reconstructed (not re-extracted from a live
+-- connection — no DB access from this session) to add the 5 gbp_* location
+-- columns on businesses, and the competitors / competitor_snapshots tables,
+-- per the exact DDL applied to the live project earlier today. Everything
+-- else in this file is unchanged from the Day 88 extraction and has NOT been
+-- reverified against the live DB.
 -- ============================================================================
 
 
@@ -68,7 +75,12 @@ CREATE TABLE public.businesses (
   gbp_refresh_token text,
   gbp_account_name text,
   gbp_location_name text,
-  gbp_connected_at timestamp with time zone
+  gbp_connected_at timestamp with time zone,
+  gbp_latitude double precision,
+  gbp_longitude double precision,
+  gbp_place_id text,
+  gbp_maps_uri text,
+  gbp_new_review_uri text
 );
 
 CREATE TABLE public.business_members (
@@ -282,6 +294,23 @@ CREATE TABLE public.outreach_generations (
   sent_at timestamp with time zone
 );
 
+CREATE TABLE public.competitors (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  business_id uuid NOT NULL,
+  place_id text NOT NULL,
+  added_at timestamp with time zone DEFAULT now() NOT NULL,
+  added_by uuid
+);
+
+CREATE TABLE public.competitor_snapshots (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  competitor_id uuid NOT NULL,
+  business_id uuid NOT NULL,
+  rating numeric(2,1),
+  review_count integer,
+  captured_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
 
 -- ============================================================================
 -- 3. PRIMARY KEYS, UNIQUE, CHECK CONSTRAINTS
@@ -313,6 +342,11 @@ ALTER TABLE public.businesses ADD CONSTRAINT businesses_business_type_check CHEC
 ALTER TABLE public.businesses ADD CONSTRAINT businesses_risk_level_check CHECK ((risk_level = ANY (ARRAY['green'::text, 'yellow'::text, 'red'::text])));
 ALTER TABLE public.businesses ADD CONSTRAINT businesses_slug_format CHECK (((slug IS NULL) OR ((slug ~ '^[a-z0-9-]+$'::text) AND ((length(slug) >= 3) AND (length(slug) <= 60)))));
 ALTER TABLE public.businesses ADD CONSTRAINT businesses_subscription_tier_check CHECK ((subscription_tier = ANY (ARRAY['noob'::text, 'chad'::text, 'gigachad'::text, 'lifetime'::text])));
+
+ALTER TABLE public.competitor_snapshots ADD CONSTRAINT competitor_snapshots_pkey PRIMARY KEY (id);
+
+ALTER TABLE public.competitors ADD CONSTRAINT competitors_pkey PRIMARY KEY (id);
+ALTER TABLE public.competitors ADD CONSTRAINT competitors_business_id_place_id_key UNIQUE (business_id, place_id);
 
 ALTER TABLE public.disputes ADD CONSTRAINT disputes_pkey PRIMARY KEY (id);
 ALTER TABLE public.disputes ADD CONSTRAINT disputes_stripe_dispute_id_key UNIQUE (stripe_dispute_id);
@@ -415,15 +449,25 @@ ALTER TABLE public.signup_attempts ADD CONSTRAINT signup_attempts_reviewed_by_fk
 ALTER TABLE public.ip_rate_limit_events ADD CONSTRAINT ip_rate_limit_events_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE SET NULL;
 ALTER TABLE public.ip_rate_limit_events ADD CONSTRAINT ip_rate_limit_events_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES auth.users(id);
 
+ALTER TABLE public.competitors ADD CONSTRAINT competitors_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
+ALTER TABLE public.competitors ADD CONSTRAINT competitors_added_by_fkey FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+ALTER TABLE public.competitor_snapshots ADD CONSTRAINT competitor_snapshots_competitor_id_fkey FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE CASCADE;
+ALTER TABLE public.competitor_snapshots ADD CONSTRAINT competitor_snapshots_business_id_fkey FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE;
+
 
 -- ============================================================================
 -- 5. INDEXES
 -- ============================================================================
 
+CREATE INDEX competitors_business_id_idx ON public.competitors USING btree (business_id);
 CREATE INDEX idx_ai_responses_review_id ON public.ai_responses USING btree (review_id);
 CREATE INDEX idx_ai_responses_user_id ON public.ai_responses USING btree (user_id);
 CREATE INDEX idx_api_usage_business_date ON public.api_usage USING btree (business_id, date);
 CREATE INDEX idx_appeals_pending ON public.appeals USING btree (submitted_at DESC) WHERE (status = 'pending'::text);
+CREATE INDEX idx_competitor_snapshots_business_id ON public.competitor_snapshots USING btree (business_id);
+CREATE INDEX idx_competitor_snapshots_captured_at ON public.competitor_snapshots USING btree (captured_at);
+CREATE INDEX idx_competitor_snapshots_competitor_captured ON public.competitor_snapshots USING btree (competitor_id, captured_at DESC);
 CREATE INDEX idx_ip_rate_limit_events_attempted ON public.ip_rate_limit_events USING btree (attempted_at DESC);
 CREATE INDEX idx_ip_rate_limit_events_ip ON public.ip_rate_limit_events USING btree (ip_address);
 CREATE INDEX idx_outreach_generations_created_at ON public.outreach_generations USING btree (created_at DESC);
@@ -590,6 +634,8 @@ ALTER TABLE public.appeals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.blocked_businesses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.business_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.businesses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.competitor_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.competitors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.disputes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.help_feedback ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ip_rate_limit_events ENABLE ROW LEVEL SECURITY;
@@ -690,6 +736,14 @@ CREATE POLICY "Public can read service health log" ON public.service_health_log 
 
 -- help_feedback
 CREATE POLICY allow_public_insert ON public.help_feedback AS PERMISSIVE FOR INSERT TO public WITH CHECK (true);
+
+-- competitors
+CREATE POLICY "Users can view own competitors" ON public.competitors AS PERMISSIVE FOR SELECT TO public USING ((current_user_business_id() = business_id));
+CREATE POLICY "Users can insert own competitors" ON public.competitors AS PERMISSIVE FOR INSERT TO public WITH CHECK ((current_user_business_id() = business_id));
+CREATE POLICY "Users can delete own competitors" ON public.competitors AS PERMISSIVE FOR DELETE TO public USING ((current_user_business_id() = business_id));
+
+-- competitor_snapshots
+CREATE POLICY "Users can view own competitor_snapshots" ON public.competitor_snapshots AS PERMISSIVE FOR SELECT TO public USING ((current_user_business_id() = business_id));
 
 -- ============================================================================
 -- END OF SCHEMA
