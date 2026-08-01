@@ -65,6 +65,10 @@ function isValidBusinessType(value: string): value is BusinessType {
   return ['salon', 'restaurant', 'gym', 'dentist', 'other'].includes(value)
 }
 
+function businessTypeToSearchTerm(value: BusinessType): string {
+  return value === 'other' ? '' : value
+}
+
 export default function SettingsClient({
   userId,
   businessId,
@@ -156,6 +160,16 @@ export default function SettingsClient({
   const [inviteError, setInviteError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionLoading, setActionLoading] = useState<{ type: 'revoke' | 'remove'; id: string } | null>(null)
+
+  // Card 6: Competitors (GigaChad only)
+  const [competitors, setCompetitors] = useState<{ id: string; name: string | null; rating: number | null; reviewCount: number | null }[] | null>(null)
+  const [searchQuery, setSearchQuery] = useState(businessTypeToSearchTerm(businessType))
+  const [searchResults, setSearchResults] = useState<{ placeId: string; name: string; address: string }[] | null>(null)
+  const [searching, setSearching] = useState(false)
+  const [adding, setAdding] = useState<string | null>(null)
+  const [removingCompetitorId, setRemovingCompetitorId] = useState<string | null>(null)
+  const [competitorSearchError, setCompetitorSearchError] = useState<string | null>(null)
+  const [competitorActionError, setCompetitorActionError] = useState<string | null>(null)
 
   useEffect(() => {
     if (tier !== 'gigachad') return
@@ -278,6 +292,109 @@ export default function SettingsClient({
       setActionError('Network error. Please try again.')
     } finally {
       setActionLoading(null)
+    }
+  }
+
+  useEffect(() => {
+    if (tier !== 'gigachad') return
+
+    async function loadCompetitors() {
+      try {
+        const res = await fetch('/api/competitors')
+        const data = await res.json()
+        if (!res.ok) {
+          setCompetitors([])
+          return
+        }
+        setCompetitors(
+          (data as { competitors: { id: string; name: string | null; rating: number | null; reviewCount: number | null }[] }).competitors
+        )
+      } catch {
+        setCompetitors([])
+      }
+    }
+
+    void loadCompetitors()
+  }, [tier])
+
+  async function handleSearchCompetitors() {
+    setCompetitorSearchError(null)
+    setSearching(true)
+    try {
+      const res = await fetch('/api/competitors/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: searchQuery.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        const err = (data as { error?: string }).error
+        if (err === 'invalid_query') {
+          setCompetitorSearchError('Enter something to search.')
+        } else if (err === 'no_location') {
+          setCompetitorSearchError('Connect your Google Business Profile first to search nearby.')
+        } else if (err === 'places_unavailable') {
+          setCompetitorSearchError('Search is temporarily unavailable. Try again.')
+        } else {
+          setCompetitorSearchError("Couldn't search. Try again.")
+        }
+        setSearchResults(null)
+        return
+      }
+      setSearchResults((data as { results: { placeId: string; name: string; address: string }[] }).results)
+    } catch {
+      setCompetitorSearchError("Couldn't search. Try again.")
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  async function handleAddCompetitor(result: { placeId: string; name: string; address: string }) {
+    setCompetitorActionError(null)
+    setAdding(result.placeId)
+    try {
+      const res = await fetch('/api/competitors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ placeId: result.placeId }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        const err = (data as { error?: string }).error
+        if (err === 'already_added') {
+          setCompetitorActionError('Already added.')
+        } else if (err === 'limit_reached') {
+          setCompetitorActionError("You've reached the 5-competitor limit.")
+        } else {
+          setCompetitorActionError('Failed to add competitor.')
+        }
+        return
+      }
+      const { id } = data as { id: string }
+      setCompetitors((prev) => [...(prev ?? []), { id, name: result.name, rating: null, reviewCount: null }])
+      setSearchResults((prev) => (prev ?? []).filter((r) => r.placeId !== result.placeId))
+    } catch {
+      setCompetitorActionError('Network error. Please try again.')
+    } finally {
+      setAdding(null)
+    }
+  }
+
+  async function handleRemoveCompetitor(id: string) {
+    setCompetitorActionError(null)
+    setRemovingCompetitorId(id)
+    try {
+      const res = await fetch(`/api/competitors/${id}`, { method: 'DELETE' })
+      const data = await res.json()
+      if (!res.ok) {
+        setCompetitorActionError((data as { error?: string }).error ?? 'Failed to remove competitor.')
+        return
+      }
+      setCompetitors((prev) => (prev ?? []).filter((c) => c.id !== id))
+    } catch {
+      setCompetitorActionError('Network error. Please try again.')
+    } finally {
+      setRemovingCompetitorId(null)
     }
   }
 
@@ -1338,6 +1455,91 @@ export default function SettingsClient({
                 />
               </div>
             </div>
+          </div>
+
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+            <h2 className="font-serif text-xl font-semibold text-white mb-2">Competitors</h2>
+            <p className="text-gray-500 text-sm mb-6">Track up to 5 nearby businesses. See how you compare on your dashboard.</p>
+
+            <div className="space-y-3 mb-6">
+              {competitors === null ? (
+                <>
+                  {[0, 1].map((i) => (
+                    <div key={i} className="h-[48px] bg-white/[0.03] border border-white/[0.06] rounded-xl animate-pulse" />
+                  ))}
+                </>
+              ) : competitors.length === 0 ? (
+                <p className="text-gray-500 text-sm">None added yet.</p>
+              ) : (
+                competitors.map((c) => (
+                  <div key={c.id} className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                    <p className="text-white text-sm font-medium truncate">{c.name ?? 'Unknown place'}</p>
+                    <button
+                      onClick={() => handleRemoveCompetitor(c.id)}
+                      disabled={removingCompetitorId === c.id}
+                      className="shrink-0 text-gray-400 hover:text-red-400 text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {removingCompetitorId === c.id ? 'Removing…' : 'Remove'}
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {competitorActionError && (
+              <p className="text-red-400 text-sm mb-4">{competitorActionError}</p>
+            )}
+
+            {competitors !== null && competitors.length >= 5 ? (
+              <p className="text-gray-500 text-xs">Maximum of 5 competitors reached. Remove one to add another.</p>
+            ) : (
+              <div>
+                <p className="text-gray-500 text-[11px] font-medium uppercase tracking-wider mb-3">Add a competitor</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => { setSearchQuery(e.target.value); setCompetitorSearchError(null) }}
+                    placeholder="Search nearby businesses…"
+                    className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white/30 transition-colors placeholder-gray-600"
+                  />
+                  <button
+                    onClick={handleSearchCompetitors}
+                    disabled={searching || !searchQuery.trim()}
+                    className="shrink-0 inline-flex items-center gap-2 bg-white text-black rounded-full px-4 py-2 text-sm font-medium hover:bg-gray-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {searching ? 'Searching…' : 'Search'}
+                  </button>
+                </div>
+                {competitorSearchError && (
+                  <p className="text-red-400 text-sm mt-2">{competitorSearchError}</p>
+                )}
+
+                {searchResults && (
+                  <div className="space-y-2 mt-4">
+                    {searchResults.length === 0 ? (
+                      <p className="text-gray-500 text-sm">No results.</p>
+                    ) : (
+                      searchResults.map((result) => (
+                        <div key={result.placeId} className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                          <div className="min-w-0 mr-3">
+                            <p className="text-white text-sm truncate">{result.name}</p>
+                            <p className="text-gray-500 text-xs truncate">{result.address}</p>
+                          </div>
+                          <button
+                            onClick={() => handleAddCompetitor(result)}
+                            disabled={adding === result.placeId || (competitors !== null && competitors.length >= 5)}
+                            className="shrink-0 rounded-full border border-[#F5B84B]/40 text-[#F5B84B] px-3 py-1 text-xs font-medium hover:bg-[#F5B84B]/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {adding === result.placeId ? 'Adding…' : 'Add'}
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </>
       )}
