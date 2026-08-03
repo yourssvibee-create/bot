@@ -55,7 +55,7 @@ export default function InstantAlertsPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
             <Link
-              href="/waitlist"
+              href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
             >
               Join the waitlist
@@ -182,7 +182,7 @@ export default function InstantAlertsPage() {
             Join the waitlist. Be first in when we launch July 23.
           </p>
           <Link
-            href="/waitlist"
+            href="/signup"
             className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
           >
             Join the waitlist

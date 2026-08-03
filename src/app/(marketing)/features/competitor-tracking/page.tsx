@@ -55,7 +55,7 @@ export default function CompetitorTrackingPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
             <Link
-              href="/waitlist"
+              href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
             >
               Join the waitlist
@@ -252,7 +252,7 @@ export default function CompetitorTrackingPage() {
             Join the waitlist. Competitor Tracking goes live when the GBP API does — estimated July 23.
           </p>
           <Link
-            href="/waitlist"
+            href="/signup"
             className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
           >
             Join the waitlist

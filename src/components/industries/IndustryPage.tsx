@@ -55,7 +55,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
           </div>
         )}
         <a
-          href="/waitlist"
+          href="/signup"
           className="mt-10 inline-block bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
         >
           Get Early Access
@@ -254,7 +254,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
           <h2 className="text-3xl font-serif" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{data.ctaHeadline}</h2>
           <p className="text-base text-gray-400 mt-3">{data.ctaSubline}</p>
           <a
-            href="/waitlist"
+            href="/signup"
             className="mt-8 inline-block bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
           >
             Join the Waitlist

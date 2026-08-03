@@ -49,9 +49,9 @@ export default function RoiCalculatorClient() {
         <section className="max-w-4xl mx-auto px-6 pt-20 pb-0">
           <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-6">ROI Calculator</p>
           <h1 className="font-serif text-3xl md:text-5xl leading-tight"
-              style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-            See exactly what review management is worth to your {industryName.toLowerCase()}.
-          </h1>
+                        style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
+                                    See exactly what review management is worth to your {industryName.toLowerCase()}.
+                                              </h1>
           <p className="mt-6 text-lg text-gray-400 max-w-2xl leading-relaxed">
             I built this so you can verify the math yourself. No black box. No marketing bullshit. Real lift numbers from real research, your inputs, transparent arithmetic.
           </p>
@@ -157,7 +157,7 @@ export default function RoiCalculatorClient() {
             We&apos;re inviting the first 20 owners into private beta in July. Founding pricing locked for life.
           </p>
           <Link
-            href="/waitlist"
+            href="/signup"
             className="mt-8 inline-flex items-center gap-2 px-8 py-3 bg-[#F5B84B] text-black font-semibold rounded-full hover:bg-[#e5a93b] transition-colors"
           >
             Join the waitlist →

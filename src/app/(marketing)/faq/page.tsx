@@ -83,7 +83,7 @@ const SECTIONS: FaqSection[] = [
             Ominvo is built for single-location small businesses — one Google Business Profile per
             account. Multi-location support is on the post-launch roadmap. If you run 2+ locations
             today, use the notes field on the{' '}
-            <Link href="/waitlist" className="text-[#F5B84B] hover:underline">
+            <Link href="/signup" className="text-[#F5B84B] hover:underline">
               waitlist form
             </Link>{' '}
             and tell us what you need.
@@ -341,7 +341,7 @@ const SECTIONS: FaqSection[] = [
         a: (
           <>
             Public launch is August 10, 2026. Beta access opens July 23, 2026 for waitlist members.{' '}
-            <Link href="/waitlist" className="text-[#F5B84B] hover:underline">
+            <Link href="/signup" className="text-[#F5B84B] hover:underline">
               Join the waitlist
             </Link>{' '}
             to get an invite when beta opens.
@@ -639,7 +639,7 @@ export default function FaqPage() {
             — replies within one business day.
           </p>
           <Link
-            href="/waitlist"
+            href="/signup"
             className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
           >
             Join the waitlist

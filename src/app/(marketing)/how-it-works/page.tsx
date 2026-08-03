@@ -630,7 +630,7 @@ export default function HowItWorksPage() {
                 Ominvo launches July 23, 2026. Join the waitlist to get early access. The Noob plan is free forever — no card needed. Paid plans start at $24/mo on annual billing.
               </p>
               <div className="flex flex-wrap gap-3 mb-6">
-                <Link href="/waitlist" className="inline-block bg-[#F5B84B] text-black rounded-full px-6 py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors">
+                <Link href="/signup" className="inline-block bg-[#F5B84B] text-black rounded-full px-6 py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors">
                   Join the waitlist
                 </Link>
                 <Link href="/pricing" className="inline-block border border-white/20 text-white rounded-full px-6 py-3 text-sm font-medium hover:bg-white/5 transition-colors">

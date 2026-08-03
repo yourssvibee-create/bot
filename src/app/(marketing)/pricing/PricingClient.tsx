@@ -10,7 +10,7 @@ type Tier = 'noob' | 'chad' | 'gigachad'
 type BillingInterval = 'monthly' | 'annual'
 
 function getCTAHref(tier: Tier, preLaunch: boolean): string {
-  if (preLaunch) return '/waitlist'
+  if (preLaunch) return `/signup?plan=${tier}`
   if (tier === 'noob') return '/signup?plan=noob'
   return `/signup?plan=${tier}`
 }
@@ -272,7 +272,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
 
               {preLaunch ? (
                 <Link
-                  href="/waitlist"
+                  href="/signup?plan=chad"
                   className="block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
                 >
                   {getCTALabel('chad', true)}
@@ -345,7 +345,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
 
               {preLaunch ? (
                 <Link
-                  href="/waitlist"
+                  href="/signup?plan=gigachad"
                   className="block w-full text-center border border-[#F5B84B]/40 text-[#F5B84B] rounded-full py-3 text-sm font-semibold hover:bg-[#F5B84B]/10 transition-colors"
                 >
                   {getCTALabel('gigachad', true)}
@@ -587,7 +587,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href="/waitlist"
+              href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
             >
               Join the waitlist

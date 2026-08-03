@@ -45,7 +45,7 @@ export default function AnalyticsDashboardPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
             <Link
-              href="/waitlist"
+              href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
             >
               Join the waitlist
@@ -763,7 +763,7 @@ export default function AnalyticsDashboardPage() {
             Join the waitlist. Launch is July 23, 2026.
           </p>
           <Link
-            href="/waitlist"
+            href="/signup"
             className="inline-block bg-[#F5B84B] text-black rounded-full px-9 py-4 text-sm font-bold hover:bg-[#e5a93b] transition-colors mb-5"
           >
             Join the waitlist

@@ -64,7 +64,7 @@ export default function Home() {
             </p>
             <div className="mt-10 flex gap-4 justify-center flex-wrap">
               <a
-                href="/waitlist"
+                href="/signup"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
@@ -540,7 +540,7 @@ export default function Home() {
             20 businesses get early access. Join the waitlist and be first in line.
           </p>
           <a
-            href="/waitlist"
+            href="/signup"
             target="_blank"
             rel="noopener noreferrer"
             className="bg-white text-black font-semibold text-lg px-10 py-4 rounded-full hover:bg-gray-100 transition-colors inline-block mt-10"

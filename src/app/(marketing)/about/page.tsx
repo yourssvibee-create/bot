@@ -159,7 +159,7 @@ export default function AboutPage() {
             Ten spots. Real businesses. Real reviews. If you run a salon, restaurant, gym, or dental office and want to be in the first cohort, join the waitlist.
           </p>
           <a
-            href="/waitlist"
+            href="/signup"
             className="inline-block bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
           >
             Join the Waitlist

@@ -34,7 +34,7 @@ export default function SiteHeader() {
                 <span className="font-semibold text-white">July 23, 2026</span>
                 {' '}— only 20 spots remain{' '}
                 <a
-                  href="/waitlist"
+                  href="/signup"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#F5B84B] font-medium hover:underline"
@@ -161,7 +161,7 @@ export default function SiteHeader() {
               Sign in
             </a>
             <a
-              href="/waitlist"
+              href="/signup"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-5 py-2 border border-[#F5B84B]/60 rounded-full text-sm font-medium text-[#F5B84B] hover:bg-[#F5B84B] hover:text-black transition-all duration-300"
@@ -234,7 +234,7 @@ export default function SiteHeader() {
               Sign in
             </a>
             <a
-              href="/waitlist"
+              href="/signup"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 flex items-center justify-center gap-2 px-5 py-2.5 border border-[#F5B84B]/60 rounded-full text-sm font-medium text-[#F5B84B] hover:bg-[#F5B84B] hover:text-black transition-all duration-300 w-full"
