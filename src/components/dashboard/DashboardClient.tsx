@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
 import StatsBar from '@/components/dashboard/StatsBar'
@@ -13,6 +14,104 @@ interface Props {
   subscriptionTier: string
   reviews: Review[]
   now: Date
+}
+
+type InsightRow = {
+  status: string
+  theme: string | null
+  detail: string | null
+  sample_size: number
+  computed_at: string
+} | null
+
+type InsightsResponse = {
+  complaint: InsightRow
+  strength: InsightRow
+}
+
+type InsightsState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'loaded'; data: InsightsResponse }
+
+function getInsightDisplay(
+  state: InsightsState,
+  insight: InsightRow,
+  okBadge: string
+): { badge: string; body: ReactNode } {
+  if (state.status === 'loading') {
+    return { badge: 'Analyzing…', body: 'Analyzing your reviews…' }
+  }
+  if (state.status === 'error') {
+    return { badge: 'Unavailable', body: 'Insights temporarily unavailable.' }
+  }
+  if (insight && insight.status === 'ok' && insight.theme && insight.detail) {
+    return {
+      badge: okBadge,
+      body: (
+        <>
+          <span className="text-white font-medium">{insight.theme}.</span> {insight.detail}
+        </>
+      ),
+    }
+  }
+  return { badge: 'Building baseline', body: 'Not enough reviews yet to detect a pattern. This updates weekly.' }
+}
+
+function AIInsightsCards() {
+  const [state, setState] = useState<InsightsState>({ status: 'loading' })
+
+  useEffect(() => {
+    let cancelled = false
+
+    fetch('/api/insights')
+      .then(async (res) => {
+        if (!res.ok) throw new Error('request failed')
+        return (await res.json()) as InsightsResponse
+      })
+      .then((data) => {
+        if (!cancelled) setState({ status: 'loaded', data })
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: 'error' })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const complaint = getInsightDisplay(state, state.status === 'loaded' ? state.data.complaint : null, 'Needs action')
+  const strength = getInsightDisplay(state, state.status === 'loaded' ? state.data.strength : null, 'Highlight this')
+
+  return (
+    <>
+      <div className="bg-white/5 border border-white/10 border-l-2 border-l-red-500/40 rounded-2xl p-5 flex items-start gap-4">
+        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center mt-0.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <p className="text-white text-sm font-medium">Recurring complaint detected</p>
+            <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">{complaint.badge}</span>
+          </div>
+          <p className="text-gray-600 text-sm">{complaint.body}</p>
+        </div>
+      </div>
+      <div className="bg-white/5 border border-white/10 border-l-2 border-l-emerald-500/40 rounded-2xl p-5 flex items-start gap-4">
+        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center mt-0.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <p className="text-white text-sm font-medium">Consistent strength identified</p>
+            <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">{strength.badge}</span>
+          </div>
+          <p className="text-gray-600 text-sm">{strength.body}</p>
+        </div>
+      </div>
+    </>
+  )
 }
 
 export default function DashboardClient({ totalPostedReplies, subscriptionTier, reviews, now }: Props) {
@@ -178,30 +277,7 @@ export default function DashboardClient({ totalPostedReplies, subscriptionTier, 
             <p className="text-gray-500 text-xs mt-0.5">Pattern detection across your reviews</p>
           </div>
           <div className="grid grid-cols-1 gap-3">
-            <div className="bg-white/5 border border-white/10 border-l-2 border-l-red-500/40 rounded-2xl p-5 flex items-start gap-4">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center mt-0.5">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="text-white text-sm font-medium">Recurring complaint detected</p>
-                  <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">Needs action</span>
-                </div>
-                <p className="text-gray-600 text-sm">Available after Google Business Profile connects — Ominvo will surface patterns in your 1–3 star reviews automatically.</p>
-              </div>
-            </div>
-            <div className="bg-white/5 border border-white/10 border-l-2 border-l-emerald-500/40 rounded-2xl p-5 flex items-start gap-4">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center mt-0.5">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="text-white text-sm font-medium">Consistent strength identified</p>
-                  <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">Highlight this</span>
-                </div>
-                <p className="text-gray-600 text-sm">Available after Google Business Profile connects — Ominvo will identify what customers consistently praise so you can double down on it.</p>
-              </div>
-            </div>
+            <AIInsightsCards />
             <div className="bg-white/5 border border-white/10 border-l-2 border-l-[#F5B84B]/40 rounded-2xl p-5 flex items-start gap-4">
               <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#F5B84B]/10 flex items-center justify-center mt-0.5">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5B84B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
