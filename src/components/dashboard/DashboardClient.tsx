@@ -16,6 +16,58 @@ interface Props {
 }
 
 export default function DashboardClient({ totalPostedReplies, subscriptionTier, reviews, now }: Props) {
+  const currentMonthReviews = reviews.filter(
+    (r) =>
+      r.createdAt.getMonth() === now.getMonth() &&
+      r.createdAt.getFullYear() === now.getFullYear()
+  )
+
+  const priorMonths = [1, 2].map((offset) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - offset, 1)
+    return { month: d.getMonth(), year: d.getFullYear() }
+  })
+  const priorTwoMonthsReviews = reviews.filter((r) =>
+    priorMonths.some(
+      (m) => r.createdAt.getMonth() === m.month && r.createdAt.getFullYear() === m.year
+    )
+  )
+
+  const currentCount = currentMonthReviews.length
+  const currentAvg =
+    currentCount > 0
+      ? currentMonthReviews.reduce((sum, r) => sum + r.rating, 0) / currentCount
+      : null
+  const priorAvg =
+    priorTwoMonthsReviews.length > 0
+      ? priorTwoMonthsReviews.reduce((sum, r) => sum + r.rating, 0) / priorTwoMonthsReviews.length
+      : null
+
+  let trendBody = 'Not enough reviews this month yet to compare.'
+  let trendBadge = 'Building baseline'
+
+  if (currentCount === 0 || currentAvg === null) {
+    trendBody = 'Not enough reviews this month yet to compare.'
+    trendBadge = 'Building baseline'
+  } else if (priorAvg === null) {
+    trendBody = 'Building your first monthly comparison.'
+    trendBadge = 'Building baseline'
+  } else if (currentCount < 5) {
+    trendBody = `Early signal: ${currentCount} ${currentCount === 1 ? 'review' : 'reviews'} this month averaging ${currentAvg.toFixed(1)}★ — building the picture.`
+    trendBadge = 'Early signal'
+  } else {
+    const delta = Math.round((currentAvg - priorAvg) * 10) / 10
+    if (delta <= -0.2) {
+      trendBody = `Rating average down ${Math.abs(delta).toFixed(1)} stars this month vs the last two.`
+      trendBadge = 'Watch this'
+    } else if (delta >= 0.2) {
+      trendBody = `Rating average up ${delta.toFixed(1)} stars this month vs the last two.`
+      trendBadge = 'Looking good'
+    } else {
+      trendBody = 'Rating steady this month vs the last two.'
+      trendBadge = 'Steady'
+    }
+  }
+
   return (
     <>
       <StatsBar reviews={reviews} now={now} />
@@ -157,9 +209,9 @@ export default function DashboardClient({ totalPostedReplies, subscriptionTier, 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <p className="text-white text-sm font-medium">Trend to monitor</p>
-                  <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">Watch this</span>
+                  <span className="inline-flex items-center rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] text-gray-500">{trendBadge}</span>
                 </div>
-                <p className="text-gray-600 text-sm">Available after Google Business Profile connects — Ominvo will flag emerging patterns before they become problems.</p>
+                <p className="text-gray-600 text-sm">{trendBody}</p>
               </div>
             </div>
           </div>
