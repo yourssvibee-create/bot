@@ -6,6 +6,7 @@ import { getBusinessContext } from '@/lib/business'
 import NavLinks from '@/components/dashboard/NavLinks'
 import DashboardClient from '@/components/dashboard/DashboardClient'
 import ActivityPing from '@/components/dashboard/ActivityPing'
+import type { Review } from '@/types/reviews'
 
 export const metadata = { title: 'Dashboard — Ominvo' }
 
@@ -51,6 +52,23 @@ export default async function DashboardPage() {
     .single()
 
   const subscriptionTier = businessRow?.subscription_tier ?? 'noob'
+
+  const { data: reviewRows } = await supabase
+    .from('reviews')
+    .select('id, reviewer_name, rating, review_text, review_date, is_replied')
+    .eq('business_id', ctx.businessId)
+    .order('review_date', { ascending: false })
+
+  const reviews: Review[] = (reviewRows ?? []).map((r) => ({
+    id: r.id,
+    name: r.reviewer_name,
+    rating: r.rating,
+    text: r.review_text ?? '',
+    createdAt: new Date(r.review_date),
+    replied: r.is_replied,
+  }))
+
+  const now = new Date()
 
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
@@ -118,7 +136,7 @@ export default async function DashboardPage() {
             <p className="text-gray-400 text-sm mt-1.5">Your business performance at a glance</p>
           </div>
 
-          <DashboardClient totalPostedReplies={totalPostedReplies ?? 0} subscriptionTier={subscriptionTier} />
+          <DashboardClient totalPostedReplies={totalPostedReplies ?? 0} subscriptionTier={subscriptionTier} reviews={reviews} now={now} />
 
         </div>
       </main>

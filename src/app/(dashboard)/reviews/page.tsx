@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getBusinessContext } from '@/lib/business'
 import NavLinks from '@/components/dashboard/NavLinks'
 import ReviewsClient from './ReviewsClient'
+import type { Review } from '@/types/reviews'
 
 export const metadata = { title: 'Reviews — Ominvo' }
 
@@ -44,6 +45,23 @@ export default async function ReviewsPage() {
       .gte('created_at', monthStart)
     aiRepliesUsed = count ?? 0
   }
+
+  const { data: reviewRows } = await supabase
+    .from('reviews')
+    .select('id, reviewer_name, rating, review_text, review_date, is_replied')
+    .eq('business_id', ctx.businessId)
+    .order('review_date', { ascending: false })
+
+  const reviews: Review[] = (reviewRows ?? []).map((r) => ({
+    id: r.id,
+    name: r.reviewer_name,
+    rating: r.rating,
+    text: r.review_text ?? '',
+    createdAt: new Date(r.review_date),
+    replied: r.is_replied,
+  }))
+
+  const now = new Date()
 
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
@@ -128,6 +146,8 @@ export default async function ReviewsPage() {
             aiRepliesUsed={aiRepliesUsed}
             gbpConnectedAt={gbpConnectedAt}
             gbpLocationName={gbpLocationName}
+            reviews={reviews}
+            now={now}
           />
 
         </div>

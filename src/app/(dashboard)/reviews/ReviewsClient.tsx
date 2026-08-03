@@ -15,6 +15,8 @@ interface Props {
   aiRepliesUsed: number
   gbpConnectedAt: string | null
   gbpLocationName: string | null
+  reviews: Review[]
+  now: Date
 }
 
 const GBP_MESSAGES: Record<string, string> = {
@@ -50,30 +52,12 @@ function formatConnectedDate(iso: string): string {
   })
 }
 
-const NOW = new Date('2026-05-23T12:00:00Z')
-const DAY = 86400000
-
-function daysAgo(n: number) {
-  return new Date(NOW.getTime() - n * DAY)
-}
-
 function getResponseUrgency(review: Review, now: Date): 'urgent' | 'overdue' | null {
   if (review.replied) return null
   const hoursElapsed = (now.getTime() - review.createdAt.getTime()) / (1000 * 60 * 60)
   if (hoursElapsed <= 4) return 'urgent'
   return 'overdue'
 }
-
-const REVIEWS: Review[] = [
-  { id: 1, name: 'Sarah Mitchell', rating: 5, text: 'Absolutely love this place! The staff is incredibly warm and the results were amazing. Will definitely be coming back.', createdAt: daysAgo(2),  replied: true  },
-  { id: 2, name: 'James Kowalski', rating: 2, text: 'Waited 45 minutes past my appointment. The service itself was okay but the time management needs serious work.',                createdAt: daysAgo(3),  replied: false },
-  { id: 3, name: 'Emily Carter',   rating: 5, text: "Best salon experience I've had. Clean, professional, and the team really listens to what you want.",                             createdAt: daysAgo(5),  replied: true  },
-  { id: 4, name: 'Tom Nguyen',     rating: 4, text: 'Good experience overall. The ambiance is great and staff is friendly. Pricing is a bit on the higher side.',                      createdAt: daysAgo(7),  replied: false },
-  { id: 5, name: 'Rachel Burns',   rating: 1, text: "Very disappointed. My appointment was cancelled last minute with no explanation. Won't be returning.",                           createdAt: daysAgo(8),  replied: false },
-  { id: 6, name: 'Marcus Webb',    rating: 5, text: 'Phenomenal service as always! They really go above and beyond for their customers.',                                             createdAt: daysAgo(14), replied: true  },
-  { id: 7, name: 'Priya Sharma',   rating: 4, text: 'Friendly staff and solid service. Booking process could be smoother.',                                                           createdAt: daysAgo(38), replied: true  },
-  { id: 8, name: 'David Park',     rating: 3, text: 'Average experience. Not bad, not great. The location is convenient at least.',                                                   createdAt: daysAgo(45), replied: true  },
-]
 
 const AVATAR_PALETTES = [
   { bg: 'bg-violet-500/20', text: 'text-violet-300', border: 'border-violet-500/20' },
@@ -120,22 +104,21 @@ function StarRating({ rating }: { rating: number }) {
   )
 }
 
-const hasReviews = true
-
-export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConnectedAt, gbpLocationName }: Props) {
+export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConnectedAt, gbpLocationName, reviews, now }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const gbpReason = searchParams.get('gbp')
+  const hasReviews = reviews.length > 0
   const [gbpMessageDismissed, setGbpMessageDismissed] = useState(false)
   const [filter, setFilter] = useState<FilterType>('all')
-  const [expanded, setExpanded] = useState<Set<number>>(new Set())
-  const [loadingReplyId, setLoadingReplyId] = useState<number | null>(null)
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [loadingReplyId, setLoadingReplyId] = useState<string | null>(null)
   const [modalReview, setModalReview] = useState<Review | null>(null)
   const [draftReply, setDraftReply] = useState('')
   const [aiResponseId, setAiResponseId] = useState<string | null>(null)
   const [postingReply, setPostingReply] = useState(false)
   const [postReplyError, setPostReplyError] = useState<string | null>(null)
-  const [postedReplyIds, setPostedReplyIds] = useState<Set<number>>(new Set())
+  const [postedReplyIds, setPostedReplyIds] = useState<Set<string>>(new Set())
   const [copySuccess, setCopySuccess] = useState(false)
   const [replyError, setReplyError] = useState<string | null>(null)
   const [aiError, setAiError] = useState<string | null>(null)
@@ -162,7 +145,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
     setCopySuccess(false)
   }
 
-  const toggleExpand = (id: number) => {
+  const toggleExpand = (id: string) => {
     setExpanded((prev) => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
@@ -236,9 +219,9 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
     }
   }
 
-  const liveNeedsReplyCount = REVIEWS.filter(r => !r.replied && !postedReplyIds.has(r.id)).length
+  const liveNeedsReplyCount = reviews.filter(r => !r.replied && !postedReplyIds.has(r.id)).length
 
-  const filtered = REVIEWS.filter((r) => {
+  const filtered = reviews.filter((r) => {
     if (showBadOnly && r.rating > 3) return false
     if (filter === 'needs-reply') return !r.replied && !postedReplyIds.has(r.id)
     if (filter === 'replied') return r.replied
@@ -319,7 +302,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
                 >
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                   Google
-                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-black/15 text-black text-[9px] font-semibold">{REVIEWS.length}</span>
+                  <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-black/15 text-black text-[9px] font-semibold">{reviews.length}</span>
                 </button>
                 <div className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1 text-xs text-gray-600 cursor-not-allowed select-none flex-shrink-0">
                   Facebook <span className="text-[9px] border border-white/10 rounded-full px-1.5 py-0.5">Soon</span>
@@ -430,7 +413,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                   Google
-                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-black/15 text-black text-[10px] font-semibold">{REVIEWS.length}</span>
+                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-black/15 text-black text-[10px] font-semibold">{reviews.length}</span>
                 </button>
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-1.5 text-sm text-gray-600 cursor-not-allowed select-none">
                   Facebook <span className="text-[10px] border border-white/10 rounded-full px-1.5 py-0.5 text-gray-600">Soon</span>
@@ -542,7 +525,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
                     const initials = getInitials(review.name)
                     const isExpanded = expanded.has(review.id)
                     const isGenerating = loadingReplyId === review.id
-                    const urgency = getResponseUrgency(review, NOW)
+                    const urgency = getResponseUrgency(review, now)
                     return (
                       <div
                         key={review.id}
@@ -582,7 +565,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
                                     Overdue
                                   </span>
                                 )}
-                                <span className="text-[11px] text-gray-500 pt-0.5">{formatTimeAgo(review.createdAt, NOW)}</span>
+                                <span className="text-[11px] text-gray-500 pt-0.5">{formatTimeAgo(review.createdAt, now)}</span>
                               </div>
                             </div>
                             <div className="mb-2.5">
@@ -700,12 +683,23 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
         <div className="flex flex-col items-center justify-center min-h-[400px]">
           <div className="bg-white/5 border border-white/10 rounded-2xl p-12 flex flex-col items-center text-center max-w-md w-full">
             <Inbox size={48} className="text-gray-600 mb-6" />
-            <h2 className="text-white font-semibold text-xl mb-3">No reviews yet</h2>
-            <p className="text-gray-400 text-sm mb-8 max-w-sm">Connect your Google Business Profile to start collecting and managing reviews.</p>
-            <button disabled className="flex items-center gap-2 bg-white/10 text-gray-500 rounded-full px-6 py-2 text-sm cursor-not-allowed">
-              <Lock size={14} />
-              Connect Google Business Profile
-            </button>
+            {gbpConnectedAt ? (
+              <>
+                <h2 className="text-white font-semibold text-xl mb-3">No reviews yet</h2>
+                <p className="text-gray-400 text-sm mb-8 max-w-sm">Your Google Business Profile is connected. New reviews will sync here automatically — we&apos;ll email you when one lands.</p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-white font-semibold text-xl mb-3">No reviews yet</h2>
+                <p className="text-gray-400 text-sm mb-8 max-w-sm">Connect your Google Business Profile to start collecting and managing reviews.</p>
+                <a
+                  href="/api/gbp/connect"
+                  className="inline-flex items-center justify-center px-5 py-2.5 bg-white text-black text-sm font-medium rounded-full hover:bg-gray-100 transition-colors"
+                >
+                  Connect Google Business Profile
+                </a>
+              </>
+            )}
           </div>
         </div>
       )}
