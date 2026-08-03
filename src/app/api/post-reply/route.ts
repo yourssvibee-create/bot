@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import levenshtein from 'fast-levenshtein'
 import { createClient } from '@/lib/supabase/server'
 import { getBusinessContext } from '@/lib/business'
+import { decryptToken } from '@/lib/crypto'
+
+const GBP_V4_BASE = 'https://mybusiness.googleapis.com/v4'
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
@@ -49,6 +52,155 @@ export async function POST(request: NextRequest) {
   const userEdited = trimmedPosted !== trimmedDraft
   const editDistance = userEdited ? levenshtein.get(trimmedDraft, trimmedPosted) : null
 
+  // ── Resolve the linked review's Google review id ──────────────────────
+  let externalReviewId: string | null = null
+  if (row.review_id) {
+    const { data: reviewRow } = await supabase
+      .from('reviews')
+      .select('external_review_id')
+      .eq('id', row.review_id)
+      .single()
+    externalReviewId = (reviewRow?.external_review_id as string | null) ?? null
+  }
+
+  if (!row.review_id || !externalReviewId) {
+    return NextResponse.json(
+      {
+        error: 'no_google_review_id',
+        message: 'This reply cannot be posted automatically because the review has not been synced from Google yet. Use Copy Reply and paste it into your Google Business Profile.',
+        retryable: false,
+      },
+      { status: 400 }
+    )
+  }
+
+  // ── Load the business's GBP connection ─────────────────────────────────
+  const { data: business, error: businessError } = await supabase
+    .from('businesses')
+    .select('gbp_refresh_token, gbp_account_name, gbp_location_name')
+    .eq('id', ctx.businessId)
+    .single()
+
+  if (
+    businessError ||
+    !business ||
+    !business.gbp_refresh_token ||
+    !business.gbp_account_name ||
+    !business.gbp_location_name
+  ) {
+    return NextResponse.json(
+      {
+        error: 'gbp_not_connected',
+        message: 'Connect your Google Business Profile in Settings before posting replies.',
+        retryable: false,
+      },
+      { status: 409 }
+    )
+  }
+
+  // ── Decrypt refresh token, exchange for a fresh access token ──────────
+  let refreshToken: string
+  try {
+    refreshToken = decryptToken(business.gbp_refresh_token as string)
+  } catch (err) {
+    console.error('post-reply: token decrypt failed:', err)
+    return NextResponse.json(
+      {
+        error: 'token_decrypt_failed',
+        message: 'Something went wrong authenticating with Google. Try reconnecting your Google Business Profile in Settings.',
+        retryable: false,
+      },
+      { status: 500 }
+    )
+  }
+
+  const clientId = process.env.GOOGLE_GBP_CLIENT_ID
+  const clientSecret = process.env.GOOGLE_GBP_CLIENT_SECRET
+  if (!clientId || !clientSecret) {
+    console.error('post-reply: GOOGLE_GBP_CLIENT_ID/SECRET not configured')
+    return NextResponse.json(
+      {
+        error: 'token_refresh_failed',
+        message: 'Could not authenticate with Google. Try reconnecting your Google Business Profile in Settings.',
+        retryable: true,
+      },
+      { status: 502 }
+    )
+  }
+
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+    }),
+  })
+
+  if (!tokenRes.ok) {
+    const errBody = await tokenRes.text()
+    console.error('post-reply: token refresh failed:', tokenRes.status, errBody)
+    return NextResponse.json(
+      {
+        error: 'token_refresh_failed',
+        message: 'Could not authenticate with Google. Try reconnecting your Google Business Profile in Settings.',
+        retryable: true,
+      },
+      { status: 502 }
+    )
+  }
+
+  const tokenData = (await tokenRes.json()) as { access_token?: string }
+  const accessToken = tokenData.access_token
+
+  if (!accessToken) {
+    console.error('post-reply: token refresh succeeded but no access_token was returned')
+    return NextResponse.json(
+      {
+        error: 'token_refresh_failed',
+        message: 'Could not authenticate with Google. Try reconnecting your Google Business Profile in Settings.',
+        retryable: true,
+      },
+      { status: 502 }
+    )
+  }
+
+  // ── Post the reply to Google ───────────────────────────────────────────
+  const accountName = business.gbp_account_name as string
+  const locationName = business.gbp_location_name as string
+
+  // reviewId shape is unverified — defensively normalise in case it ever
+  // arrives as a full resource path rather than a bare id.
+  const rawId = externalReviewId
+  const reviewId = rawId.includes('/') ? rawId.split('/').pop()! : rawId
+
+  const replyUrl = `${GBP_V4_BASE}/${accountName}/${locationName}/reviews/${reviewId}/reply`
+
+  const googleRes = await fetch(replyUrl, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ comment: trimmedPosted }),
+  })
+
+  if (!googleRes.ok) {
+    const errBody = await googleRes.text()
+    console.error('post-reply: Google rejected the reply:', googleRes.status, errBody)
+    return NextResponse.json(
+      {
+        error: 'google_rejected',
+        message: `Google rejected the reply: ${googleRes.status}. Your draft is saved — you can copy it and post manually.`,
+        retryable: true,
+      },
+      { status: 502 }
+    )
+  }
+
+  // ── Google confirmed — now write to the database ──────────────────────
   const { error: updateError } = await supabase
     .from('ai_responses')
     .update({
@@ -76,5 +228,10 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ success: true, user_edited: userEdited, edit_distance: editDistance })
+  return NextResponse.json({
+    success: true,
+    posted_to_google: true,
+    user_edited: userEdited,
+    edit_distance: editDistance,
+  })
 }

@@ -209,7 +209,10 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
         return
       }
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed')
+      if (!res.ok) {
+        setPostReplyError(data.message || 'Failed to post reply. Try again.')
+        return
+      }
       setPostedReplyIds(prev => new Set(prev).add(modalReview.id))
       closeModal()
     } catch {
@@ -751,7 +754,7 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
               className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white text-sm resize-none min-h-[120px] focus:outline-none focus:border-white/30 transition-colors"
             />
             <p className="text-gray-500 text-xs mt-1.5">
-              Edit before posting — paste this into your Google Business reply.
+              Edit before posting — Post Reply sends this straight to Google.
             </p>
 
             {/* Actions */}
