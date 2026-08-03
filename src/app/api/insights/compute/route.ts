@@ -40,6 +40,23 @@ function isInsightsResult(value: unknown): value is InsightsResult {
   return isInsightFinding(v.complaint) && isInsightFinding(v.strength)
 }
 
+function extractJsonPayload(raw: string): string {
+  let text = raw.trim()
+
+  const fenceMatch = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)
+  if (fenceMatch) {
+    text = fenceMatch[1].trim()
+  }
+
+  const firstBrace = text.indexOf('{')
+  const lastBrace = text.lastIndexOf('}')
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    text = text.slice(firstBrace, lastBrace + 1)
+  }
+
+  return text
+}
+
 export async function POST() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -157,7 +174,8 @@ export async function POST() {
 
   let parsed: InsightsResult
   try {
-    const candidate: unknown = JSON.parse(rawText)
+    const cleanedText = extractJsonPayload(rawText)
+    const candidate: unknown = JSON.parse(cleanedText)
     if (!isInsightsResult(candidate)) {
       throw new Error('unexpected shape')
     }

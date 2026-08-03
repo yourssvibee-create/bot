@@ -27,7 +27,7 @@ RULES:
 - detail: one sentence, specific and plain, no marketing tone, no exclamation marks, no corporate language.
 - sample_size: the exact count of reviews that support the theme.
 
-Return ONLY valid JSON. No markdown code fence, no preamble, no explanation before or after. Exactly this shape:
+Output ONLY the raw JSON object. Your entire response must be valid JSON and nothing else. Do NOT wrap it in markdown code fences. Do NOT use triple backticks. Do NOT write \`\`\`json. Do NOT add any text before or after the JSON. Your first character must be { and your last character must be }. Exactly this shape:
 {
   "complaint": { "found": true, "theme": "short phrase", "detail": "one sentence, specific", "sample_size": 9 },
   "strength":  { "found": true, "theme": "short phrase", "detail": "one sentence, specific", "sample_size": 22 }
