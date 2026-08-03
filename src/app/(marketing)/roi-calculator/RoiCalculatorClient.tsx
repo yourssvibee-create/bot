@@ -160,7 +160,7 @@ export default function RoiCalculatorClient() {
             href="/signup"
             className="mt-8 inline-flex items-center gap-2 px-8 py-3 bg-[#F5B84B] text-black font-semibold rounded-full hover:bg-[#e5a93b] transition-colors"
           >
-            Join the waitlist →
+            Sign up →
           </Link>
           <p className="mt-4 text-sm text-gray-500">Currently 16 / 20 spots remaining</p>
         </section>

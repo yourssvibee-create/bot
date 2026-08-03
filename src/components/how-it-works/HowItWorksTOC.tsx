@@ -75,7 +75,7 @@ export function HowItWorksTOC() {
           href="/signup"
           className="block w-full text-center bg-[#F5B84B] text-black rounded-full px-4 py-2 text-xs font-bold hover:bg-[#e5a93b] transition-colors"
         >
-          Join waitlist
+          Sign up
         </Link>
       </div>
     </nav>

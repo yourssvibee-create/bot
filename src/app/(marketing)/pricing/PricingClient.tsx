@@ -17,9 +17,9 @@ function getCTAHref(tier: Tier, preLaunch: boolean): string {
 
 function getCTALabel(tier: Tier, preLaunch: boolean): string {
   if (preLaunch) {
-    if (tier === 'noob') return 'Join the waitlist'
-    if (tier === 'chad') return 'Join waitlist — Chad'
-    return 'Join waitlist — GigaChad'
+    if (tier === 'noob') return 'Sign up'
+    if (tier === 'chad') return 'Sign up — Chad'
+    return 'Sign up — GigaChad'
   }
   if (tier === 'noob') return 'Start free'
   if (tier === 'chad') return 'Get Chad'
@@ -590,7 +590,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
               href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
             >
-              Join the waitlist
+              Sign up
             </a>
             <a
               href="#top"

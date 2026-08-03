@@ -39,7 +39,7 @@ export default function SiteHeader() {
                   rel="noopener noreferrer"
                   className="text-[#F5B84B] font-medium hover:underline"
                 >
-                  Join the waitlist →
+                  Sign up →
                 </a>
               </span>
             </div>
@@ -166,7 +166,7 @@ export default function SiteHeader() {
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-5 py-2 border border-[#F5B84B]/60 rounded-full text-sm font-medium text-[#F5B84B] hover:bg-[#F5B84B] hover:text-black transition-all duration-300"
             >
-              JOIN WAITLIST →
+              SIGN UP →
             </a>
           </div>
 
@@ -239,7 +239,7 @@ export default function SiteHeader() {
               rel="noopener noreferrer"
               className="mt-4 flex items-center justify-center gap-2 px-5 py-2.5 border border-[#F5B84B]/60 rounded-full text-sm font-medium text-[#F5B84B] hover:bg-[#F5B84B] hover:text-black transition-all duration-300 w-full"
             >
-              JOIN WAITLIST →
+              SIGN UP →
             </a>
           </div>
         )}

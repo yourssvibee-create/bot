@@ -58,7 +58,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
           href="/signup"
           className="mt-10 inline-block bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
         >
-          Get Early Access
+          Sign up
         </a>
       </section>
 
@@ -257,7 +257,7 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
             href="/signup"
             className="mt-8 inline-block bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
           >
-            Join the Waitlist
+            Sign up
           </a>
           <p className="text-xs text-gray-600 mt-3">20 spots for the private beta.</p>
         </div>

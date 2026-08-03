@@ -342,7 +342,7 @@ const SECTIONS: FaqSection[] = [
           <>
             Public launch is August 10, 2026. Beta access opens July 23, 2026 for waitlist members.{' '}
             <Link href="/signup" className="text-[#F5B84B] hover:underline">
-              Join the waitlist
+              Sign up
             </Link>{' '}
             to get an invite when beta opens.
           </>
@@ -642,7 +642,7 @@ export default function FaqPage() {
             href="/signup"
             className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
           >
-            Join the waitlist
+            Sign up
           </Link>
         </div>
       </section>

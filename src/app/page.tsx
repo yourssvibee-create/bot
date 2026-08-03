@@ -69,7 +69,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
               >
-                Join the waitlist
+                Sign up
               </a>
               <a
                 href="#how-it-works"
@@ -545,7 +545,7 @@ export default function Home() {
             rel="noopener noreferrer"
             className="bg-white text-black font-semibold text-lg px-10 py-4 rounded-full hover:bg-gray-100 transition-colors inline-block mt-10"
           >
-            Join the waitlist →
+            Sign up →
           </a>
           <p className="mt-6 text-gray-600 text-sm">
             Free to join. No credit card. No spam.

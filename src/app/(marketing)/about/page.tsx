@@ -162,7 +162,7 @@ export default function AboutPage() {
             href="/signup"
             className="inline-block bg-white text-black font-semibold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
           >
-            Join the Waitlist
+            Sign up
           </a>
           <p className="text-xs text-gray-600 mt-3">
             Questions?{' '}

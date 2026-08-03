@@ -48,7 +48,7 @@ export default function AnalyticsDashboardPage() {
               href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
             >
-              Join the waitlist
+              Sign up
             </Link>
             <Link
               href="/pricing"
@@ -766,7 +766,7 @@ export default function AnalyticsDashboardPage() {
             href="/signup"
             className="inline-block bg-[#F5B84B] text-black rounded-full px-9 py-4 text-sm font-bold hover:bg-[#e5a93b] transition-colors mb-5"
           >
-            Join the waitlist
+            Sign up
           </Link>
           <div>
             <Link

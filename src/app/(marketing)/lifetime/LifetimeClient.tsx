@@ -83,7 +83,7 @@ export default function LifetimeClient({ preLaunch }: { preLaunch: boolean }) {
                 href="/signup"
                 className="inline-block bg-[#F5B84B] text-black rounded-full px-8 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
               >
-                Join the waitlist · Lock in $79
+                Sign up · Lock in $79
               </Link>
             ) : (
               <button
@@ -266,7 +266,7 @@ export default function LifetimeClient({ preLaunch }: { preLaunch: boolean }) {
                 href="/signup"
                 className="inline-block bg-[#F5B84B] text-black rounded-full px-8 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
               >
-                Join the waitlist · Lock in $79
+                Sign up · Lock in $79
               </Link>
             ) : (
               <button

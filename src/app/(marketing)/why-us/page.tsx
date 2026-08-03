@@ -87,7 +87,7 @@ export default function WhyUsPage() {
               href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-7 py-3.5 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
             >
-              Join the waitlist
+              Sign up
             </Link>
             <Link
               href="/pricing"
@@ -663,7 +663,7 @@ export default function WhyUsPage() {
                 href="/signup"
                 className="text-xs text-[#F5B84B] hover:text-[#e5a93b] transition-colors"
               >
-                Join the waitlist →
+                Sign up →
               </Link>
             </div>
           </div>
@@ -689,7 +689,7 @@ export default function WhyUsPage() {
               href="/signup"
               className="inline-block bg-[#F5B84B] text-black rounded-full px-9 py-4 text-base font-bold hover:bg-[#e5a93b] transition-colors"
             >
-              Join the waitlist
+              Sign up
             </Link>
             <Link
               href="/pricing"

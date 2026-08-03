@@ -143,7 +143,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             Building review management for single-location small businesses.
             {' '}
             <Link href="/signup" className="text-[#F5B84B] hover:underline">
-              Join the waitlist →
+              Sign up →
             </Link>
           </p>
         </div>
