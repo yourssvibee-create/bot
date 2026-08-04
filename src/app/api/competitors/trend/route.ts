@@ -65,5 +65,46 @@ export async function GET() {
     selfRating = details[0]?.rating ?? null
   }
 
-  return NextResponse.json({ points, selfRating })
+  // Second, independent query for velocity — does not reuse `snapshots` above,
+  // which filters out null ratings and would drop valid review_count history.
+  const { data: velSnaps, error: velErr } = await serviceClient
+    .from('competitor_snapshots')
+    .select('competitor_id, review_count, captured_at')
+    .eq('business_id', ctx.businessId)
+    .not('review_count', 'is', null)
+    .order('captured_at', { ascending: true })
+
+  if (velErr) {
+    console.error('competitors trend: failed to fetch velocity snapshots:', velErr)
+  }
+
+  const byCompetitor = new Map<string, { count: number; at: string }[]>()
+  for (const row of velSnaps ?? []) {
+    const competitorId = row.competitor_id as string
+    const entries = byCompetitor.get(competitorId) ?? []
+    entries.push({ count: row.review_count as number, at: row.captured_at as string })
+    byCompetitor.set(competitorId, entries)
+  }
+
+  const velocities: Record<string, { perWeek: number | null; snapshotCount: number; since: string | null }> = {}
+  for (const [competitorId, entries] of byCompetitor.entries()) {
+    const snapshotCount = entries.length
+    const since = snapshotCount > 0 ? entries[0].at.slice(0, 10) : null
+
+    let perWeek: number | null = null
+    if (snapshotCount >= 2) {
+      const oldest = entries[0]
+      const newest = entries[entries.length - 1]
+      const weeks = (new Date(newest.at).getTime() - new Date(oldest.at).getTime()) / (7 * 24 * 3600 * 1000)
+      if (weeks > 0) {
+        const deltaReviews = newest.count - oldest.count
+        const rawPerWeek = deltaReviews / weeks
+        perWeek = Math.round(Math.max(rawPerWeek, 0) * 10) / 10
+      }
+    }
+
+    velocities[competitorId] = { perWeek, snapshotCount, since }
+  }
+
+  return NextResponse.json({ points, selfRating, velocities })
 }

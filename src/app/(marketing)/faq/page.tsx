@@ -78,19 +78,9 @@ const SECTIONS: FaqSection[] = [
       },
       {
         q: 'Do you charge per location?',
-        a: (
-          <>
-            Ominvo is built for single-location small businesses — one Google Business Profile per
-            account. Multi-location support is on the post-launch roadmap. If you run 2+ locations
-            today, use the notes field on the{' '}
-            <Link href="/signup" className="text-[#F5B84B] hover:underline">
-              waitlist form
-            </Link>{' '}
-            and tell us what you need.
-          </>
-        ),
+        a: "Ominvo is built for single-location small businesses — one Google Business Profile per account. Multi-location support is on the post-launch roadmap. If you run 2+ locations today, email us at support@ominvo.com and tell us what you need.",
         aPlain:
-          'Ominvo is built for single-location small businesses — one Google Business Profile per account. Multi-location support is on the post-launch roadmap. If you run 2+ locations today, use the notes field on the waitlist form at ominvo.com/waitlist and tell us what you need.',
+          'Ominvo is built for single-location small businesses — one Google Business Profile per account. Multi-location support is on the post-launch roadmap. If you run 2+ locations today, email us at support@ominvo.com and tell us what you need.',
       },
       {
         q: 'Do you offer refunds?',

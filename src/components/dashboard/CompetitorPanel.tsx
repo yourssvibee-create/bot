@@ -24,9 +24,16 @@ type State =
 
 type TrendPoint = { date: string; avgRating: number }
 
+type Velocity = { perWeek: number | null; snapshotCount: number; since: string | null }
+
 type TrendData = {
   points: TrendPoint[]
   selfRating: number | null
+  velocities: Record<string, Velocity>
+}
+
+function formatPerWeek(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1)
 }
 
 type TrendState =
@@ -283,6 +290,9 @@ export default function CompetitorPanel() {
       <div className={cardClass}>
         {rows.map((row, i) => {
           const isSelf = self !== null && row.placeId === self.placeId
+          const velocity = !isSelf && trendState.status === 'loaded'
+            ? trendState.data.velocities[(row as Competitor).id]
+            : undefined
           return (
             <div
               key={isSelf ? 'self' : (row as Competitor).id}
@@ -305,6 +315,11 @@ export default function CompetitorPanel() {
                 <span className="text-gray-500 text-xs">
                   {row.reviewCount !== null ? `${row.reviewCount} reviews` : '—'}
                 </span>
+                {!isSelf && velocity && (
+                  <span className="text-gray-500 text-xs">
+                    {velocity.perWeek !== null ? `+${formatPerWeek(velocity.perWeek)}/wk` : 'tracking started'}
+                  </span>
+                )}
               </div>
             </div>
           )
@@ -315,6 +330,9 @@ export default function CompetitorPanel() {
           </p>
         )}
         <p className="text-gray-600 text-[10px] mt-3">Ratings from Google. Updated live.</p>
+        <p className="text-gray-600 text-[10px] mt-3">
+          Review growth is measured from weekly snapshots — new competitors show a rate once they&apos;ve been tracked for two weeks.
+        </p>
         <TrendSection trendState={trendState} />
       </div>
     </div>
