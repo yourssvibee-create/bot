@@ -509,14 +509,24 @@ AS $function$
 $function$;
 
 CREATE OR REPLACE FUNCTION public.get_public_business_info(business_id uuid)
- RETURNS TABLE(id uuid, name text, place_id text, slug text)
+ RETURNS TABLE(id uuid, name text, review_url text, slug text)
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  SELECT id, name, place_id, slug
-  FROM public.businesses
-  WHERE id = business_id;
+  SELECT
+    b.id,
+    b.name,
+    COALESCE(
+      NULLIF(b.gbp_new_review_uri, ''),
+      CASE
+        WHEN NULLIF(b.gbp_place_id, '') IS NOT NULL
+          THEN 'https://search.google.com/local/writereview?placeid=' || b.gbp_place_id
+      END
+    ) AS review_url,
+    b.slug
+  FROM public.businesses b
+  WHERE b.id = business_id;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.generate_business_referral_code()

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { googleReviewUrl } from '@/lib/google-review-url'
 
 type PageProps = {
   params: Promise<{ businessId: string }>
@@ -10,7 +9,7 @@ type PageProps = {
 type BusinessInfo = {
   id: string
   name: string
-  place_id: string | null
+  review_url: string | null
   slug: string | null
 }
 
@@ -19,7 +18,11 @@ async function fetchBusiness(businessId: string): Promise<BusinessInfo | null> {
   const { data, error } = await supabase.rpc('get_public_business_info', {
     business_id: businessId,
   })
-  if (error || !data) return null
+  if (error) {
+    console.error('get_public_business_info RPC error:', error)
+    return null
+  }
+  if (!data) return null
   const rows = data as BusinessInfo[]
   if (rows.length === 0) return null
   return rows[0]
@@ -59,10 +62,10 @@ export default async function ReviewLandingPage({ params }: PageProps) {
           Would you mind leaving us a quick Google review?
         </p>
 
-        {business.place_id !== null ? (
+        {business.review_url ? (
           <>
             <a
-              href={googleReviewUrl(business.place_id)}
+              href={business.review_url}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 block w-full text-center bg-[#F5B84B] text-black rounded-full py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors"
