@@ -75,11 +75,34 @@ export async function GET(request: Request) {
         .gte('created_at', startOfLastMonth.toISOString())
         .lt('created_at', startOfCurrentMonth.toISOString())
 
+      // Fetch the month's reviews for this business (by review_date, not created_at)
+      const { data: monthReviews } = await db
+        .from('reviews')
+        .select('rating, is_replied')
+        .eq('business_id', businessId)
+        .gte('review_date', startOfLastMonth.toISOString())
+        .lt('review_date', startOfCurrentMonth.toISOString())
+
+      const reviews = monthReviews ?? []
+      const reviewsCount = reviews.length
+
+      const ratings = reviews
+        .map((r) => r.rating as number | null)
+        .filter((r): r is number => r !== null)
+      const avgStar =
+        reviewsCount === 0 || ratings.length === 0
+          ? null
+          : Math.round((ratings.reduce((sum, r) => sum + r, 0) / ratings.length) * 10) / 10
+
+      const repliedCount = reviews.filter((r) => r.is_replied === true).length
+      const responseRate =
+        reviewsCount === 0 ? null : Math.round((100 * repliedCount) / reviewsCount)
+
       const stats = {
-        reviews: null as number | null,      // TODO: blocked pending GBP Places API integration
-        avgStar: null as number | null,      // TODO: blocked pending GBP Places API integration
+        reviews: reviewsCount,
+        avgStar,
         aiReplies: aiRepliesCount ?? 0,
-        responseRate: null as number | null, // TODO: blocked pending GBP Places API integration
+        responseRate,
       }
 
       const { subject, html } = buildMonthlyReportEmail({ businessName, monthLabel, stats })
