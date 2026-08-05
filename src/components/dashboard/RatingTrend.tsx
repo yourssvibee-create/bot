@@ -1,11 +1,29 @@
 import type { Review } from '@/types/reviews'
 
+interface TimingSnapshot {
+  peakReviewHour: number | null
+  avgResponseHours: number | null
+  sampleSize: number
+}
+
 interface Props {
   reviews: Review[]
   now: Date
+  timingSnapshot: TimingSnapshot | null
 }
 
-export default function RatingTrend({ reviews, now }: Props) {
+function formatPeakHour(hour: number): string {
+  const period = hour < 12 ? 'AM' : 'PM'
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12
+  return `${displayHour} ${period}`
+}
+
+function formatResponseHours(hours: number): string {
+  const rounded = Math.round(hours)
+  return rounded < 1 ? '<1 hr' : `${rounded} hr${rounded === 1 ? '' : 's'}`
+}
+
+export default function RatingTrend({ reviews, now, timingSnapshot }: Props) {
   const DAY = 86400000
 
   // Stats computations
@@ -160,13 +178,31 @@ export default function RatingTrend({ reviews, now }: Props) {
           </div>
           <div className="px-5 py-4 border-t border-white/[0.08]">
             <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-2">Avg Response Time</p>
-            <p className="text-gray-600 font-semibold text-2xl leading-none">—</p>
-            <p className="text-gray-500 text-xs mt-1.5">Available after GBP connects</p>
+            {timingSnapshot?.avgResponseHours != null ? (
+              <>
+                <p className="text-white font-semibold text-2xl leading-none">~{formatResponseHours(timingSnapshot.avgResponseHours)}</p>
+                <p className="text-gray-500 text-xs mt-1.5">Weekly snapshot</p>
+              </>
+            ) : (
+              <>
+                <p className="text-gray-600 font-semibold text-2xl leading-none">—</p>
+                <p className="text-gray-500 text-xs mt-1.5">Building — needs a week of reviews</p>
+              </>
+            )}
           </div>
           <div className="px-5 py-4 border-t border-white/[0.08]">
             <p className="text-[11px] uppercase tracking-widest text-gray-500 mb-2">Peak Review Hour</p>
-            <p className="text-gray-600 font-semibold text-2xl leading-none">—</p>
-            <p className="text-gray-500 text-xs mt-1.5">Available after GBP connects</p>
+            {timingSnapshot?.peakReviewHour != null ? (
+              <>
+                <p className="text-white font-semibold text-2xl leading-none">~{formatPeakHour(timingSnapshot.peakReviewHour)}</p>
+                <p className="text-gray-500 text-xs mt-1.5">UTC · weekly snapshot</p>
+              </>
+            ) : (
+              <>
+                <p className="text-gray-600 font-semibold text-2xl leading-none">—</p>
+                <p className="text-gray-500 text-xs mt-1.5">Building — needs a week of reviews</p>
+              </>
+            )}
           </div>
         </div>
 

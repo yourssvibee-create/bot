@@ -70,6 +70,23 @@ export default async function DashboardPage() {
 
   const now = new Date()
 
+  const serviceClientForTiming = createServiceClient()
+  const { data: timingRow } = await serviceClientForTiming
+    .from('review_timing_snapshots')
+    .select('peak_review_hour, avg_response_hours, sample_size')
+    .eq('business_id', ctx.businessId)
+    .order('week_ending', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  const timingSnapshot = timingRow
+    ? {
+        peakReviewHour: timingRow.peak_review_hour as number | null,
+        avgResponseHours: timingRow.avg_response_hours as number | null,
+        sampleSize: timingRow.sample_size as number,
+      }
+    : null
+
   return (
     <div className="min-h-screen bg-ominvo-black flex flex-col">
       <ActivityPing />
@@ -136,7 +153,7 @@ export default async function DashboardPage() {
             <p className="text-gray-400 text-sm mt-1.5">Your business performance at a glance</p>
           </div>
 
-          <DashboardClient totalPostedReplies={totalPostedReplies ?? 0} subscriptionTier={subscriptionTier} reviews={reviews} now={now} />
+          <DashboardClient totalPostedReplies={totalPostedReplies ?? 0} subscriptionTier={subscriptionTier} reviews={reviews} now={now} timingSnapshot={timingSnapshot} />
 
         </div>
       </main>

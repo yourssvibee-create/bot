@@ -9,11 +9,18 @@ import RatingTrend from '@/components/dashboard/RatingTrend'
 import CompetitorPanel from '@/components/dashboard/CompetitorPanel'
 import type { Review } from '@/types/reviews'
 
+interface TimingSnapshot {
+  peakReviewHour: number | null
+  avgResponseHours: number | null
+  sampleSize: number
+}
+
 interface Props {
   totalPostedReplies: number
   subscriptionTier: string
   reviews: Review[]
   now: Date
+  timingSnapshot: TimingSnapshot | null
 }
 
 type InsightRow = {
@@ -114,7 +121,7 @@ function AIInsightsCards() {
   )
 }
 
-export default function DashboardClient({ totalPostedReplies, subscriptionTier, reviews, now }: Props) {
+export default function DashboardClient({ totalPostedReplies, subscriptionTier, reviews, now, timingSnapshot }: Props) {
   const currentMonthReviews = reviews.filter(
     (r) =>
       r.createdAt.getMonth() === now.getMonth() &&
@@ -196,7 +203,7 @@ export default function DashboardClient({ totalPostedReplies, subscriptionTier, 
       {subscriptionTier === 'noob' ? (
         <div className="relative mb-8 rounded-2xl overflow-hidden">
           <div className="pointer-events-none select-none blur-[2px] opacity-60">
-            <RatingTrend reviews={reviews} now={now} />
+            <RatingTrend reviews={reviews} now={now} timingSnapshot={timingSnapshot} />
           </div>
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] rounded-2xl z-10">
             <div className="w-10 h-10 rounded-full bg-[#F5B84B]/10 border border-[#F5B84B]/20 flex items-center justify-center mb-3">
@@ -213,7 +220,7 @@ export default function DashboardClient({ totalPostedReplies, subscriptionTier, 
           </div>
         </div>
       ) : (
-        <RatingTrend reviews={reviews} now={now} />
+        <RatingTrend reviews={reviews} now={now} timingSnapshot={timingSnapshot} />
       )}
 
       {/* AI Insights */}
