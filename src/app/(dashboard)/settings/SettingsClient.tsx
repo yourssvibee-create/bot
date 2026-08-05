@@ -1469,25 +1469,6 @@ export default function SettingsClient({
           </div>
 
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-            <h2 className="font-serif text-xl font-semibold text-white mb-2">Review Generation</h2>
-            <p className="text-gray-500 text-sm mb-6">Share a direct link or QR code to make it easy for customers to leave reviews.</p>
-            <div className="space-y-4">
-              <div className="flex items-center justify-center h-32 bg-white/[0.03] border border-white/[0.06] rounded-xl">
-                <p className="text-gray-600 text-xs">QR code is available on GigaChad</p>
-              </div>
-              <div>
-                <label className="block text-sm text-gray-400 mb-1.5">Your review link</label>
-                <input
-                  type="text"
-                  readOnly
-                  placeholder="Available on GigaChad"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-gray-500 text-sm focus:outline-none cursor-not-allowed"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
             <h2 className="font-serif text-xl font-semibold text-white mb-2">Competitors</h2>
             <p className="text-gray-500 text-sm mb-6">Track up to 5 nearby businesses. See how you compare on your dashboard.</p>
 
