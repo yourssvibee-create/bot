@@ -43,7 +43,7 @@ const FEATURE_CATEGORIES: FeatureCategory[] = [
     title: 'Reviews & Replies',
     rows: [
       { name: 'Reviews tracked per month', noob: '10', chad: 'Unlimited', gigachad: 'Unlimited' },
-      { name: 'AI replies per month', noob: '5', chad: 'Unlimited', gigachad: 'Unlimited' },
+      { name: 'AI replies per month', noob: '5', chad: 'No monthly limit', gigachad: 'No monthly limit' },
       { name: 'AI replies in your voice', noob: false, chad: true, gigachad: true },
       { name: 'AI tone learning (auto)', noob: false, chad: false, gigachad: true },
       { name: 'One-tap approval queue', noob: false, chad: false, gigachad: true },
@@ -256,7 +256,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
               <ul className="space-y-3 mb-8 flex-1">
                 {[
                   'Unlimited reviews',
-                  'Unlimited AI replies',
+                  'AI replies, no monthly limit',
                   'Google reviews (beta)',
                   'Email alerts — instant',
                   'Granular alert preferences',

@@ -220,9 +220,20 @@ const SECTIONS: FaqSection[] = [
       },
       {
         q: 'How many AI replies do I get?',
-        a: 'Noob: 5 per month. Chad and GigaChad: unlimited. Server-side rate limits exist to prevent abuse, but normal small business volume — even 100+ reviews per month — will never come close.',
+        a: (
+          <>
+            Noob: 5 per month. Lifetime: 50 per month. Chad and GigaChad have no monthly limit —
+            they&apos;re subject to hourly and daily ceilings (Chad 50/hour and 200/day, GigaChad
+            80/hour and 500/day) that exist to stop automated abuse. A normal single-location
+            business — even with 100+ reviews a month — never comes close. Full detail on the{' '}
+            <Link href="/help/billing/usage-limits-and-rate-caps" className="text-[#F5B84B] hover:underline">
+              usage limits page
+            </Link>
+            .
+          </>
+        ),
         aPlain:
-          'Noob: 5 per month. Chad and GigaChad: unlimited. Server-side rate limits exist to prevent abuse, but normal small business volume — even 100+ reviews per month — will never come close.',
+          'Noob: 5 per month. Lifetime: 50 per month. Chad and GigaChad have no monthly limit — they are subject to hourly and daily ceilings (Chad 50/hour and 200/day, GigaChad 80/hour and 500/day) that exist to stop automated abuse. A normal single-location business — even with 100+ reviews a month — never comes close. Full detail on the usage limits page at /help/billing/usage-limits-and-rate-caps.',
       },
       {
         q: 'Can I turn off AI replies and write my own from scratch?',
