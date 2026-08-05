@@ -7,7 +7,7 @@ export const runtime = 'nodejs'
 
 const READ_MASK = 'name,title,storefrontAddress,latlng,metadata'
 
-export async function GET() {
+export async function POST() {
   const supabase = await createClient()
   const {
     data: { user },
@@ -37,7 +37,6 @@ export async function GET() {
   const missing: string[] = []
   if (!business.gbp_refresh_token) missing.push('gbp_refresh_token')
   if (!business.gbp_account_name) missing.push('gbp_account_name')
-  if (!business.gbp_location_name) missing.push('gbp_location_name')
 
   if (missing.length > 0) {
     return NextResponse.json(
@@ -86,7 +85,37 @@ export async function GET() {
     return NextResponse.json({ error: 'token_refresh_failed' }, { status: 502 })
   }
 
-  const locationName = business.gbp_location_name as string
+  const wasMissingLocation = !business.gbp_location_name
+  let locationName: string
+
+  if (wasMissingLocation) {
+    const locationsRes = await fetch(
+      `https://mybusinessbusinessinformation.googleapis.com/v1/${business.gbp_account_name}/locations?readMask=name,title`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    )
+    const locationsData = await locationsRes.json().catch(() => ({}))
+    const locations = Array.isArray(locationsData?.locations) ? locationsData.locations : []
+
+    if (!locationsRes.ok || locations.length === 0) {
+      return NextResponse.json({ ok: false, reason: 'no_location_found' }, { status: 200 })
+    }
+
+    locationName = locations[0]?.name as string
+
+    const { error: locationPersistError } = await serviceClient
+      .from('businesses')
+      .update({
+        gbp_location_name: locationName,
+        gbp_connected_at: new Date().toISOString(),
+      })
+      .eq('id', ctx.businessId)
+
+    if (locationPersistError) {
+      console.error('GBP location-meta: failed to persist recovered location:', locationPersistError)
+    }
+  } else {
+    locationName = business.gbp_location_name as string
+  }
 
   const locationRes = await fetch(
     `https://mybusinessbusinessinformation.googleapis.com/v1/${locationName}?readMask=${READ_MASK}`,
@@ -146,10 +175,8 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    ok: locationRes.ok,
-    status: locationRes.status,
-    requestedReadMask: READ_MASK,
-    googleResponse,
+    ok: true,
+    reason: wasMissingLocation ? 'recovered' : 'refreshed',
     persisted,
   })
 }

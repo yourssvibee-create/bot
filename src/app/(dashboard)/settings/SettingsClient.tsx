@@ -31,6 +31,7 @@ interface Props {
   successfulReferrals: number
   gbpConnectedAt: string | null
   gbpLocationName: string | null
+  gbpHasToken: boolean
   role: 'owner' | 'member'
 }
 
@@ -87,6 +88,7 @@ export default function SettingsClient({
   successfulReferrals,
   gbpConnectedAt,
   gbpLocationName,
+  gbpHasToken,
   role,
 }: Props) {
   const supabase = createClient()
@@ -103,6 +105,8 @@ export default function SettingsClient({
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
   const [disconnectError, setDisconnectError] = useState<string | null>(null)
+  const [retrying, setRetrying] = useState(false)
+  const [retryError, setRetryError] = useState<string | null>(null)
 
   // Card 2: Password
   const [newPassword, setNewPassword] = useState('')
@@ -615,6 +619,22 @@ export default function SettingsClient({
     }
   }
 
+  async function handleGbpRetry() {
+    if (retrying) return
+    setRetrying(true); setRetryError(null)
+    try {
+      const res = await fetch('/api/gbp/location-meta', { method: 'POST' })
+      const j = await res.json().catch(() => ({}))
+      if (res.ok && j.ok) { router.refresh() }
+      else {
+        setRetryError(j.reason === 'no_location_found'
+          ? 'No Business Profile listing was found on that Google account.'
+          : "Couldn't finish connecting — please try again.")
+        setRetrying(false)
+      }
+    } catch { setRetryError('Network error — please try again.'); setRetrying(false) }
+  }
+
   return (
     <div className="space-y-6">
       {!isOwner && (
@@ -741,6 +761,16 @@ export default function SettingsClient({
             >
               Connect Google Business Profile
             </a>
+            {gbpHasToken && (
+              <div className="mt-3">
+                <p className="text-amber-400 text-xs mb-2">A connection was started but didn&apos;t finish. You can retry without reconnecting.</p>
+                <button onClick={handleGbpRetry} disabled={retrying}
+                  className="px-4 py-2 text-sm rounded-full border border-white/20 text-white hover:bg-white/5 transition-colors disabled:opacity-50">
+                  {retrying ? 'Retrying…' : 'Retry connection'}
+                </button>
+                {retryError && <p className="text-red-400 text-sm mt-2">{retryError}</p>}
+              </div>
+            )}
           </>
         )}
       </div>

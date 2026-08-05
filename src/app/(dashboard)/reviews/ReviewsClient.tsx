@@ -23,6 +23,8 @@ const GBP_MESSAGES: Record<string, string> = {
   connected: 'Google Business Profile connected.',
   connected_no_account:
     'Connected, but no Business Profile was found on that Google account.',
+  connected_no_location:
+    'Connected, but we couldn\'t identify your Business Profile listing yet. Open Settings to retry.',
   denied: 'Connection cancelled.',
 }
 
@@ -41,6 +43,7 @@ const GBP_VARIANT_CLASSES: Record<GbpVariant, string> = {
 function getGbpVariant(reason: string): GbpVariant {
   if (reason === 'connected') return 'success'
   if (reason === 'connected_no_account') return 'warning'
+  if (reason === 'connected_no_location') return 'warning'
   return 'error'
 }
 

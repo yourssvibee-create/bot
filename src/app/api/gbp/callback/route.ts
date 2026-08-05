@@ -102,6 +102,7 @@ export async function GET(request: NextRequest) {
   let accountName: string | null = null
   let locationName: string | null = null
   let connectedNoAccount = false
+  let connectedNoLocation = false
 
   try {
     const accountsRes = await fetch(
@@ -125,9 +126,18 @@ export async function GET(request: NextRequest) {
         const locationsData = await locationsRes.json()
         console.log('GBP locations response:', JSON.stringify(locationsData))
 
-        const locations = Array.isArray(locationsData?.locations) ? locationsData.locations : []
-        console.log('GBP locations count:', locations.length)
-        locationName = locations[0]?.name ?? null
+        if (!locationsRes.ok) {
+          console.error('GBP callback: locations list failed:', locationsRes.status, JSON.stringify(locationsData))
+          connectedNoLocation = true
+        } else {
+          const locations = Array.isArray(locationsData?.locations) ? locationsData.locations : []
+          console.log('GBP locations count:', locations.length)
+          if (locations.length === 0) {
+            connectedNoLocation = true
+          } else {
+            locationName = locations[0]?.name ?? null
+          }
+        }
       }
     }
   } catch (err) {
@@ -173,7 +183,7 @@ export async function GET(request: NextRequest) {
       gbp_refresh_token: encryptToken(refreshToken),
       gbp_account_name: accountName,
       gbp_location_name: locationName,
-      gbp_connected_at: new Date().toISOString(),
+      gbp_connected_at: locationName ? new Date().toISOString() : null,
       ...locationMeta,
     })
     .eq('id', businessId)
@@ -183,5 +193,11 @@ export async function GET(request: NextRequest) {
     return redirectWithReason(origin, 'save_failed')
   }
 
-  return redirectWithReason(origin, connectedNoAccount ? 'connected_no_account' : 'connected')
+  const reason = connectedNoAccount
+    ? 'connected_no_account'
+    : (connectedNoLocation || !locationName)
+      ? 'connected_no_location'
+      : 'connected'
+
+  return redirectWithReason(origin, reason)
 }
