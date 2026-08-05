@@ -80,7 +80,8 @@ CREATE TABLE public.businesses (
   gbp_longitude double precision,
   gbp_place_id text,
   gbp_maps_uri text,
-  gbp_new_review_uri text
+  gbp_new_review_uri text,
+  gbp_primary_category text
 );
 
 CREATE TABLE public.business_members (

@@ -150,7 +150,7 @@ export async function GET(request: NextRequest) {
   if (locationName) {
     try {
       const locationRes = await fetch(
-        `https://mybusinessbusinessinformation.googleapis.com/v1/${locationName}?readMask=name,title,storefrontAddress,latlng,metadata`,
+        `https://mybusinessbusinessinformation.googleapis.com/v1/${locationName}?readMask=name,title,storefrontAddress,latlng,metadata,categories`,
         { headers: { Authorization: `Bearer ${accessToken}` } }
       )
 
@@ -162,12 +162,14 @@ export async function GET(request: NextRequest) {
         const placeId = locationData?.metadata?.placeId
         const mapsUri = locationData?.metadata?.mapsUri
         const newReviewUri = locationData?.metadata?.newReviewUri
+        const primaryCategory = locationData?.categories?.primaryCategory?.displayName
 
         if (typeof latitude === 'number') locationMeta.gbp_latitude = latitude
         if (typeof longitude === 'number') locationMeta.gbp_longitude = longitude
         if (typeof placeId === 'string') locationMeta.gbp_place_id = placeId
         if (typeof mapsUri === 'string') locationMeta.gbp_maps_uri = mapsUri
         if (typeof newReviewUri === 'string') locationMeta.gbp_new_review_uri = newReviewUri
+        if (typeof primaryCategory === 'string') locationMeta.gbp_primary_category = primaryCategory
       } else {
         console.error('GBP callback: location detail fetch failed:', locationRes.status)
       }

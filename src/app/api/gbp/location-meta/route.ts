@@ -5,7 +5,7 @@ import { decryptToken } from '@/lib/crypto'
 
 export const runtime = 'nodejs'
 
-const READ_MASK = 'name,title,storefrontAddress,latlng,metadata'
+const READ_MASK = 'name,title,storefrontAddress,latlng,metadata,categories'
 
 export async function POST() {
   const supabase = await createClient()
@@ -130,6 +130,7 @@ export async function POST() {
     gbp_place_id: false,
     gbp_maps_uri: false,
     gbp_new_review_uri: false,
+    gbp_primary_category: false,
   }
 
   if (locationRes.ok) {
@@ -140,6 +141,7 @@ export async function POST() {
     const placeId = googleResponse?.metadata?.placeId
     const mapsUri = googleResponse?.metadata?.mapsUri
     const newReviewUri = googleResponse?.metadata?.newReviewUri
+    const primaryCategory = googleResponse?.categories?.primaryCategory?.displayName
 
     if (typeof latitude === 'number') {
       updateFields.gbp_latitude = latitude
@@ -160,6 +162,10 @@ export async function POST() {
     if (typeof newReviewUri === 'string') {
       updateFields.gbp_new_review_uri = newReviewUri
       persisted.gbp_new_review_uri = true
+    }
+    if (typeof primaryCategory === 'string') {
+      updateFields.gbp_primary_category = primaryCategory
+      persisted.gbp_primary_category = true
     }
 
     if (Object.keys(updateFields).length > 0) {
