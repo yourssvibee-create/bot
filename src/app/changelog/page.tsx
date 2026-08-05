@@ -18,6 +18,39 @@ type Entry = {
 
 const ENTRIES: Entry[] = [
   {
+    date: 'August 4, 2026',
+    day: 'Day 94',
+    title: 'Replies post straight to Google, working review QR codes, real report numbers, and clear usage limits',
+    changes: [
+      'AI replies now post directly to your Google Business Profile with one click — no more copy and paste. Copy is still there if you prefer to paste it yourself.',
+      'The review-request QR code now takes customers straight to your Google review form. Download it from Settings on GigaChad and put it on your counter, receipt, or table card.',
+      'Your monthly report card now shows real numbers — reviews received, average star rating, and response rate for the month — instead of placeholders.',
+      'Competitor tracking now shows how fast each competitor is gaining reviews, week over week. New competitors show a growth rate once they\'ve been tracked for two weeks.',
+      'Added a clear usage-limits page and updated the plan details so every limit is stated plainly: how many AI replies each plan includes per month, hour, and day.',
+    ],
+  },
+  {
+    date: 'August 3, 2026',
+    day: 'Day 93',
+    title: 'Your real reviews on the dashboard, plus AI Insights',
+    changes: [
+      'The dashboard and reviews page now show your actual Google reviews once your profile is connected, replacing the sample data.',
+      'New AI Insights on the dashboard: your most common complaint, your biggest strength, and a rating trend to watch — drawn from your own reviews, refreshed weekly.',
+      'When you don\'t have reviews yet, the dashboard now says so honestly instead of showing example numbers.',
+      'Sign-up is now the main way to get started, replacing the waitlist.',
+    ],
+  },
+  {
+    date: 'August 1, 2026',
+    day: 'Days 91-92',
+    title: 'Competitor tracking',
+    changes: [
+      'GigaChad plans can now track up to five nearby competitors and see how your Google rating and review count compare.',
+      'Add competitors from Settings with a search box that starts from your business type.',
+      'A rating-trend chart shows how the competitive picture moves over time, built from a weekly snapshot.',
+    ],
+  },
+  {
     date: 'July 11, 2026',
     day: 'Day 77',
     title: 'Audited what I wouldn\'t ship; deferred two hardening items',
