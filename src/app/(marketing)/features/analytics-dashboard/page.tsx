@@ -760,7 +760,7 @@ export default function AnalyticsDashboardPage() {
             Your rating is moving right now. Find out which direction.
           </h2>
           <p className="text-gray-400 text-base sm:text-lg mb-10">
-            Join the waitlist. Launch is July 23, 2026.
+            Try it on your own Google reviews — free plan, no card. More platforms coming.
           </p>
           <Link
             href="/signup"

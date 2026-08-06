@@ -22,7 +22,7 @@ ${drafted_reply}
 
 Free tier is 10 reviews and 5 AI replies a month, no card. $30/mo when you're ready — the equivalent Birdeye plan is $349/mo per location.
 
-If it's useful: https://ominvo.com/waitlist
+If it's useful: https://ominvo.com/signup
 
 If not, no follow-up.
 

@@ -179,7 +179,7 @@ export default function InstantAlertsPage() {
             Stop finding out too late.
           </h2>
           <p className="text-gray-400 text-base sm:text-lg mb-10">
-            Join the waitlist. Be first in when we launch July 23.
+            Try it on your own Google reviews — free plan, no card. More platforms coming.
           </p>
           <Link
             href="/signup"

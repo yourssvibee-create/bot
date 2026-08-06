@@ -583,7 +583,7 @@ export default function PricingClient({ preLaunch }: { preLaunch: boolean }) {
             Ready to take control of your reviews?
           </h2>
           <p className="text-gray-400 text-base sm:text-lg mb-10">
-            Join the waitlist. We launch July 23.
+            Get started free — no credit card required.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a

@@ -180,7 +180,7 @@ export default function SiteFooter() {
           <div className="flex items-start gap-3">
             <span className="text-[#F5B84B] text-xs font-bold flex-shrink-0 mt-0.5">5</span>
             <p className="text-xs text-gray-500 leading-relaxed">
-              Beta pricing of $30/month for the Chad plan is locked for the lifetime of the account for the first twenty waitlist customers. Subsequent customers may be subject to standard pricing announced at general availability.
+              $30/month. Cancel anytime.
             </p>
           </div>
           <div className="flex items-start gap-3">

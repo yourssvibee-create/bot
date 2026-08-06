@@ -154,9 +154,9 @@ export default function AboutPage() {
       {/* CTA */}
       <section className="bg-[#0A0A0A] py-24 px-4 text-center">
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-3xl font-serif text-white mb-3">Beta launches July 23, 2026.</h2>
+          <h2 className="text-3xl font-serif text-white mb-3">Try it on your own Google reviews.</h2>
           <p className="text-base text-gray-400 mb-8">
-            Ten spots. Real businesses. Real reviews. If you run a salon, restaurant, gym, or dental office and want to be in the first cohort, join the waitlist.
+            Free plan, no card. If you run a salon, restaurant, gym, or dental office, connect your Google profile and see what Ominvo drafts. More platforms coming.
           </p>
           <a
             href="/signup"

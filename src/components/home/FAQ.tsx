@@ -63,7 +63,7 @@ export default function FAQ() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[#F5B84B] text-sm">✓</span>
-                  <span className="text-gray-500 text-xs">Beta launches July 23</span>
+                  <span className="text-gray-500 text-xs">More platforms coming soon</span>
                 </div>
               </div>
             </div>

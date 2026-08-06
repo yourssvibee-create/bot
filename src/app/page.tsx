@@ -51,7 +51,7 @@ export default function Home() {
           {/* Hero content */}
           <div className="relative max-w-4xl mx-auto text-center w-full" style={{ zIndex: 10 }}>
             <p className="font-sans text-xs tracking-[0.2em] uppercase text-[#F5B84B] font-medium mb-8">
-              AI REVIEW MANAGEMENT · BETA LAUNCHING JULY 23
+              AI REVIEW MANAGEMENT
             </p>
             <h1 className="font-serif text-4xl md:text-5xl font-bold leading-tight"
                 style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
@@ -60,7 +60,7 @@ export default function Home() {
               <span style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', opacity: 0.7 }}>Every customer won back.</span>
             </h1>
             <p className="font-sans text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mt-6 leading-relaxed">
-              Ominvo watches your Google reviews around the clock, drafts AI replies in your voice, and posts them in one click. Built for salons, restaurants, gyms, and dentists.
+              Ominvo watches your Google reviews around the clock, drafts AI replies in your voice, and posts them in one click. Built for salons, restaurants, gyms, and dentists. Meta, Trustpilot, and Yelp are coming soon.
             </p>
             <div className="mt-10 flex gap-4 justify-center flex-wrap">
               <a
@@ -522,7 +522,7 @@ export default function Home() {
         <CompetitorTabs />
         <Divider />
 
-        {/* WAITLIST CTA */}
+        {/* GET STARTED CTA */}
         <section className="bg-[#0A0A0A] py-20 px-4 sm:px-6 md:px-12 text-center">
           <Image
             src="/brand/ominvo-mark.svg"
@@ -532,23 +532,19 @@ export default function Home() {
             className="mx-auto mb-10"
           />
           <h2 className="font-serif text-5xl md:text-6xl text-white font-bold leading-tight">
-            Beta launches
-            <br />
-            <span className="text-[#F5B84B]">July 23.</span>
+            Every review. One place.
           </h2>
           <p className="font-sans text-gray-400 text-lg mt-6 max-w-md mx-auto leading-relaxed">
-            20 businesses get early access. Join the waitlist and be first in line.
+            Connect your Google profile and Ominvo drafts replies in your voice — you approve, it posts. Meta, Trustpilot, and Yelp coming soon.
           </p>
           <a
             href="/signup"
-            target="_blank"
-            rel="noopener noreferrer"
             className="bg-white text-black font-semibold text-lg px-10 py-4 rounded-full hover:bg-gray-100 transition-colors inline-block mt-10"
           >
-            Sign up →
+            Get started →
           </a>
           <p className="mt-6 text-gray-600 text-sm">
-            Free to join. No credit card. No spam.
+            Free plan. No credit card. Cancel anytime.
           </p>
         </section>
       </main>

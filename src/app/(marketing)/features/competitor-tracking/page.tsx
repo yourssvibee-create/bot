@@ -51,7 +51,7 @@ export default function CompetitorTrackingPage() {
             Know where you stand.
           </h1>
           <p className="text-gray-400 text-base sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
-            Most owners check competitor ratings by pulling up Google Maps every few weeks. You note their star count, compare it to yours, and move on — without knowing whether the gap is closing or holding. Competitor Tracking changes that. Once our Google Business Profile API connection goes live (estimated July 23), you&apos;ll see your rating and review velocity side by side with up to 5 named local competitors. Not a fuzzy industry benchmark — your actual neighbors, competing for the same customers on the same street.
+            Most owners check competitor ratings by pulling up Google Maps every few weeks. You note their star count, compare it to yours, and move on — without knowing whether the gap is closing or holding. Competitor Tracking changes that. Once our Google Business Profile API connection is live, you&apos;ll see your rating and review velocity side by side with up to 5 named local competitors. Not a fuzzy industry benchmark — your actual neighbors, competing for the same customers on the same street.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
             <Link
@@ -69,7 +69,7 @@ export default function CompetitorTrackingPage() {
           </div>
           <div className="inline-flex items-center bg-white/[0.04] border border-white/[0.08] rounded-full px-4 py-1.5">
             <span className="text-xs text-gray-400">
-              GigaChad only · Going live ~July 23
+              GigaChad only · Coming soon
             </span>
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function CompetitorTrackingPage() {
               {
                 num: '2',
                 title: 'We pull the data',
-                body: 'Once the GBP API goes live (~July 23), Ominvo fetches competitor review counts, star ratings, and velocity automatically. No spreadsheets, no manual lookups.',
+                body: 'Once the GBP API connection is live, Ominvo fetches competitor review counts, star ratings, and velocity automatically. No spreadsheets, no manual lookups.',
               },
               {
                 num: '3',
@@ -183,7 +183,7 @@ export default function CompetitorTrackingPage() {
             </div>
 
             <p className="text-[11px] text-gray-600 mt-5 text-center">
-              Business names, ratings, and review counts above are illustrative. Live data requires GBP API access (~July 23).
+              Business names, ratings, and review counts above are illustrative. Live data requires GBP API access, coming soon.
             </p>
           </div>
         </div>
@@ -249,7 +249,7 @@ export default function CompetitorTrackingPage() {
             Stop checking Google Maps manually.
           </h2>
           <p className="text-gray-400 text-base sm:text-lg mb-10">
-            Join the waitlist. Competitor Tracking goes live when the GBP API does — estimated July 23.
+            Try it on your own Google reviews — free plan, no card. More platforms coming.
           </p>
           <Link
             href="/signup"

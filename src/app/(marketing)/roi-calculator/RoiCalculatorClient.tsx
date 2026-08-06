@@ -150,19 +150,18 @@ export default function RoiCalculatorClient() {
           <IndustryDataBlock data={INDUSTRY_DATA[industry]} />
         </div>
 
-        {/* [4] WAITLIST CTA */}
+        {/* [4] GET STARTED CTA */}
         <section className="mt-20 py-16 text-center border-y border-white/[0.06] px-4">
-          <h2 className="font-serif text-3xl" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Be among the first to make this real.</h2>
+          <h2 className="font-serif text-3xl" style={{ background: 'linear-gradient(90deg, #ffffff 0%, #ffffff 38%, #d4a44a 68%, #F5B84B 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Make this real for your business.</h2>
           <p className="mt-3 text-base text-gray-400 max-w-md mx-auto">
-            We&apos;re inviting the first 20 owners into private beta in July. Founding pricing locked for life.
+            Connect your Google profile and see what Ominvo drafts. Free plan, no card required.
           </p>
           <Link
             href="/signup"
             className="mt-8 inline-flex items-center gap-2 px-8 py-3 bg-[#F5B84B] text-black font-semibold rounded-full hover:bg-[#e5a93b] transition-colors"
           >
-            Sign up →
+            Get started →
           </Link>
-          <p className="mt-4 text-sm text-gray-500">Currently 16 / 20 spots remaining</p>
         </section>
 
         {/* [5] PRICING */}

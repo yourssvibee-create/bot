@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
+  async redirects() {
+    return [
+      {
+        source: '/waitlist',
+        destination: '/signup',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

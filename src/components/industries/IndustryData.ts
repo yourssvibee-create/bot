@@ -176,7 +176,7 @@ export const INDUSTRY_DATA: Record<string, IndustryData> = {
       },
     ],
     ctaHeadline: 'Your reputation is being built right now — with or without you.',
-    ctaSubline: 'Join the waitlist and be among the first salon owners to take it back.',
+    ctaSubline: 'Built for salons — every Google review answered without lifting a finger. Meta, Trustpilot, and Yelp next.',
   },
   restaurants: {
     slug: 'restaurants',
@@ -262,7 +262,7 @@ export const INDUSTRY_DATA: Record<string, IndustryData> = {
       },
     ],
     ctaHeadline: 'Your next empty table is being decided in a review right now.',
-    ctaSubline: 'Join the waitlist and be among the first restaurants to take it back.',
+    ctaSubline: 'Built for restaurants — every Google review answered without lifting a finger. Meta, Trustpilot, and Yelp next.',
   },
   gyms: {
     slug: 'gyms',
@@ -348,7 +348,7 @@ export const INDUSTRY_DATA: Record<string, IndustryData> = {
       },
     ],
     ctaHeadline: 'Your next member is reading your reviews right now.',
-    ctaSubline: 'Join the waitlist and be among the first gyms to take control of what they find.',
+    ctaSubline: 'Built for gyms — every Google review answered without lifting a finger. Meta, Trustpilot, and Yelp next.',
   },
   dental: {
     slug: 'dental',
@@ -438,7 +438,7 @@ export const INDUSTRY_DATA: Record<string, IndustryData> = {
       },
     ],
     ctaHeadline: 'Every unanswered review is a patient who chose someone else.',
-    ctaSubline: 'Join the waitlist and be among the first dental practices to take control of what they find.',
+    ctaSubline: 'Built for dental practices — every Google review answered without lifting a finger. Meta, Trustpilot, and Yelp next.',
   },
   'med-spas': {
     slug: 'med-spas',
@@ -528,7 +528,7 @@ export const INDUSTRY_DATA: Record<string, IndustryData> = {
       },
     ],
     ctaHeadline: 'In medical aesthetics, your reviews are your reputation.',
-    ctaSubline: 'Join the waitlist and be among the first med spas to take control of what their clients find on Google.',
+    ctaSubline: 'Built for med spas — every Google review answered without lifting a finger. Meta, Trustpilot, and Yelp next.',
   },
   'auto-services': {
     slug: 'auto-services',
@@ -614,7 +614,7 @@ export const INDUSTRY_DATA: Record<string, IndustryData> = {
       },
     ],
     ctaHeadline: 'Trust is your best marketing. Protect it.',
-    ctaSubline: 'Join the waitlist and be among the first auto shops to respond to every review before a competitor reads it.',
+    ctaSubline: 'Built for auto shops — every Google review answered without lifting a finger. Meta, Trustpilot, and Yelp next.',
   },
   'home-services': {
     slug: 'home-services',
@@ -699,6 +699,6 @@ export const INDUSTRY_DATA: Record<string, IndustryData> = {
       },
     ],
     ctaHeadline: 'Every unanswered review is a service call someone else is taking.',
-    ctaSubline: 'Join the waitlist and be among the first home service pros to own what homeowners find on Google.',
+    ctaSubline: 'Built for home service pros — every Google review answered without lifting a finger. Meta, Trustpilot, and Yelp next.',
   },
 }

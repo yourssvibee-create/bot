@@ -259,7 +259,6 @@ export default function IndustryPage({ data }: { data: IndustryData }) {
           >
             Sign up
           </a>
-          <p className="text-xs text-gray-600 mt-3">20 spots for the private beta.</p>
         </div>
       </section>
 

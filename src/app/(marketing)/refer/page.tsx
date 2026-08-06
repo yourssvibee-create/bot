@@ -147,7 +147,7 @@ export default async function ReferPage() {
                 </li>
                 <li className="flex gap-2 text-gray-300 text-sm leading-relaxed">
                   <span className="text-gray-600 mt-0.5 shrink-0">—</span>
-                  <span>Only counts when the referred business creates a real account — joining the waitlist doesn&apos;t count.</span>
+                  <span>Only counts when the referred business creates a real account — signing up with your own referral link doesn&apos;t count.</span>
                 </li>
               </ul>
             </section>

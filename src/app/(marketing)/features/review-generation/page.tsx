@@ -397,7 +397,7 @@ export default function ReviewGenerationPage() {
             Stop asking for reviews. Start getting them.
           </h2>
           <p className="text-gray-400 text-base sm:text-lg mb-10">
-            Beta launches July 23. Ten spots remain.
+            Try it on your own Google reviews — free plan, no card. More platforms coming.
           </p>
           <Link
             href="/signup"

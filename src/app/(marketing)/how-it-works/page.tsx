@@ -468,7 +468,7 @@ export default function HowItWorksPage() {
                         </div>
                       ))}
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-3">Available after Google Business Profile connection is live · July 23, 2026</p>
+                    <p className="text-[10px] text-gray-500 mt-3">Available after Google Business Profile connection is live · coming soon</p>
                   </div>
 
                   {/* Team section preview */}
@@ -501,7 +501,7 @@ export default function HowItWorksPage() {
               {/* GigaChad annotations */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                 {[
-                  { label: 'Competitor tracking', body: 'See your star rating and review count vs nearby competitors on a horizontal bar chart. Updated automatically when new review data arrives. Available after GBP API goes live July 23.' },
+                  { label: 'Competitor tracking', body: 'See your star rating and review count vs nearby competitors on a horizontal bar chart. Updated automatically when new review data arrives. Available after GBP API goes live, coming soon.' },
                   { label: 'Team accounts — 3 seats', body: 'Add up to 2 additional team members (3 total including the owner). Each gets their own login with access to the dashboard and AI reply drafts. Managed from Settings → Team.' },
                   { label: 'Review generation', body: 'GigaChad gets a unique QR code and review link to share with customers. Point your phone at the QR, customer lands on your Google review page. Available after GBP API goes live.' },
                   { label: 'AI tone learning', body: 'After enough approved replies, the AI starts matching your vocabulary, sentence length, and signing-off style. Replies feel less generic over time. Passive — no configuration needed.' },
@@ -627,7 +627,7 @@ export default function HowItWorksPage() {
               <p className="text-xs uppercase tracking-[0.18em] text-gray-500 mb-2">Get started</p>
               <h2 className="font-serif text-3xl mb-4" style={GRADIENT_HEADING}>Ready to see it for yourself?</h2>
               <p className="text-gray-400 text-base leading-relaxed mb-8 max-w-2xl">
-                Ominvo launches July 23, 2026. Join the waitlist to get early access. The Noob plan is free forever — no card needed. Paid plans start at $24/mo on annual billing.
+                Get started free. The Noob plan is free forever — no card needed. Paid plans start at $24/mo on annual billing.
               </p>
               <div className="flex flex-wrap gap-3 mb-6">
                 <Link href="/signup" className="inline-block bg-[#F5B84B] text-black rounded-full px-6 py-3 text-sm font-bold hover:bg-[#e5a93b] transition-colors">

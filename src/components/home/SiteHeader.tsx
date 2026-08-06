@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { ChevronDown, Menu, X } from 'lucide-react'
 
 export default function SiteHeader() {
-  const [barVisible, setBarVisible] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<'product' | 'industries' | null>(null)
 
@@ -23,36 +22,6 @@ export default function SiteHeader() {
 
   return (
     <div>
-      {/* ANNOUNCEMENT BAR */}
-      {barVisible && (
-        <div className="bg-[#0e0c08] border-b border-[#F5B84B]/20 py-2.5 px-4 md:px-8">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 flex-1 justify-center">
-              <span className="w-2 h-2 rounded-full bg-[#F5B84B] animate-pulse flex-shrink-0" />
-              <span className="text-sm text-gray-300">
-                Ominvo beta launches{' '}
-                <span className="font-semibold text-white">July 23, 2026</span>
-                {' '}— only 20 spots remain{' '}
-                <a
-                  href="/signup"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#F5B84B] font-medium hover:underline"
-                >
-                  Sign up →
-                </a>
-              </span>
-            </div>
-            <button
-              onClick={() => setBarVisible(false)}
-              className="flex-shrink-0 text-gray-500 hover:text-white transition-colors p-1"
-            >
-              <span className="text-sm">✕</span>
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* MAIN NAV */}
       <div className="sticky top-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-md border-b border-white/[0.06]">
         <div className="flex items-center justify-between px-6 md:px-10 h-16">

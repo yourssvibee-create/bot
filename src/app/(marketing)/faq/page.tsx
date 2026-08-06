@@ -7,7 +7,7 @@ import SiteFooter from '@/components/home/SiteFooter'
 export const metadata: Metadata = {
   title: 'FAQ — Ominvo',
   description:
-    'Answers to the most common questions about Ominvo — pricing, Google Business Profile connection, AI replies, tiers, beta launch, data security, and support.',
+    'Answers to the most common questions about Ominvo — pricing, Google Business Profile connection, AI replies, tiers, data security, and support.',
 }
 
 const GRADIENT_HEADING = {
@@ -338,54 +338,23 @@ const SECTIONS: FaqSection[] = [
     label: 'Launch & access',
     items: [
       {
-        q: 'When does Ominvo launch?',
+        q: 'How do I get started?',
         a: (
           <>
-            Public launch is August 10, 2026. Beta access opens July 23, 2026 for waitlist members.{' '}
             <Link href="/signup" className="text-[#F5B84B] hover:underline">
               Sign up
             </Link>{' '}
-            to get an invite when beta opens.
+            and connect your Google Business Profile. The free Noob plan has no credit card required.
           </>
         ),
         aPlain:
-          'Public launch is August 10, 2026. Beta access opens July 23, 2026 for waitlist members. Join the waitlist at ominvo.com/waitlist to get an invite when beta opens.',
+          'Sign up at ominvo.com/signup and connect your Google Business Profile. The free Noob plan has no credit card required.',
       },
       {
-        q: 'Why is there a waitlist?',
-        a: "Two reasons. Google Business Profile API approval lands around July 23, 2026 — until then, the live review-pulling integration is gated by Google. And we want to onboard the first batch of users one-by-one so we can catch issues fast and ship fixes same day. The waitlist sequences that.",
+        q: 'Which review platforms does Ominvo support?',
+        a: "Google is live today. Meta, Trustpilot, and Yelp are coming soon.",
         aPlain:
-          "Two reasons. Google Business Profile API approval lands around July 23, 2026 — until then, the live review-pulling integration is gated by Google. And we want to onboard the first batch of users one-by-one so we can catch issues fast and ship fixes same day. The waitlist sequences that.",
-      },
-      {
-        q: 'I signed up — when do I actually get access?',
-        a: "If you're on the waitlist, expect an invite email between July 23 and August 10. Public access for everyone opens August 10.",
-        aPlain:
-          "If you're on the waitlist, expect an invite email between July 23 and August 10. Public access for everyone opens August 10.",
-      },
-      {
-        q: 'Is the waitlist first-come-first-served?',
-        a: 'Cohorts are released in batches rather than strict signup order — exact timing depends on capacity at each stage.',
-        aPlain:
-          'Cohorts are released in batches rather than strict signup order — exact timing depends on capacity at each stage.',
-      },
-      {
-        q: 'Will waitlist members get a discount at launch?',
-        a: 'Pricing is the same for everyone at launch — no separate waitlist tier or discount code.',
-        aPlain:
-          'Pricing is the same for everyone at launch — no separate waitlist tier or discount code.',
-      },
-      {
-        q: 'Can I use Ominvo before the official launch date?',
-        a: "Some waitlist members are invited into early access ahead of August 10 — if that applies to you, you'll get an email with instructions.",
-        aPlain:
-          "Some waitlist members are invited into early access ahead of August 10 — if that applies to you, you'll get an email with instructions.",
-      },
-      {
-        q: "What happens to my waitlist spot if I don't respond to the invite email right away?",
-        a: "Your spot doesn't expire from a delayed response — reply whenever you're ready to get started.",
-        aPlain:
-          "Your spot doesn't expire from a delayed response — reply whenever you're ready to get started.",
+          "Google is live today. Meta, Trustpilot, and Yelp are coming soon.",
       },
       {
         q: 'Is Ominvo available outside the US?',
