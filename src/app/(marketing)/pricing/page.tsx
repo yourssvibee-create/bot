@@ -3,7 +3,7 @@ import SiteFooter from '@/components/home/SiteFooter'
 import PricingClient from './PricingClient'
 
 // FLIP TO false ON JULY 23 LAUNCH DAY
-const PRE_LAUNCH = true
+const PRE_LAUNCH = false
 
 export const metadata = {
   title: 'Pricing — Ominvo',
