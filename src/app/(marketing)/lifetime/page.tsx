@@ -17,7 +17,7 @@ export default function LifetimePage() {
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <SiteHeader />
       <LifetimeClient preLaunch={PRE_LAUNCH} />
-      <SiteFooter />
+      <SiteFooter variant="lifetime" />
     </div>
   )
 }

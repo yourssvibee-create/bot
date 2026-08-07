@@ -224,7 +224,7 @@ export default function LifetimeClient({ preLaunch }: { preLaunch: boolean }) {
             <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-6 sm:p-7">
               <p className="text-white font-semibold text-base mb-3">What if Ominvo shuts down?</p>
               <p className="text-gray-400 text-sm leading-relaxed">
-                Your access runs as long as the product runs. If that ever changes, I&apos;ll give at least 90 days notice and a full refund — no questions asked. That&apos;s a personal commitment, not just a policy.
+                Your access runs for as long as Ominvo operates. If the product is ever discontinued, I&apos;ll give at least 90 days notice so you&apos;re never caught off guard. This is a one-time purchase with no refunds — what you&apos;re buying is access for the life of the product.
               </p>
             </div>
             <div className="bg-[#161616] border border-white/[0.12] rounded-2xl p-6 sm:p-7">

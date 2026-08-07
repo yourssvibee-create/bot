@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import CookiePreferencesButton from '@/components/consent/CookiePreferencesButton'
 
-export default function SiteFooter() {
+export default function SiteFooter({ variant }: { variant?: 'lifetime' }) {
   return (
     <footer className="bg-[#0A0A0A] border-t border-white/[0.06]">
 
@@ -180,13 +180,18 @@ export default function SiteFooter() {
           <div className="flex items-start gap-3">
             <span className="text-[#F5B84B] text-xs font-bold flex-shrink-0 mt-0.5">5</span>
             <p className="text-xs text-gray-500 leading-relaxed">
-              $30/month. Cancel anytime.
+              {variant === 'lifetime'
+                ? 'The optional monthly plan (upgrade available separately) is $30/month, cancel anytime.'
+                : '$30/month. Cancel anytime.'}
             </p>
           </div>
           <div className="flex items-start gap-3">
             <span className="text-[#F5B84B] text-xs font-bold flex-shrink-0 mt-0.5">6</span>
             <p className="text-xs text-gray-500 leading-relaxed">
-              Payments are processed by <span className="text-gray-400 underline">Stripe</span>. Ominvo does not store full card details. All payments are final and non-refundable. Cancel anytime from your account to stop future billing.
+              Payments are processed by <span className="text-gray-400 underline">Stripe</span>. Ominvo does not store full card details.{' '}
+              {variant === 'lifetime'
+                ? 'This is a one-time purchase. All payments are final and non-refundable. Access continues for as long as Ominvo operates.'
+                : 'All payments are final and non-refundable. Cancel anytime from your account to stop future billing.'}
             </p>
           </div>
         </div>
