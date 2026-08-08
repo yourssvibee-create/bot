@@ -129,6 +129,8 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
   const [showBadOnly, setShowBadOnly] = useState(false)
   const [tone, setTone] = useState<'professional' | 'friendly' | 'apologetic' | 'concise'>('professional')
   const [activeSection, setActiveSection] = useState<'reviews' | 'queue'>('reviews')
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'success' | 'error'>('idle')
+  const [syncMessage, setSyncMessage] = useState<string | null>(null)
 
   useEffect(() => {
     if (!modalReview) return
@@ -225,6 +227,33 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
     }
   }
 
+  async function handleSyncNow() {
+    setSyncStatus('syncing')
+    setSyncMessage(null)
+    try {
+      const res = await fetch('/api/gbp/sync', { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) {
+        setSyncStatus('error')
+        setSyncMessage(data.error === 'not_connected'
+          ? 'Reconnect your Google Business Profile in Settings to sync.'
+          : 'Sync failed. Try again in a moment.')
+        return
+      }
+      setSyncStatus('success')
+      setSyncMessage(`Synced — ${data.fetched} reviews fetched, ${data.upserted} saved.`)
+      router.refresh()
+    } catch {
+      setSyncStatus('error')
+      setSyncMessage('Sync failed. Try again in a moment.')
+    } finally {
+      setTimeout(() => {
+        setSyncStatus('idle')
+        setSyncMessage(null)
+      }, 4000)
+    }
+  }
+
   const liveNeedsReplyCount = reviews.filter(r => !r.replied && !postedReplyIds.has(r.id)).length
 
   const filtered = reviews.filter((r) => {
@@ -259,21 +288,38 @@ export default function ReviewsClient({ subscriptionTier, aiRepliesUsed, gbpConn
 
       <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6">
         {gbpConnectedAt ? (
-          <>
-            <h2 className="text-white font-semibold text-base mb-1.5">Google Business Profile connected</h2>
-            <p className="text-gray-400 text-sm">
-              {gbpLocationName ?? 'Location not yet identified'}
-            </p>
-            <p className="text-gray-500 text-xs mt-1">
-              Connected {formatConnectedDate(gbpConnectedAt)}
-            </p>
-            <a
-              href="/settings"
-              className="text-gray-400 text-xs mt-2 inline-block underline hover:text-gray-300 transition-colors"
-            >
-              Manage in Settings
-            </a>
-          </>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-white font-semibold text-base mb-1.5">Google Business Profile connected</h2>
+              <p className="text-gray-400 text-sm">
+                {gbpLocationName ?? 'Location not yet identified'}
+              </p>
+              <p className="text-gray-500 text-xs mt-1">
+                Connected {formatConnectedDate(gbpConnectedAt)}
+              </p>
+              <a
+                href="/settings"
+                className="text-gray-400 text-xs mt-2 inline-block underline hover:text-gray-300 transition-colors"
+              >
+                Manage in Settings
+              </a>
+            </div>
+            <div className="flex-shrink-0 flex flex-col items-end gap-2">
+              <button
+                onClick={handleSyncNow}
+                disabled={syncStatus === 'syncing'}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/10 border border-white/15 text-white text-xs font-medium rounded-full hover:bg-white/15 transition-colors disabled:opacity-60"
+              >
+                {syncStatus === 'syncing' && <Loader2 size={12} className="animate-spin" />}
+                {syncStatus === 'syncing' ? 'Syncing…' : 'Sync now'}
+              </button>
+              {syncMessage && (
+                <p className={`text-xs text-right max-w-[220px] ${syncStatus === 'error' ? 'text-red-400' : 'text-emerald-400'}`}>
+                  {syncMessage}
+                </p>
+              )}
+            </div>
+          </div>
         ) : (
           <>
             <h2 className="text-white font-semibold text-base mb-1.5">Connect your Google Business Profile</h2>
