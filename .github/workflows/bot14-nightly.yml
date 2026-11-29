@@ -96,6 +96,37 @@ jobs:
       - name: Queue social posts (approval-gated)
         run: poetry run python -m src.orchestrator distribute --platform all
 
+  create_gigs:
+    needs: distribute
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: bot14-fiverr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+          poetry run playwright install chromium
+      - name: Create approved gigs on Fiverr (human-paced)
+        env:
+          BOT14_FIVERR_USERNAME: ${{ secrets.BOT14_FIVERR_USERNAME }}
+        run: poetry run python -m src.orchestrator create_gigs --headless
+      - name: Upload Fiverr screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot14-fiverr-screens-${{ github.run_id }}
+          path: bot14-fiverr/output/fiverr_screens/
+          retention-days: 7
+
   health_audit:
     runs-on: ubuntu-latest
     timeout-minutes: 30

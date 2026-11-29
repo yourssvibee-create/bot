@@ -19,3 +19,16 @@ overrides:
     demand_min: 0.35
   video-editing:
     competitor_median_price_min: 25.0
+
+# Rate limits for Fiverr seller-dashboard actions. The gig_creator honors
+# the per-run and interval caps directly; deliver uses its own per-order
+# cadence (one order per Telegram-tap).
+rate_limits:
+  fiverr_create_gig:
+    max_per_hour: 2
+    max_per_day: 5
+    min_interval_minutes: 20
+  fiverr_deliver_order:
+    max_per_hour: 10
+    max_per_day: 50
+    min_interval_minutes: 3

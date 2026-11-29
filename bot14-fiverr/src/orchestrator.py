@@ -5,6 +5,7 @@ Sub-commands:
   distribute      — pick approved gigs and queue a broadcast across all platforms
   health_audit    — daily account health audit + proxy pool refresh
   poll_orders     — pull pending order drafts, send approval cards
+  create_gigs     — create approved gigs on Fiverr via Playwright (human-paced)
 """
 from __future__ import annotations
 
@@ -144,6 +145,17 @@ def cmd_poll_orders() -> int:
     return 0
 
 
+def cmd_create_gigs(headless: bool = True) -> int:
+    from src.fiverr.gig_creator import process_approved_queue
+
+    summary = process_approved_queue(headless=headless)
+    log.info(
+        "create_gigs.summary attempted=%d created=%d failed=%d",
+        summary["attempted"], summary["created"], summary["failed"],
+    )
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser("bot14")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -157,6 +169,9 @@ def main() -> int:
     sub.add_parser("health_audit")
     sub.add_parser("poll_orders")
 
+    cg = sub.add_parser("create_gigs")
+    cg.add_argument("--headless", action="store_true", default=True)
+
     args = ap.parse_args()
     if args.cmd == "research":
         return cmd_research(args.candidates)
@@ -166,6 +181,8 @@ def main() -> int:
         return cmd_health_audit()
     if args.cmd == "poll_orders":
         return cmd_poll_orders()
+    if args.cmd == "create_gigs":
+        return cmd_create_gigs(args.headless)
     return 2
 
 
