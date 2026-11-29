@@ -73,9 +73,9 @@ def _fiverr_username() -> str:
 
 
 def _profile() -> dict[str, Any]:
-    # Seed from the primary account id so the fingerprint is stable per run
-    # even if no accounts row exists yet.
-    return device_profile.generate(ACCOUNT_ID)
+    # Fiverr fraud models flag device rotation on a single seller account,
+    # so this one is pinned (never randomized) via FIVERR_PRIMARY_PROFILE.
+    return device_profile.FIVERR_PRIMARY_PROFILE
 
 
 async def _human_delay(min_ms: int = 800, max_ms: int = 2500) -> None:

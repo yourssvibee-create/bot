@@ -21,6 +21,22 @@ _USER_AGENTS = [
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
 ]
 
+# Pinned profile for the one-and-only Fiverr seller session. Fiverr fraud
+# models flag session rotation across devices, so we never randomize this
+# one — it stays identical across every run until the account is retired.
+FIVERR_PRIMARY_PROFILE: dict[str, Any] = {
+    "user_agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+    ),
+    "viewport": {"width": 1440, "height": 900},
+    "locale": "en-US",
+    "timezone": "America/New_York",
+    "screen": {"width": 1440, "height": 900, "device_scale_factor": 2},
+    "os": "macOS",
+}
+
+
 _SCREEN_SIZES = [(1920, 1080), (1366, 768), (1536, 864), (2560, 1440), (1440, 900)]
 _LOCALES = ["en-US", "en-GB", "en-CA", "en-AU"]
 _TIMEZONES = ["America/New_York", "America/Los_Angeles", "America/Chicago", "Europe/London", "Australia/Sydney"]

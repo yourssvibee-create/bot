@@ -1,14 +1,19 @@
-"""Turn a GateDecision into a finished Fiverr gig spec: title, description,
-three tiers, tags. Uses the LLM router with Groq first.
+"""Turn a GateDecision into a finished Fiverr gig spec built to the
+Bot 14 playbook (see src.gig_builder.playbook).
+
+Output fields match the columns of bot14_gigs AND the input of
+src.fiverr.playwright_dashboard.GigSpec, so this spec feeds both the
+DB write and the Playwright flow with no re-mapping.
 """
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
-from typing import Any, Optional
+from dataclasses import dataclass, field
+from typing import Any
 
 from src.assurance.gate import GateDecision
+from src.gig_builder import playbook as PB
 from src.llm import draft
 
 
@@ -18,53 +23,171 @@ class GigSpec:
     description_md: str
     tags: list[str]
     packages: dict[str, Any]
-    provider_used: str
+    faqs: list[dict[str, str]]
+    requirements: list[dict[str, Any]] = field(default_factory=list)
+    category: str = ""
+    subcategory: str = ""
+    service_type: str | None = None
+    provider_used: str = ""
 
 
-_SYSTEM = (
-    "You are an expert Fiverr gig copywriter. Output JSON only, no prose. "
-    "Fields: title (<=80 char, starts 'I will'), description_md (300-800 words, "
-    "benefit-led, scannable, 3-5 bullet FAQs at the end), tags (array of 5 single "
-    "words, lowercase, no #), packages ({basic:{title,desc,delivery_days,revisions},"
-    "standard:{...},premium:{...}})."
-)
+# ─── Prompt ──────────────────────────────────────────────────────────────
+_SYSTEM = f"""You are an expert Fiverr gig copywriter in late 2026. Write
+gigs that mirror the architecture of Top Rated and Pro sellers:
+
+TITLE (<= {PB.TITLE_MAX} chars, target <= {PB.TITLE_TARGET_SOFT}):
+  Formula: "I will {{specific deliverable + platform/tool}} for {{niche}} {{outcome}}"
+  * Front-load the primary 2-3 word keyword immediately after "I will".
+  * Add ONE secondary modifier (platform OR industry OR turnaround).
+  * No fluff adjectives ({', '.join(PB.TITLE_BANNED_ADJECTIVES[:6])}, ...).
+  * Never repeat a word. Full promise must be visible in {PB.TITLE_TARGET_SOFT} chars.
+
+TAGS (exactly {PB.TAG_COUNT}, each <= {PB.TAG_MAX_LEN} chars, lowercase, no #):
+  Layer 1 (2 tags): core service noun buyers type.
+  Layer 2 (2 tags): platform / technical context (tool, standard, format).
+  Layer 3 (1 tag):  problem / outcome pain point.
+
+DESCRIPTION (markdown, <= {PB.DESCRIPTION_MAX} chars TOTAL, 5 parts):
+  1. Hook (1 line): restate outcome + niche. No flowery intro.
+  2. ## What you get — 3-5 bullets of specific deliverables.
+  3. ## Why me — 1-2 lines of believable proof, no fake certs.
+  4. ## Process — 3 numbered steps (Order -> Brief -> Deliver).
+  5. CTA (1 line): "Message me first" or "Choose a package to get started".
+
+PACKAGES (3 tiers: basic, standard, premium). Each has
+  {{ "name": 1-2 words, "desc": <=100 chars, "delivery_days": int,
+     "revisions": int, "price": int, "deliverables": ["..."] }}
+  Price multipliers off the suggested competitor median:
+    basic 0.85x · standard 1.75x · premium 3.5x
+  Package names from: Starter/Growth/Pro, Basic/Standard/Premium,
+                      Essential/Advanced/Enterprise.
+
+FAQS (3-7 entries): pre-empt the questions that would otherwise become
+pre-order messages. Each entry {{"question","answer"}}.
+
+REQUIREMENTS (3-5 entries): what the buyer must provide. Each entry
+{{"text","required"}}. First one is always "What is the outcome you want?".
+
+Return STRICT JSON only, no prose, no fences, these fields:
+  title, description_md, tags, packages, faqs, requirements
+"""
 
 
 def _prompt(d: GateDecision) -> str:
+    cat_pb = PB.for_category(d.category)
+    hint = f"\nCategory-specific guidance: {cat_pb.title_hint}" if cat_pb else ""
     winning = (d.bundle.winning_titles if d.bundle else [])[:5]
     pkg = d.suggested_packages or {}
     return (
         f"Category: {d.category}\n"
-        f"Target buyer price corridor: basic ${pkg.get('basic', {}).get('price', '?')}, "
-        f"standard ${pkg.get('standard', {}).get('price', '?')}, "
-        f"premium ${pkg.get('premium', {}).get('price', '?')}.\n"
-        f"Winning competitor titles:\n- " + "\n- ".join(winning) + "\n\n"
-        "Write an on-brand, believable solo-seller gig that would rank for this category. "
-        "Avoid overclaiming certifications. Package names must be 1-2 words."
+        f"Suggested price corridor (USD): basic {pkg.get('basic', {}).get('price', '?')}, "
+        f"standard {pkg.get('standard', {}).get('price', '?')}, "
+        f"premium {pkg.get('premium', {}).get('price', '?')}.\n"
+        f"Winning competitor titles observed in this category:\n- " + "\n- ".join(winning) + "\n"
+        f"{hint}\n\n"
+        "Write an on-brand, believable solo-seller gig that follows the architecture exactly."
     )
 
 
+# ─── Public API ──────────────────────────────────────────────────────────
 def generate(decision: GateDecision) -> GigSpec:
     d = draft(_prompt(decision), system=_SYSTEM, prefer="groq")
     data = _parse(d.text)
-    return GigSpec(
-        title=(data.get("title") or decision.suggested_title or f"I will deliver {decision.category}")[:80],
-        description_md=data.get("description_md") or "",
-        tags=[str(t).lower().lstrip("#")[:20] for t in (data.get("tags") or [])][:5],
-        packages=data.get("packages") or (decision.suggested_packages or {}),
+    spec = GigSpec(
+        title=_sanitize_title(
+            data.get("title") or decision.suggested_title or f"I will deliver {decision.category}",
+        ),
+        description_md=_cap(data.get("description_md") or "", PB.DESCRIPTION_MAX),
+        tags=_sanitize_tags(data.get("tags") or []),
+        packages=_sanitize_packages(data.get("packages"), decision.suggested_packages),
+        faqs=_sanitize_faqs(data.get("faqs") or []),
+        requirements=_sanitize_requirements(data.get("requirements") or []),
+        category=decision.category,
         provider_used=d.provider,
     )
+    return spec
+
+
+# ─── Sanitizers (defense in depth against LLM drift) ─────────────────────
+def _sanitize_title(t: str) -> str:
+    t = str(t).strip()
+    for banned in PB.TITLE_BANNED_ADJECTIVES:
+        t = re.sub(rf"\b{banned}\b\s*", "", t, flags=re.I)
+    t = re.sub(r"\s+", " ", t)[: PB.TITLE_MAX]
+    if not t.lower().startswith("i will"):
+        t = f"I will {t}"
+    return t[: PB.TITLE_MAX]
+
+
+def _sanitize_tags(raw: list[Any]) -> list[str]:
+    tags = []
+    seen = set()
+    for t in raw:
+        s = str(t).lower().lstrip("#").strip()[: PB.TAG_MAX_LEN]
+        if s and s not in seen:
+            tags.append(s)
+            seen.add(s)
+    # Pad or trim to exactly 5.
+    return (tags + ["service", "custom", "pro", "fast", "quality"])[: PB.TAG_COUNT]
+
+
+def _sanitize_packages(pkg: Any, fallback: dict[str, Any] | None) -> dict[str, Any]:
+    pkg = pkg if isinstance(pkg, dict) else {}
+    fallback = fallback or {}
+    out: dict[str, Any] = {}
+    for tier in ("basic", "standard", "premium"):
+        formula = PB.TIER_FORMULA[tier]
+        fb = fallback.get(tier) or {}
+        pk = pkg.get(tier) or {}
+        out[tier] = {
+            "name": str(pk.get("name") or formula["name_options"][0])[:20],
+            "desc": str(pk.get("desc") or pk.get("description") or "")[: formula["description_chars"]],
+            "delivery_days": int(pk.get("delivery_days") or formula["delivery_days"]),
+            "revisions": int(pk.get("revisions") or formula["revisions"]),
+            "price": int(pk.get("price") or fb.get("price") or 25),
+            "deliverables": list(pk.get("deliverables") or []),
+        }
+    return out
+
+
+def _sanitize_faqs(raw: list[Any]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for item in raw[: PB.FAQ_MAX]:
+        if not isinstance(item, dict):
+            continue
+        q = str(item.get("question") or "").strip()[:200]
+        a = str(item.get("answer") or "").strip()[:500]
+        if q and a:
+            out.append({"question": q, "answer": a})
+    return out
+
+
+def _sanitize_requirements(raw: list[Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for item in raw[:5]:
+        if isinstance(item, dict):
+            text = str(item.get("text") or item.get("question") or "").strip()[:300]
+            if text:
+                out.append({"text": text, "required": bool(item.get("required", True))})
+    if not out:
+        out = [{"text": r["text"], "required": r["required"]} for r in PB.REQUIREMENT_ARCHETYPE[:3]]
+    return out
+
+
+def _cap(text: str, limit: int) -> str:
+    text = str(text)
+    if len(text) <= limit:
+        return text
+    return text[: limit - 1].rstrip() + "…"
 
 
 def _parse(text: str) -> dict[str, Any]:
-    """Robust JSON extract — the model sometimes wraps in ```json fences."""
     m = re.search(r"\{[\s\S]*\}", text)
     if not m:
         return {}
     try:
         return json.loads(m.group(0))
     except json.JSONDecodeError:
-        # Best-effort salvage: drop trailing commas.
         cleaned = re.sub(r",\s*([\}\]])", r"\1", m.group(0))
         try:
             return json.loads(cleaned)
