@@ -1,0 +1,21 @@
+# Bot 14 assurance-gate thresholds. Tune per-category by adding an override
+# block keyed by the Fiverr category slug. Values outside these ranges
+# reject the candidate; log line names the failing rule.
+
+default:
+  supply_max: 0.70            # supply_score > this -> oversaturated
+  demand_min: 0.40            # demand_score < this -> dead category
+  ad_spend_min: 0.30          # ad_spend_score < this -> no willingness to pay
+  trend_allow: ["rising", "flat"]
+  competitor_median_price_min: 15.0
+  min_pain_hits: 0            # reddit_pain matches; 0 = optional
+  price_markup_vs_median: 0.85  # suggest at 85% of competitor median
+
+overrides:
+  logo-design:
+    supply_max: 0.80          # logos are perma-saturated; give it more rope
+    competitor_median_price_min: 10.0
+  resume-writing:
+    demand_min: 0.35
+  video-editing:
+    competitor_median_price_min: 25.0
