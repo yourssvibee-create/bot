@@ -1,0 +1,45 @@
+name: bot3-nightly
+
+on:
+  schedule:
+    - cron: "25 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: bot3-nightly
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: bot3-digital-products
+    env:
+      BOT_ID: bot3
+      BOT3_LISTING_LIVE: ${{ vars.BOT3_LISTING_LIVE || 'false' }}
+      BOT3_DRY_RUN: "true"
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
+      FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+      BOT3_GUMROAD_API_KEY: ${{ secrets.BOT3_GUMROAD_API_KEY }}
+      BOT3_WHOP_API_KEY: ${{ secrets.BOT3_WHOP_API_KEY }}
+      BOT3_LEMONSQUEEZY_API_KEY: ${{ secrets.BOT3_LEMONSQUEEZY_API_KEY }}
+      BOT3_LEMONSQUEEZY_STORE_ID: ${{ secrets.BOT3_LEMONSQUEEZY_STORE_ID }}
+      BOT3_SESSION_ENC_KEY: ${{ secrets.BOT3_SESSION_ENC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install wkhtmltopdf (for pdfkit)
+        run: sudo apt-get update && sudo apt-get install -y wkhtmltopdf
+      - run: pipx install poetry==1.8.3
+      - run: poetry install --no-interaction
+      - run: poetry run python src/orchestrator.py discover
+      - run: poetry run python src/orchestrator.py score --limit 40
+      - run: poetry run python src/orchestrator.py generate --limit 2
