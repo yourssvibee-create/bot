@@ -136,6 +136,65 @@ def _on_post_reject(cq: dict[str, Any]) -> None:
     send_message(f"[BOT14] post {pid} rejected")
 
 
+# ─── Morning digest provider ─────────────────────────────────────────────
+# Surfaces bot14's pending gig candidates + order drafts in the shared
+# approval-digest card alongside bot1/bot2/bot7 items. Callback prefixes
+# match the handlers above so taps route back to this module.
+from shared.digest_registry import PendingItem, register_pending_provider  # noqa: E402
+from shared.db import fetch_all  # noqa: E402
+
+
+def _bot14_pending_provider() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for row in fetch_all(
+            "SELECT id, category, suggested_title, suggested_packages "
+            "FROM bot14_gig_candidates "
+            "WHERE status IN ('approved','pending_review') AND published_at IS NULL "
+            "ORDER BY researched_at DESC LIMIT 25"
+        ):
+            cid = str(row["id"])
+            pkg = (row.get("suggested_packages") or {}).get("standard", {}) if isinstance(row.get("suggested_packages"), dict) else {}
+            price = pkg.get("price") if isinstance(pkg, dict) else None
+            subtitle = f"{row.get('category','')}" + (f" · std ${price}" if price else "")
+            out.append(PendingItem(
+                bot="bot14",
+                item_id=cid,
+                title=(row.get("suggested_title") or row.get("category") or cid)[:120],
+                subtitle=subtitle[:120],
+                approve_cb=f"b14:ga:{cid}",
+                reject_cb=f"b14:gr:{cid}",
+                edit_cb=f"b14:gp:{cid}",
+            ))
+    except Exception as e:
+        log.warning("bot14.pending_gigs_failed err=%s", e)
+
+    try:
+        for row in fetch_all(
+            "SELECT id, gig_title, buyer_username, tier, amount "
+            "FROM bot14_orders WHERE status='received' "
+            "ORDER BY received_at DESC LIMIT 25"
+        ):
+            oid = str(row["id"])
+            amt = row.get("amount")
+            subtitle = f"{row.get('buyer_username','?')} · {row.get('tier','?')}"
+            if amt is not None:
+                subtitle += f" · ${amt}"
+            out.append(PendingItem(
+                bot="bot14",
+                item_id=oid,
+                title=f"Order: {(row.get('gig_title') or 'untitled')[:80]}",
+                subtitle=subtitle[:120],
+                approve_cb=f"b14:oa:{oid}",
+                reject_cb=f"b14:or:{oid}",
+                edit_cb=f"b14:oa:{oid}",
+            ))
+    except Exception as e:
+        log.warning("bot14.pending_orders_failed err=%s", e)
+
+    return out
+
+
 # ─── Register with the shared poller ─────────────────────────────────────
 register_callback("b14:ga:", _on_gig_approve)
 register_callback("b14:gr:", _on_gig_reject)
@@ -144,3 +203,4 @@ register_callback("b14:oa:", _on_order_approve)
 register_callback("b14:or:", _on_order_reject)
 register_callback("b14:pa:", _on_post_approve)
 register_callback("b14:pr:", _on_post_reject)
+register_pending_provider(_bot14_pending_provider)

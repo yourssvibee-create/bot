@@ -31,7 +31,7 @@ env:
   GROQ_API_KEY:              ${{ secrets.GROQ_API_KEY }}
   HUGGINGFACE_API_KEY:       ${{ secrets.HUGGINGFACE_API_KEY }}
   FIRECRAWL_API_KEY:         ${{ secrets.FIRECRAWL_API_KEY }}
-  PIXABAY_API_KEY:           ${{ secrets.PIXABAY_API_KEY }}
+  PIXABAY_API_KEY:           ${{ secrets.BOT2_PIXABAY_API_KEY }}
   BOT14_GEMINI_API_KEY:      ${{ secrets.BOT14_GEMINI_API_KEY }}
   BOT14_OPENROUTER_API_KEY:  ${{ secrets.BOT14_OPENROUTER_API_KEY }}
   BOT14_SESSION_ENC_KEY:     ${{ secrets.BOT14_SESSION_ENC_KEY }}

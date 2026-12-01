@@ -173,22 +173,47 @@ async def _create_gig_async(spec: GigSpec, publish: bool, headless: bool = True)
             await _screenshot(page, "step1_done")
             await _human_delay(2000, 4000)
 
-            # STEP 2 — Pricing
-            for tier in ("basic", "standard", "premium"):
+            # STEP 2 — Pricing. Fiverr repeats the same selectors across the 3
+            # tier columns; address them by nth(0|1|2).
+            name_boxes = page.locator(S.STEP2["tier_name_textareas"])
+            desc_boxes = page.locator(S.STEP2["tier_desc_textareas"])
+            price_boxes = page.locator(S.STEP2["tier_price_inputs"])
+            for i, tier in enumerate(("basic", "standard", "premium")):
                 data = spec.packages[tier]
-                await _human_type(page, S.STEP2[f"tier_{tier}_name"], str(data["name"]))
-                await _human_type(page, S.STEP2[f"tier_{tier}_desc"], str(data["desc"]))
-                await page.select_option(S.STEP2[f"tier_{tier}_delivery_days"], str(data["delivery_days"]))
-                await page.select_option(S.STEP2[f"tier_{tier}_revisions"], str(data["revisions"]))
-                await page.fill(S.STEP2[f"tier_{tier}_price"], str(data["price"]))
+                await name_boxes.nth(i).fill(str(data["name"]))
+                await _human_delay(300, 700)
+                await desc_boxes.nth(i).fill(str(data["desc"]))
+                await _human_delay(300, 700)
+                await price_boxes.nth(i).fill(str(data["price"]))
+                await _human_delay(300, 700)
+                # Delivery + revisions are custom combo-boxes; click, pick option
+                # matching the requested value (fall back to first visible option).
+                try:
+                    dd = page.locator(S.STEP2["tier_delivery_dropdown"]).nth(i)
+                    await dd.click()
+                    await _human_delay(400, 800)
+                    tgt = page.locator(f'[role="option"]:has-text("{data["delivery_days"]} day")').first
+                    await (tgt if await tgt.count() > 0 else page.locator('[role="option"]').first).click()
+                except Exception:
+                    log.info("fiverr.step2.delivery_dropdown_skip tier=%s", tier)
+                try:
+                    rr = page.locator(S.STEP2["tier_revisions_dropdown"]).nth(i)
+                    await rr.click()
+                    await _human_delay(400, 800)
+                    await page.locator('[role="option"]').first.click()
+                except Exception:
+                    log.info("fiverr.step2.revisions_dropdown_skip tier=%s", tier)
                 await _human_delay()
             await page.click(S.STEP2["save_continue_btn"])
             await page.wait_for_load_state("networkidle")
             await _screenshot(page, "step2_done")
             await _human_delay(2000, 4000)
 
-            # STEP 3 — Description + FAQ
-            await _human_type(page, S.STEP3["description_textarea"], spec.description)
+            # STEP 3 — Description (Draft.js contenteditable) + FAQ
+            editor = page.locator(S.STEP3["description_editor"]).first
+            await editor.click()
+            await _human_delay(300, 600)
+            await page.keyboard.type(spec.description, delay=random.uniform(20, 50))
             await _human_delay()
             for faq in (spec.faqs or [])[:10]:
                 await page.click(S.STEP3["faq_add_btn"])

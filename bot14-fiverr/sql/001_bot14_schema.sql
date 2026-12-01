@@ -100,11 +100,12 @@ CREATE TABLE IF NOT EXISTS bot14_proxies (
 
 CREATE TABLE IF NOT EXISTS bot14_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  account_id UUID REFERENCES bot14_accounts(id),
+  account_id TEXT NOT NULL,
   session_cookies_encrypted TEXT,
   last_validated_at TIMESTAMPTZ,
   expires_at TIMESTAMPTZ
 );
+CREATE INDEX IF NOT EXISTS idx_bot14_sessions_account ON bot14_sessions(account_id, last_validated_at DESC);
 
 CREATE TABLE IF NOT EXISTS bot14_research_cache (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

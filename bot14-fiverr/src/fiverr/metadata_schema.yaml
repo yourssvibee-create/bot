@@ -1,0 +1,60 @@
+# Fiverr Gig Metadata by category — baseline for Bot 14 auto-fill.
+#
+# Fiverr shows these as required checkbox groups after subcategory is picked.
+# Schema changes quarterly — treat this as a starting default; scripts/
+# extract_metadata_fields.py should overwrite it from the live DOM when run.
+#
+# Shape:
+#   <top-category>:
+#     <subcategory>:
+#       <field_name>: [choices]
+#
+# Bot 14 picks the FIRST choice of each field unless the gig spec specifies.
+
+Graphics & Design:
+  Logo Design:
+    Style: [Minimalist, Vintage, "3D", Hand-Drawn, Geometric, Illustrative, Modern]
+    Logo Type: [Wordmark, Lettermark, Combination, Emblem]
+    File Format: [AI, PSD, PNG, SVG, PDF]
+  Social Media Design:
+    Platform: [Instagram, Facebook, LinkedIn, TikTok, X]
+    Design Type: [Post, Story, "Reel Cover", Banner, "Ad Creative"]
+    File Format: [PSD, PNG, JPG]
+
+Writing & Translation:
+  Articles & Blog Posts:
+    Topic Area: [Business, Tech, Health, Lifestyle, Finance]
+    Word Count: ["500", "1000", "1500", "2500+"]
+    Research Included: [Yes, No]
+  Resume Writing:
+    Industry: [Tech, Finance, Marketing, Healthcare]
+    Experience Level: [Entry, Mid, Senior, Executive]
+    Service Type: [Resume, CV, "Cover Letter", LinkedIn]
+    Language: [English, Multiple]
+
+Digital Marketing:
+  SEO:
+    Expertise: [On-Page, Off-Page, Technical, Local, International]
+    Platform: [WordPress, Shopify, Wix, Webflow, Custom]
+    Service Type: [Audit, "Keyword Research", "Link Building", Content]
+
+Video & Animation:
+  Video Editing:
+    Video Type: ["Social Media", YouTube, Promo, Explainer, Wedding]
+    Platform: [TikTok, Instagram, YouTube, Facebook, LinkedIn]
+    File Format: [MP4, MOV, AVI]
+
+Music & Audio:
+  Voice Over:
+    Language: [English, Spanish, French, German]
+    Gender: [Male, Female, Non-binary]
+    Age Range: [Child, "Young Adult", "Middle-Aged", Senior]
+    Accent: [American, British, Australian]
+    Tone: [Conversational, Energetic, Authoritative]
+    Purpose: [Commercial, E-learning, Audiobook, Animation]
+
+Programming & Tech:
+  WordPress:
+    Expertise: [Design, Development, Customization, "Bug Fixing"]
+    Platform: [WordPress, WooCommerce, Elementor]
+    Service Type: ["Theme Customization", "Plugin Development", Migration]

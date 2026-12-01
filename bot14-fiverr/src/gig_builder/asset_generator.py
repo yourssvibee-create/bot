@@ -64,6 +64,16 @@ def generate(gig_id: UUID | str, *, category: str, portfolio_prompts: list[str],
     if voiceover_script:
         assets.voiceover = asyncio.run(_edge_tts(voiceover_script, gig_dir / "voiceover.mp3"))
 
+    # Fiverr compliance pass — resize/recompress every asset so uploads don't
+    # get silently rejected by Fiverr's client-side validators (image <5MB/1280px,
+    # video <50MB/60s/H.264).
+    from src.gig_builder import fiverr_compliance as fc
+    videos = [v for v in (assets.broll_video, assets.signature_video) if v]
+    new_imgs, new_vids = fc.enforce_all(assets.images, videos)
+    assets.images = new_imgs
+    assets.broll_video = new_vids[0] if new_vids else None
+    assets.signature_video = new_vids[1] if len(new_vids) > 1 else None
+
     log.info("assets.generated gig=%s dir=%s images=%d video=%s", gig_id, gig_dir, len(assets.images), bool(assets.broll_video))
     return assets
 

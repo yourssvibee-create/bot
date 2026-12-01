@@ -76,17 +76,63 @@ Return STRICT JSON only, no prose, no fences, these fields:
 def _prompt(d: GateDecision) -> str:
     cat_pb = PB.for_category(d.category)
     hint = f"\nCategory-specific guidance: {cat_pb.title_hint}" if cat_pb else ""
-    winning = (d.bundle.winning_titles if d.bundle else [])[:5]
+    b = d.bundle
+    winning_titles = (b.winning_titles if b else [])[:5]
+    winning_tags = (getattr(b, "winning_tags", None) or [])[:10] if b else []
+    comp_descs = (getattr(b, "description_samples", None) or [])[:3] if b else []
+    tt_hooks = (getattr(b, "tiktok_hooks", None) or [])[:5] if b else []
+    tt_caps = (getattr(b, "tiktok_captions", None) or [])[:5] if b else []
+    tt_tags = (getattr(b, "tiktok_hashtags", None) or [])[:10] if b else []
+    fb_hooks = (getattr(b, "fb_ad_hooks", None) or [])[:4] if b else []
+    fb_copy = (getattr(b, "fb_ad_copy", None) or [])[:4] if b else []
+    pin_titles = (getattr(b, "pinterest_titles", None) or [])[:6] if b else []
+    ig_hooks = (getattr(b, "instagram_hooks", None) or [])[:4] if b else []
+    ig_caps = (getattr(b, "instagram_captions", None) or [])[:4] if b else []
     pkg = d.suggested_packages or {}
-    return (
-        f"Category: {d.category}\n"
+
+    parts = [
+        f"Category: {d.category}",
         f"Suggested price corridor (USD): basic {pkg.get('basic', {}).get('price', '?')}, "
         f"standard {pkg.get('standard', {}).get('price', '?')}, "
-        f"premium {pkg.get('premium', {}).get('price', '?')}.\n"
-        f"Winning competitor titles observed in this category:\n- " + "\n- ".join(winning) + "\n"
-        f"{hint}\n\n"
-        "Write an on-brand, believable solo-seller gig that follows the architecture exactly."
-    )
+        f"premium {pkg.get('premium', {}).get('price', '?')}.",
+    ]
+    if winning_titles:
+        parts.append("Winning competitor titles observed on Fiverr for this category:\n- "
+                     + "\n- ".join(winning_titles))
+    if winning_tags:
+        parts.append("Tags that frequently appear on top-ranked gigs: "
+                     + ", ".join(winning_tags))
+    if comp_descs:
+        parts.append("Description opening lines from winning competitor gigs (pattern — do NOT copy):\n- "
+                     + "\n- ".join(comp_descs))
+    if tt_hooks:
+        parts.append("High-performing TikTok hook phrases about this service "
+                     "(adapt tone, not wording, into the gig description hook):\n- "
+                     + "\n- ".join(tt_hooks))
+    elif tt_caps:
+        parts.append("TikTok captions trending for this service (tonal reference only):\n- "
+                     + "\n- ".join(tt_caps))
+    if tt_tags:
+        parts.append("Related TikTok hashtags — signal what buyers are talking about: "
+                     + ", ".join("#" + h for h in tt_tags))
+    if fb_hooks or fb_copy:
+        lines = fb_hooks + [c for c in fb_copy if c not in fb_hooks][: max(0, 6 - len(fb_hooks))]
+        parts.append("Facebook Ads Library — live ad copy currently paying for impressions on this service "
+                     "(these phrases convert; adapt tone, don't copy):\n- "
+                     + "\n- ".join(lines))
+    if pin_titles:
+        parts.append("Pinterest pin titles ranking for this service "
+                     "(tight, SEO-shaped — great source for gig image overlay copy):\n- "
+                     + "\n- ".join(pin_titles))
+    if ig_hooks or ig_caps:
+        lines = ig_hooks + [c for c in ig_caps if c not in ig_hooks][: max(0, 5 - len(ig_hooks))]
+        parts.append("Instagram hashtag captions trending for this service "
+                     "(tonal reference only):\n- " + "\n- ".join(lines))
+    parts.append(hint.strip() if hint.strip() else "")
+    parts.append("\nWrite an on-brand, believable solo-seller gig that follows the "
+                 "architecture exactly. Use the inspiration above as reference for tone, "
+                 "pricing, and tag choice — never copy text verbatim.")
+    return "\n\n".join(p for p in parts if p)
 
 
 # ─── Public API ──────────────────────────────────────────────────────────

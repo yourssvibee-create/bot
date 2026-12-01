@@ -17,6 +17,17 @@ class ResearchBundle:
     competitor_median_price: float = 0.0
     pain_hits: int = 0
     winning_titles: list[str] = field(default_factory=list)
+    # Inspiration layer — not gated on, injected into gig generation prompt.
+    winning_tags: list[str] = field(default_factory=list)
+    description_samples: list[str] = field(default_factory=list)
+    tiktok_hooks: list[str] = field(default_factory=list)
+    tiktok_captions: list[str] = field(default_factory=list)
+    tiktok_hashtags: list[str] = field(default_factory=list)
+    fb_ad_hooks: list[str] = field(default_factory=list)
+    fb_ad_copy: list[str] = field(default_factory=list)
+    pinterest_titles: list[str] = field(default_factory=list)
+    instagram_hooks: list[str] = field(default_factory=list)
+    instagram_captions: list[str] = field(default_factory=list)
     raw: dict[str, Any] = field(default_factory=dict)
 
 
@@ -58,7 +69,32 @@ def collect(category: str, *, query_terms: Optional[list[str]] = None) -> Resear
     bundle.raw["google_trends"] = gt
 
     # Optional (used for suggestions & reporting, not gate rules)
-    bundle.raw["tiktok"] = tiktok_creative.scrape_popular_hashtags()
+    bundle.raw["tiktok_generic"] = tiktok_creative.scrape_popular_hashtags()
+    # Topic-targeted content research across TikTok, Facebook Ads, Pinterest,
+    # Instagram — all feed inspiration into spec_generator (never gating).
+    try:
+        tt = tiktok_creative.scrape_for_topic(primary)
+        bundle.tiktok_hooks = list(tt.get("winning_hooks") or [])
+        bundle.tiktok_captions = list(tt.get("top_captions") or [])[:8]
+        bundle.tiktok_hashtags = list(tt.get("hashtags") or [])[:15]
+        bundle.raw["tiktok_topic"] = tt
+    except Exception:
+        pass
+    try:
+        from shared.research import inspiration_social as _ins
+        fb = _ins.facebook_ads_creative(primary)
+        bundle.fb_ad_hooks = list(fb.get("winning_hooks") or [])[:6]
+        bundle.fb_ad_copy = list(fb.get("ad_copy_samples") or [])[:6]
+        bundle.raw["fb_ads_creative"] = fb
+        pn = _ins.pinterest_pins(primary)
+        bundle.pinterest_titles = list(pn.get("pin_titles") or [])[:10]
+        bundle.raw["pinterest"] = pn
+        ig = _ins.instagram_hashtag(primary)
+        bundle.instagram_hooks = list(ig.get("winning_hooks") or [])[:5]
+        bundle.instagram_captions = list(ig.get("captions") or [])[:6]
+        bundle.raw["instagram"] = ig
+    except Exception:
+        pass
     bundle.raw["google_ads"] = google_ads_transparency.scrape_topic(primary)
     bundle.raw["exploding_topics"] = exploding_topics.scrape_category(category)
 
@@ -69,6 +105,8 @@ def collect(category: str, *, query_terms: Optional[list[str]] = None) -> Resear
     comp = competitor_analyzer.top_gigs(primary)
     bundle.competitor_median_price = float(((comp.get("price_corridor") or {}).get("median") or 0))
     bundle.winning_titles = list(comp.get("winning_titles") or [])
+    bundle.winning_tags = list(comp.get("winning_tags") or [])
+    bundle.description_samples = list(comp.get("description_samples") or [])
     bundle.raw["competitor"] = comp
 
     return bundle

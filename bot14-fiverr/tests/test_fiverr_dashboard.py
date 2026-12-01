@@ -30,9 +30,14 @@ def _session_ready() -> bool:
 
 def test_selectors_shape():
     assert S.STEP1["title_input"]
-    assert "tier_basic_price" in S.STEP2
-    assert "tier_premium_price" in S.STEP2
+    assert S.STEP1["category_dropdown"]
+    assert "tier_name_textareas" in S.STEP2
+    assert "tier_price_inputs" in S.STEP2
+    assert "save_continue_btn" in S.STEP2
+    assert "description_editor" in S.STEP3
+    assert "image_upload_input" in S.STEP5
     assert S.STEP6["save_draft_btn"]
+    assert "Publish Gig" in S.STEP6["publish_btn"]
 
 
 def test_gigspec_dataclass_roundtrip():
