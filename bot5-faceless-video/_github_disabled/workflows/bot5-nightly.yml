@@ -1,0 +1,42 @@
+name: bot5-nightly
+
+on:
+  schedule:
+    - cron: "15 3 * * *"     # 03:15 UTC daily — discovery + script + render dry-run
+  workflow_dispatch:
+    inputs:
+      niches_filter:
+        description: "comma-separated niche slugs (empty = all)"
+        default: ""
+
+concurrency:
+  group: bot5-nightly
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest       # TODO Dec: swap to self-hosted per infra decision
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: bot5-faceless-video
+    env:
+      BOT_ID: bot5
+      BOT5_POSTING_LIVE: ${{ vars.BOT5_POSTING_LIVE || 'false' }}
+      BOT5_DRY_RUN: ${{ vars.BOT5_DRY_RUN || 'true' }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      BOT5_SESSION_ENC_KEY: ${{ secrets.BOT5_SESSION_ENC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install poetry
+        run: pipx install poetry==1.8.3
+      - name: Install deps
+        run: poetry install --no-interaction
+      - name: Dry-run pipeline
+        run: poetry run python -c "from src import config; print('loaded', config.niches())"

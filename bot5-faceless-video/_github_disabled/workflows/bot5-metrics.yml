@@ -1,0 +1,30 @@
+name: bot5-metrics
+
+on:
+  schedule:
+    - cron: "5 * * * *"        # hourly
+  workflow_dispatch:
+
+concurrency:
+  group: bot5-metrics
+  cancel-in-progress: true
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: bot5-faceless-video
+    env:
+      BOT_ID: bot5
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BOT5_POSTING_LIVE: "false"      # poller only reads; no gate needed but keep safe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pipx install poetry==1.8.3
+      - run: poetry install --no-interaction
+      - run: poetry run python scripts/metrics_poll.py
