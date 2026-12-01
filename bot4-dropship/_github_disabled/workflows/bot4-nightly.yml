@@ -1,0 +1,51 @@
+name: bot4-nightly
+
+on:
+  schedule:
+    - cron: "20 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: bot4-nightly
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: bot4-dropship
+    env:
+      BOT_ID: bot4
+      BOT4_LISTING_LIVE: ${{ vars.BOT4_LISTING_LIVE || 'false' }}
+      BOT4_AUTO_DISPATCH: ${{ vars.BOT4_AUTO_DISPATCH || 'false' }}
+      BOT4_DRY_RUN: "true"
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      BOT4_TELEGRAM_CHAT_ID: ${{ secrets.BOT4_TELEGRAM_CHAT_ID }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
+      FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+      BOT14_META_APP_TOKEN: ${{ secrets.BOT14_META_APP_TOKEN }}
+      BOT14_VERCEL_TOKEN: ${{ secrets.BOT14_VERCEL_TOKEN }}
+      BOT4_SHOPIFY_ADMIN_TOKEN: ${{ secrets.BOT4_SHOPIFY_ADMIN_TOKEN }}
+      BOT4_SHOPIFY_STORE_DOMAIN: ${{ secrets.BOT4_SHOPIFY_STORE_DOMAIN }}
+      BOT4_CJ_API_KEY: ${{ secrets.BOT4_CJ_API_KEY }}
+      BOT4_CJ_WAREHOUSE_IDS: ${{ secrets.BOT4_CJ_WAREHOUSE_IDS }}
+      BOT4_PRINTIFY_API_KEY: ${{ secrets.BOT4_PRINTIFY_API_KEY }}
+      BOT4_PRINTIFY_SHOP_ID: ${{ secrets.BOT4_PRINTIFY_SHOP_ID }}
+      BOT4_ZENDROP_API_KEY: ${{ secrets.BOT4_ZENDROP_API_KEY }}
+      BOT4_SESSION_ENC_KEY: ${{ secrets.BOT4_SESSION_ENC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pipx install poetry==1.8.3
+      - run: poetry install --no-interaction
+      - run: poetry run python src/orchestrator.py discover
+      - run: poetry run python src/orchestrator.py score --limit 50
+      - run: poetry run python src/orchestrator.py match --limit 10
+      - run: poetry run python src/orchestrator.py list --limit 3

@@ -1,0 +1,32 @@
+name: bot4-order-poll
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"      # every 5 minutes
+  workflow_dispatch:
+
+concurrency:
+  group: bot4-order-poll
+  cancel-in-progress: true
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: bot4-dropship
+    env:
+      BOT_ID: bot4
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BOT4_SHOPIFY_ADMIN_TOKEN: ${{ secrets.BOT4_SHOPIFY_ADMIN_TOKEN }}
+      BOT4_SHOPIFY_STORE_DOMAIN: ${{ secrets.BOT4_SHOPIFY_STORE_DOMAIN }}
+      BOT4_STRIPE_SECRET_KEY: ${{ secrets.BOT4_STRIPE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pipx install poetry==1.8.3
+      - run: poetry install --no-interaction
+      - run: poetry run python scripts/order_poll.py

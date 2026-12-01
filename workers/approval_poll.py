@@ -39,6 +39,7 @@ _HANDLER_MODULES = [
     ("bot2-social-factory", "src.approval_handler", "bot2"),
     ("bot14-fiverr", "src.approval_handler", "bot14"),
     ("bot5-faceless-video", "src.approval_handler", "bot5"),
+    ("bot4-dropship", "src.approval_handler", "bot4"),
 ]
 
 for _pkg_root, _modpath, _bot_id in _HANDLER_MODULES:
