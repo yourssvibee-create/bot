@@ -1,0 +1,194 @@
+name: bot6-nightly
+
+on:
+  schedule:
+    - cron: "0 5 * * *"     # 05:00 UTC (staggered after bot1@02 / bot7@03 / bot14@04)
+  workflow_dispatch:
+    inputs:
+      download_limit:
+        description: "Max candidates to download this run"
+        required: false
+        default: "10"
+      render_limit:
+        description: "Max clips to render this run"
+        required: false
+        default: "15"
+      posting_live:
+        description: "BOT6_POSTING_LIVE — forced false unless explicitly flipped"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+concurrency:
+  group: bot6-nightly
+  cancel-in-progress: false
+
+env:
+  BOT_ID: bot6
+  DATABASE_URL:              ${{ secrets.BOT7_DATABASE_URL }}
+  SUPABASE_URL:              ${{ secrets.BOT7_SUPABASE_URL }}
+  SUPABASE_ANON_KEY:         ${{ secrets.BOT7_SUPABASE_ANON_KEY }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BOT7_SUPABASE_SERVICE_ROLE_KEY }}
+  TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
+  GROQ_API_KEY:              ${{ secrets.GROQ_API_KEY }}
+  HUGGINGFACE_API_KEY:       ${{ secrets.HUGGINGFACE_API_KEY }}
+  FIRECRAWL_API_KEY:         ${{ secrets.FIRECRAWL_API_KEY }}
+  BOT6_GEMINI_API_KEY:       ${{ secrets.BOT6_GEMINI_API_KEY }}
+  BOT6_OPENROUTER_API_KEY:   ${{ secrets.BOT6_OPENROUTER_API_KEY }}
+  BOT6_SESSION_ENC_KEY:      ${{ secrets.BOT6_SESSION_ENC_KEY }}
+  BOT6_YOUTUBE_API_KEY:      ${{ secrets.BOT6_YOUTUBE_API_KEY }}
+  BOT6_TWITCH_CLIENT_ID:     ${{ secrets.BOT6_TWITCH_CLIENT_ID }}
+  BOT6_TWITCH_CLIENT_SECRET: ${{ secrets.BOT6_TWITCH_CLIENT_SECRET }}
+  BOT6_REDDIT_SCRIPT_CLIENT_ID: ${{ secrets.BOT6_REDDIT_SCRIPT_CLIENT_ID }}
+  BOT6_REDDIT_SCRIPT_SECRET:    ${{ secrets.BOT6_REDDIT_SCRIPT_SECRET }}
+  BOT6_REDDIT_USER_AGENT:    "bot6-clipping/0.1 by ominvo"
+  BOT6_WHOP_API_KEY:         ${{ secrets.BOT6_WHOP_API_KEY }}
+  BOT6_WHOP_PROGRAM_IDS:     ${{ secrets.BOT6_WHOP_PROGRAM_IDS }}
+  BOT6_CHALLENGE_GMAIL_USER:         ${{ secrets.BOT6_CHALLENGE_GMAIL_USER }}
+  BOT6_CHALLENGE_GMAIL_APP_PASSWORD: ${{ secrets.BOT6_CHALLENGE_GMAIL_APP_PASSWORD }}
+  BOT6_POSTING_LIVE: ${{ inputs.posting_live || 'false' }}
+  BOT6_DRY_RUN:      "false"
+
+jobs:
+  # ─── 1. Discovery + download ─────────────────────────────────────────
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: bot6-clipping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Seed sources (idempotent)
+        run: poetry run python -m src.orchestrator seed_sources
+      - name: Discover new content
+        run: poetry run python -m src.orchestrator discover
+      - name: Download new candidates
+        run: poetry run python -m src.orchestrator download --limit "${{ inputs.download_limit || '10' }}"
+      - name: Upload source artifacts (debug)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot6-sources-${{ github.run_id }}
+          path: bot6-clipping/output/sources/
+          retention-days: 2
+
+  # ─── 2. Signal + score + render + hooks ──────────────────────────────
+  score_and_render:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: bot6-clipping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Detect audio spikes + transcript + keyword hits
+        run: poetry run python -m src.orchestrator detect_signals --limit 10
+      - name: LLM virality scoring
+        run: poetry run python -m src.orchestrator score_virality --limit 40
+      - name: Render vertical clips + thumbnails
+        run: poetry run python -m src.orchestrator render_clips --limit "${{ inputs.render_limit || '15' }}"
+      - name: Generate A/B/C hook variants
+        run: poetry run python -m src.orchestrator generate_hooks --limit 20
+      - name: Send approval cards to Telegram
+        run: poetry run python -m src.orchestrator notify_approvals --limit 15
+      - name: Upload rendered clips (debug)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot6-clips-${{ github.run_id }}
+          path: bot6-clipping/output/clips/
+          retention-days: 3
+
+  # ─── 3. Publish approved clips across 12 accounts ────────────────────
+  publish:
+    needs: score_and_render
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: bot6-clipping
+    env:
+      # Bot 2's adapters pull their own API/Playwright secrets through
+      # shared.config; wire the same secret names bot2-nightly uses so
+      # bot6's bridge can reuse them without a separate secret set.
+      YT_CLIENT_ID:         ${{ secrets.BOT2_YT_CLIENT_ID }}
+      YT_CLIENT_SECRET:     ${{ secrets.BOT2_YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN:     ${{ secrets.BOT2_YT_REFRESH_TOKEN }}
+      INSTAGRAM_USERNAME:   ${{ secrets.BOT6_INSTAGRAM_USERNAME }}
+      INSTAGRAM_PASSWORD:   ${{ secrets.BOT6_INSTAGRAM_PASSWORD }}
+      FACEBOOK_USERNAME:    ${{ secrets.BOT6_FACEBOOK_USERNAME }}
+      FACEBOOK_PASSWORD:    ${{ secrets.BOT6_FACEBOOK_PASSWORD }}
+      TIKTOK_USERNAME:      ${{ secrets.BOT6_TIKTOK_USERNAME }}
+      TIKTOK_PASSWORD:      ${{ secrets.BOT6_TIKTOK_PASSWORD }}
+    defaults:
+      run:
+        working-directory: bot6-clipping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+          poetry run playwright install chromium
+      - name: Dispatch approved clips
+        run: poetry run python -m src.orchestrator publish --limit 15
+      - name: Upload posting screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot6-posting-${{ github.run_id }}
+          path: bot6-clipping/output/
+          retention-days: 5
+
+  # ─── 4. Metrics + bounty claims ──────────────────────────────────────
+  metrics_and_bounty:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: bot6-clipping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Poll metrics across platforms
+        run: poetry run python -m src.orchestrator poll_metrics --limit 300
+      - name: Seed bounty programs (idempotent)
+        run: poetry run python -m src.orchestrator seed_bounties
+      - name: Submit bounty claims above threshold
+        run: poetry run python -m src.orchestrator claim_bounties --limit 50
