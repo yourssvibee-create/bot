@@ -75,7 +75,11 @@ poetry run pytest tests/ -v
 
 ## Telegram
 
-Universal bot `@ominvo_bot7_bot`. Approval card header `[BOT4]`; callback prefix `b4:`.
+Universal bot `@ominvo_bot7_bot` — same `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` as bot5/bot7/bot14. Routing is by `[BOT4]` header + `b4:*` callback prefix; no separate chat or thread.
+
+## Supabase
+
+Shared project `gatjiwtahvyyovbiwkvk` — same `DATABASE_URL` as every other bot. Isolation is by `bot4_*` table prefix (never cross-reads from `bot5_*` / `bot7_*` / `bot14_*`).
 
 ## Credentials TODO
 

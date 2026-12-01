@@ -61,7 +61,7 @@ def _send_order_card(order_id: str, email: str, country: str, amount: float) -> 
     from shared.config import get
 
     token = get("TELEGRAM_BOT_TOKEN")
-    chat = get("BOT4_TELEGRAM_CHAT_ID") or get("TELEGRAM_CHAT_ID")
+    chat = get("TELEGRAM_CHAT_ID")
     if not token or not chat:
         return
     httpx.post(
