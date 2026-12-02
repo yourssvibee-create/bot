@@ -1,0 +1,81 @@
+# Hard trademark blocklist. Case-insensitive, word-boundary. One per line.
+# Add aggressively — false positives route to the rejected audit table, not public listings.
+
+# Sports leagues / teams
+NFL
+NBA
+MLB
+NHL
+NCAA
+Super Bowl
+Yankees
+Lakers
+Cowboys
+Patriots
+Eagles
+Dodgers
+
+# Entertainment
+Disney
+Pixar
+Marvel
+DC Comics
+Star Wars
+Harry Potter
+Pokemon
+Nintendo
+PlayStation
+Xbox
+Netflix
+HBO
+Hogwarts
+Jedi
+Sith
+Avengers
+
+# Brands
+Nike
+Adidas
+Puma
+Reebok
+Gucci
+Louis Vuitton
+Chanel
+Rolex
+Apple
+iPhone
+Google
+Microsoft
+Amazon
+Tesla
+Coca-Cola
+Pepsi
+Starbucks
+McDonald's
+Burger King
+KFC
+
+# Characters / mascots
+Mickey Mouse
+Minnie Mouse
+Spider-Man
+Batman
+Superman
+Wonder Woman
+Hulk
+Iron Man
+Captain America
+Elsa
+Frozen
+Baby Yoda
+Grogu
+Mandalorian
+
+# Celebrity / music
+Taylor Swift
+Beyonce
+Drake
+Kanye
+Eminem
+Beatles
+Rolling Stones

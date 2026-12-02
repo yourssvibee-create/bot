@@ -1,0 +1,52 @@
+# Seed niches. Load via: python -m src.orchestrator seed_niches
+- slug: pet_names_dog
+  category: pet
+  priority: 90
+  cadence_hours: 24
+- slug: pet_names_cat
+  category: pet
+  priority: 85
+  cadence_hours: 24
+- slug: sports_football_generic
+  category: sports
+  priority: 70
+  cadence_hours: 48
+- slug: hobby_fishing
+  category: hobby
+  priority: 60
+  cadence_hours: 48
+- slug: hobby_gardening
+  category: hobby
+  priority: 65
+  cadence_hours: 48
+- slug: memes_cat
+  category: meme
+  priority: 55
+  cadence_hours: 24
+- slug: christian_faith_verse
+  category: christian
+  priority: 80
+  cadence_hours: 24
+- slug: retirement_funny
+  category: retirement
+  priority: 70
+  cadence_hours: 48
+- slug: mom_gifts_mama
+  category: mom
+  priority: 90
+  cadence_hours: 24
+- slug: teacher_gifts
+  category: teacher
+  priority: 85
+  cadence_hours: 24
+  metadata: {peak_months: [5, 8]}
+- slug: nurse_appreciation
+  category: nurse
+  priority: 75
+  cadence_hours: 24
+  metadata: {peak_months: [5]}
+- slug: dad_jokes
+  category: dad_jokes
+  priority: 70
+  cadence_hours: 24
+  metadata: {peak_months: [6]}

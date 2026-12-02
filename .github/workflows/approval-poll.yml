@@ -27,6 +27,18 @@ jobs:
       TELEGRAM_CHAT_ID:          ${{ secrets.TELEGRAM_CHAT_ID }}
       BOT7_GUMROAD_ACCESS_TOKEN: ${{ secrets.BOT7_GUMROAD_ACCESS_TOKEN }}
       BOT7_WHOP_API_KEY:         ${{ secrets.BOT7_WHOP_API_KEY }}
+      # --- Bot 13 (Etsy POD). BOT13_LISTING_LIVE stays false until the owner
+      # flips it; the handler safely raises PermissionError inside the poll
+      # if someone taps approve while it's off. Secrets are plumbed now so
+      # no deploy is needed later — just set the kill-switch to true.
+      BOT13_ETSY_CLIENT_ID:      ${{ secrets.BOT13_ETSY_CLIENT_ID }}
+      BOT13_ETSY_CLIENT_SECRET:  ${{ secrets.BOT13_ETSY_CLIENT_SECRET }}
+      BOT13_ETSY_ACCESS_TOKEN:   ${{ secrets.BOT13_ETSY_ACCESS_TOKEN }}
+      BOT13_ETSY_REFRESH_TOKEN:  ${{ secrets.BOT13_ETSY_REFRESH_TOKEN }}
+      BOT13_ETSY_SHOP_ID:        ${{ secrets.BOT13_ETSY_SHOP_ID }}
+      BOT13_PRINTIFY_API_KEY:    ${{ secrets.BOT13_PRINTIFY_API_KEY }}
+      BOT13_PRINTIFY_SHOP_ID:    ${{ secrets.BOT13_PRINTIFY_SHOP_ID }}
+      BOT13_LISTING_LIVE:        "false"
       BOT_ID:                    shared
       LOG_LEVEL:                 INFO
     steps:
