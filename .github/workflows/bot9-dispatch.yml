@@ -1,0 +1,44 @@
+name: bot9-dispatch
+
+on:
+  schedule:
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: bot9-dispatch
+  cancel-in-progress: false
+
+env:
+  BOT_ID: bot9
+  DATABASE_URL:              ${{ secrets.BOT7_DATABASE_URL }}
+  SUPABASE_URL:              ${{ secrets.BOT7_SUPABASE_URL }}
+  SUPABASE_ANON_KEY:         ${{ secrets.BOT7_SUPABASE_ANON_KEY }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BOT7_SUPABASE_SERVICE_ROLE_KEY }}
+  TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
+  BOT9_TELEGRAM_CHAT_ID:     ${{ secrets.BOT9_TELEGRAM_CHAT_ID }}
+  BOT9_BEEHIIV_API_KEY:      ${{ secrets.BOT9_BEEHIIV_API_KEY }}
+  BOT9_BEEHIIV_PUB_ID:       ${{ secrets.BOT9_BEEHIIV_PUB_ID }}
+  BOT9_MEDIUM_TOKEN:         ${{ secrets.BOT9_MEDIUM_TOKEN }}
+  BOT9_DEVTO_TOKEN:          ${{ secrets.BOT9_DEVTO_TOKEN }}
+  BOT9_HASHNODE_TOKEN:       ${{ secrets.BOT9_HASHNODE_TOKEN }}
+  BOT9_PUBLISH_LIVE: "false"
+
+jobs:
+  dispatch_repurpose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: bot9-newsletter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: "pip" }
+      - run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - run: poetry run python -m src.orchestrator dispatch
+      - run: poetry run python -m src.orchestrator repurpose
