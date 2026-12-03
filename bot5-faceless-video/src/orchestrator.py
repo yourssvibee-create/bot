@@ -138,10 +138,12 @@ def cmd_render(limit: int) -> int:
 # ─── gate ───────────────────────────────────────────────────────────────
 def cmd_gate() -> int:
     from src.gate import evaluate
+    from src.virality_gate import gate_combined
 
     rows = fetch_all(
         """
-        SELECT r.id AS rid, r.duration_sec, s.beats, s.format, n.virality_threshold
+        SELECT r.id AS rid, r.duration_sec, s.beats, s.format, s.hook_text,
+               s.body_summary, s.cta, n.slug AS niche_slug, n.virality_threshold
         FROM bot5_renders r
         JOIN bot5_scripts s ON s.id = r.script_id
         JOIN bot5_topics  t ON t.id = s.topic_id
@@ -151,12 +153,30 @@ def cmd_gate() -> int:
     )
     for row in rows:
         beats = row["beats"] if isinstance(row["beats"], list) else json.loads(row["beats"])
-        result = evaluate(beats, float(row["duration_sec"] or 0), fmt=row["format"], threshold=int(row["virality_threshold"]))
+        det = evaluate(beats, float(row["duration_sec"] or 0), fmt=row["format"],
+                       threshold=int(row["virality_threshold"]))
+        # Combine deterministic + shared.virality LLM gate.
+        hook = (row.get("hook_text") or
+                (next((b.get("text") for b in beats if b.get("beat") == "hook"), "")))
+        combined = gate_combined(
+            deterministic_passed=det.passed,
+            deterministic_score=det.score,
+            niche_slug=row.get("niche_slug") or "wealth",
+            platform="youtube_shorts" if row["format"] == "short" else "youtube",
+            runtime_sec=int(row.get("duration_sec") or 0),
+            hook_text=hook or "",
+            body_summary=(row.get("body_summary") or "")[:400],
+            audio_is_copyrighted=False,  # Bot 5 uses self-licensed beds
+            cta=row.get("cta"),
+        )
+        reasons = {"deterministic": det.reasons, "combined": combined}
         execute(
             "UPDATE bot5_renders SET gate_passed = %s, gate_score = %s, gate_reasons = %s WHERE id = %s",
-            (result.passed, result.score, json.dumps(result.reasons), row["rid"]),
+            (combined["passed"], combined.get("llm_score") or det.score,
+             json.dumps(reasons), row["rid"]),
         )
-        log.info("gate render=%s score=%d passed=%s", row["rid"], result.score, result.passed)
+        log.info("gate render=%s det=%d llm=%s passed=%s",
+                 row["rid"], det.score, combined.get("llm_score"), combined["passed"])
     return 0
 
 

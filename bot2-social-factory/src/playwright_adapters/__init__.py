@@ -12,6 +12,7 @@ from .medium import MediumAdapter
 from .nextdoor import NextdoorAdapter
 from .pinterest import PinterestAdapter
 from .quora import QuoraAdapter
+from .reddit import RedditAdapter
 from .threads import ThreadsAdapter
 from .tiktok import TikTokAdapter
 from .x import XAdapter
@@ -19,6 +20,6 @@ from .youtube import YouTubeAdapter
 
 __all__ = [
     "FacebookAdapter", "InstagramAdapter", "LinkedInAdapter", "MediumAdapter",
-    "NextdoorAdapter", "PinterestAdapter", "QuoraAdapter", "ThreadsAdapter",
-    "TikTokAdapter", "XAdapter", "YouTubeAdapter",
+    "NextdoorAdapter", "PinterestAdapter", "QuoraAdapter", "RedditAdapter",
+    "ThreadsAdapter", "TikTokAdapter", "XAdapter", "YouTubeAdapter",
 ]

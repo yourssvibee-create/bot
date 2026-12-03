@@ -6,6 +6,7 @@ from .linkedin import LinkedinAPIAdapter
 from .meta import MetaAdapter
 from .pinterest import PinterestAPIAdapter
 from .producthunt import ProductHuntAdapter
+from .reddit import RedditAdapter as RedditAPIAdapter
 from .tiktok import TiktokAPIAdapter
 from .x import XAPIAdapter
 from .youtube import YoutubeAPIAdapter
@@ -24,11 +25,12 @@ API_REGISTRY: dict[str, type] = {
     "threads":     MetaAdapter,
     "tiktok":      TiktokAPIAdapter,
     "producthunt": ProductHuntAdapter,
+    "reddit":      RedditAPIAdapter,
 }
 
 __all__ = [
     "APINotRegisteredError", "UnregisteredAPIAdapter",
     "BlueskyAdapter", "LinkedinAPIAdapter", "MetaAdapter",
-    "PinterestAPIAdapter", "ProductHuntAdapter", "TiktokAPIAdapter",
-    "XAPIAdapter", "YoutubeAPIAdapter", "API_REGISTRY",
+    "PinterestAPIAdapter", "ProductHuntAdapter", "RedditAPIAdapter",
+    "TiktokAPIAdapter", "XAPIAdapter", "YoutubeAPIAdapter", "API_REGISTRY",
 ]

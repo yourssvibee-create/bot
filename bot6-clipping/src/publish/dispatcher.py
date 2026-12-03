@@ -80,6 +80,26 @@ def publish_clip(clip_id: str) -> int:
     caption = build_caption(_hooks_for(clip), variant)
     video_path = Path(clip["video_path"])
 
+    # shared.virality pre-publish LLM gate: score the finished clip; reject <70.
+    from src.virality_gate import pre_publish_gate
+    hooks = _hooks_for(clip)
+    gate = pre_publish_gate(
+        brand=clip["brand"],
+        platform=(accounts[0]["platform"] if accounts else "tiktok"),
+        runtime_sec=int(clip.get("duration_sec") or 30),
+        hook_text=hooks.get(f"hook_{variant}") or hooks.get("hook_a") or "",
+        body_summary=(clip.get("transcript_snippet") or "")[:400],
+        audio_is_copyrighted=bool(clip.get("audio_is_copyrighted") or False),
+    )
+    if not gate["passed"]:
+        log.info("virality_gate_rejected clip=%s score=%s rationale=%s",
+                 clip_id, gate.get("score"), (gate.get("rationale") or "")[:200])
+        execute(
+            "UPDATE bot6_clips SET status=%s WHERE id=%s",
+            ("rejected_virality", clip_id),
+        )
+        return 0
+
     live = _cfg.posting_live_enabled() and not _cfg.dry_run_enabled()
     log.info("publish clip=%s accounts=%d variant=%s live=%s",
              clip_id, len(accounts), variant, live)

@@ -31,8 +31,8 @@ _RED_AFTER = 5
 def _playwright_registry() -> dict[str, type[BasePlatformAdapter]]:
     from .playwright_adapters import (
         FacebookAdapter, InstagramAdapter, LinkedInAdapter, MediumAdapter,
-        NextdoorAdapter, PinterestAdapter, QuoraAdapter, ThreadsAdapter,
-        TikTokAdapter, XAdapter, YouTubeAdapter,
+        NextdoorAdapter, PinterestAdapter, QuoraAdapter, RedditAdapter,
+        ThreadsAdapter, TikTokAdapter, XAdapter, YouTubeAdapter,
     )
     return {
         "facebook":  FacebookAdapter,
@@ -42,6 +42,7 @@ def _playwright_registry() -> dict[str, type[BasePlatformAdapter]]:
         "nextdoor":  NextdoorAdapter,
         "pinterest": PinterestAdapter,
         "quora":     QuoraAdapter,
+        "reddit":    RedditAdapter,
         "threads":   ThreadsAdapter,
         "tiktok":    TikTokAdapter,
         "x":         XAdapter,
@@ -71,8 +72,8 @@ def _registry() -> dict[str, type[BasePlatformAdapter]]:
     through _resolve_adapter for the PREFER_API fallback."""
     platforms = (
         "bluesky", "facebook", "instagram", "linkedin", "medium", "nextdoor",
-        "pinterest", "producthunt", "quora", "threads", "tiktok", "x",
-        "youtube",
+        "pinterest", "producthunt", "quora", "reddit", "threads", "tiktok",
+        "x", "youtube",
     )
     out: dict[str, type[BasePlatformAdapter]] = {}
     for p in platforms:
@@ -114,6 +115,36 @@ async def dispatch_item(content_row: dict[str, Any], *, dry_run: bool) -> list[D
                 error="caption matched red_flag pattern pre-send",
             ))
         return results
+
+    # --- shared.virality LLM gate (video content types only). Text content
+    # (tweets, long posts, carousels) bypasses — the post body is the signal.
+    from src.virality_gate import pre_publish_gate as _virality_gate, is_video as _is_video
+    _ctype = content_row.get("content_type", "long")
+    if _is_video(_ctype):
+        _gate_blocked: set[str] = set()
+        for p in content_row.get("target_platforms") or []:
+            g = _virality_gate(
+                platform=p,
+                content_type=_ctype,
+                runtime_sec=int(content_row.get("duration_sec") or 45),
+                hook_text=(content_row.get("hook_text") or caption[:140]),
+                body_summary=caption[:400],
+                audio_is_copyrighted=bool(content_row.get("audio_is_copyrighted") or False),
+                cta=content_row.get("cta"),
+            )
+            if not g["passed"]:
+                _gate_blocked.add(p)
+                results.append(DispatchRow(
+                    content_id, p, "n/a", "rejected_virality",
+                    error=f"virality score={g.get('score')} {(g.get('rationale') or '')[:150]}",
+                ))
+        # Remove blocked platforms from target list before cap checks.
+        if _gate_blocked:
+            content_row = dict(content_row)
+            content_row["target_platforms"] = [
+                p for p in (content_row.get("target_platforms") or [])
+                if p not in _gate_blocked
+            ]
 
     api_targets: list[str] = []
     pw_targets: list[str] = []

@@ -1,4 +1,4 @@
-"""Mobile Playwright wrappers for TikTok + IG Reels cross-posting.
+"""Mobile Playwright wrappers for TikTok + IG Reels + FB Reels cross-posting.
 
 These wrap `shared.playwright_base` with mobile viewport + session cookies
 loaded from `bot5_accounts.session_data_encrypted` (same encryption key
@@ -68,4 +68,17 @@ def ig_reels_upload(video: Path, caption: str, session_blob: str | None, *, acco
     raise NotImplementedError("ig reels live path wired at Dec 20 cutover")
 
 
-__all__ = ["tiktok_upload", "ig_reels_upload", "error_classifier"]
+def fb_reels_upload(video: Path, caption: str, session_blob: str | None, *, account_id: str | None = None) -> str:
+    """Facebook Reels uploader — spec parity with TikTok/IG. Live path lights up at Dec 20 cutover."""
+    if not _cfg.posting_live_enabled():
+        log.info("[DRY] fb reels upload %s caption=%r", video, caption[:80])
+        return "DRY_RUN"
+    proxy = _gate_before_upload(account_id, "facebook") if account_id else None
+    # Live path (Dec 20): mirrors tiktok_upload — launch_mobile against
+    # m.facebook.com/reels/create, set_input_files, fill caption, click Share,
+    # then session_store.save + rate_limiter.record_post.
+    _ = (proxy,)
+    raise NotImplementedError("fb reels live path wired at Dec 20 cutover")
+
+
+__all__ = ["tiktok_upload", "ig_reels_upload", "fb_reels_upload", "error_classifier"]
