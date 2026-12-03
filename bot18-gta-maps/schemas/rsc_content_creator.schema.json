@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rockstar Content Creator Race (community-reversed)",
+  "type": "object",
+  "required": ["trackID", "schemaVersion", "title", "rules", "checkpoints"],
+  "properties": {
+    "trackID": {"type": "string", "minLength": 1},
+    "schemaVersion": {"type": "integer", "const": 1},
+    "title": {"type": "string", "maxLength": 32},
+    "description": {"type": "string", "maxLength": 300},
+    "rules": {
+      "type": "object",
+      "required": ["raceType", "vehicleClass", "lapCount", "region"],
+      "properties": {
+        "raceType": {"enum": ["standard", "stunt", "gta_race", "rally", "arena"]},
+        "vehicleClass": {"type": "string"},
+        "lapCount": {"type": "integer", "minimum": 1, "maximum": 10},
+        "timeOfDay": {"type": "string"},
+        "weather": {"type": "string"},
+        "region": {"type": "string"},
+        "weapons": {"type": "boolean"},
+        "destructibleProps": {"type": "boolean"}
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["index", "x", "y", "z"],
+        "properties": {
+          "index": {"type": "integer", "minimum": 0},
+          "x": {"type": "number"},
+          "y": {"type": "number"},
+          "z": {"type": "number"}
+        }
+      }
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["prop_id", "x", "y", "z"],
+        "properties": {
+          "prop_id": {"type": "string"},
+          "x": {"type": "number"},
+          "y": {"type": "number"},
+          "z": {"type": "number"},
+          "rotation_z": {"type": "number"}
+        }
+      }
+    }
+  }
+}
