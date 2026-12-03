@@ -39,6 +39,29 @@ jobs:
       BOT13_PRINTIFY_API_KEY:    ${{ secrets.BOT13_PRINTIFY_API_KEY }}
       BOT13_PRINTIFY_SHOP_ID:    ${{ secrets.BOT13_PRINTIFY_SHOP_ID }}
       BOT13_LISTING_LIVE:        "false"
+      # --- Bot 8 (Affiliate Engine). BOT8_OUTREACH_LIVE / BOT8_PAYOUT_LIVE
+      # stay false until the owner flips them; handlers raise PermissionError
+      # inside the poll if someone taps approve while they're off. Secrets
+      # plumbed now so no redeploy is needed later.
+      BOT8_TELEGRAM_CHAT_ID:          ${{ secrets.BOT8_TELEGRAM_CHAT_ID }}
+      BOT8_STRIPE_CONNECT_SECRET_KEY: ${{ secrets.BOT8_STRIPE_CONNECT_SECRET_KEY }}
+      BOT8_STRIPE_WEBHOOK_SECRET:     ${{ secrets.BOT8_STRIPE_WEBHOOK_SECRET }}
+      BOT8_OMINVO_API_BASE_URL:       ${{ secrets.BOT8_OMINVO_API_BASE_URL }}
+      BOT8_OMINVO_API_KEY:            ${{ secrets.BOT8_OMINVO_API_KEY }}
+      BOT8_AFFILIATE_DASHBOARD_URL:   ${{ secrets.BOT8_AFFILIATE_DASHBOARD_URL }}
+      BOT8_OUTREACH_LIVE:             "false"
+      BOT8_PAYOUT_LIVE:               "false"
+      # --- Bot 16 (TikTok Shop Affiliate). BOT16_POSTING_LIVE stays false
+      # until the owner flips it; handlers raise PermissionError if someone
+      # taps approve while it's off.
+      BOT16_TELEGRAM_CHAT_ID:         ${{ secrets.BOT16_TELEGRAM_CHAT_ID }}
+      BOT16_TTS_AFFILIATE_TOKEN:      ${{ secrets.BOT16_TTS_AFFILIATE_TOKEN }}
+      BOT16_TTS_AFFILIATE_SHOP_ID:    ${{ secrets.BOT16_TTS_AFFILIATE_SHOP_ID }}
+      BOT16_YT_CHANNEL_TOKENS_JSON:   ${{ secrets.BOT16_YT_CHANNEL_TOKENS_JSON }}
+      BOT16_FB_PAGE_TOKENS_JSON:      ${{ secrets.BOT16_FB_PAGE_TOKENS_JSON }}
+      BOT16_POSTING_LIVE:             "false"
+      GROQ_API_KEY:                   ${{ secrets.GROQ_API_KEY }}
+      HUGGINGFACE_API_KEY:            ${{ secrets.HUGGINGFACE_API_KEY }}
       BOT_ID:                    shared
       LOG_LEVEL:                 INFO
     steps:

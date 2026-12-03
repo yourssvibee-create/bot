@@ -20,7 +20,8 @@ for p in (str(_REPO_ROOT), str(_BOT_ROOT)):
         sys.path.insert(0, p)
 
 from shared.approval_poll_core import register_callback
-from shared.db import execute
+from shared.db import execute, fetch_all
+from shared.digest_registry import PendingItem, register_pending_provider
 from shared.logging import get_logger
 from shared.telegram import send_message
 
@@ -88,3 +89,39 @@ register_callback("approve:b17:ib:", _on_image_batch)
 register_callback("reject:b17:ib:",  _on_image_batch)
 register_callback("approve:b17:c:",  _on_concept)
 register_callback("reject:b17:c:",   _on_concept)
+
+
+def _pending_items() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for r in fetch_all(
+            "SELECT id, prompt FROM bot17_concepts "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot17", item_id=str(r["id"]),
+                title=f"Concept: {(r.get('prompt') or '')[:50]}",
+                subtitle="stock concept pending",
+                approve_cb=f"approve:b17:c:{r['id']}",
+                reject_cb=f"reject:b17:c:{r['id']}",
+            ))
+    except Exception:
+        pass
+    try:
+        for r in fetch_all(
+            "SELECT id, concept_id FROM bot17_images "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot17", item_id=str(r["id"]),
+                title=f"Image batch: {str(r.get('concept_id') or '')[:20]}",
+                subtitle="rendered images pending",
+                approve_cb=f"approve:b17:ib:{r['id']}",
+                reject_cb=f"reject:b17:ib:{r['id']}",
+            ))
+    except Exception:
+        pass
+    return out
+
+
+register_pending_provider(_pending_items)

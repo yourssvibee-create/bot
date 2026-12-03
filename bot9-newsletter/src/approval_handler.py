@@ -19,7 +19,8 @@ for p in (str(_REPO_ROOT), str(_BOT_ROOT)):
         sys.path.insert(0, p)
 
 from shared.approval_poll_core import register_callback
-from shared.db import execute, fetch_one
+from shared.db import execute, fetch_all, fetch_one
+from shared.digest_registry import PendingItem, register_pending_provider
 from shared.logging import get_logger
 from shared.telegram import send_message
 
@@ -93,3 +94,39 @@ register_callback("approve:b9:t:", _on_topic)
 register_callback("reject:b9:t:",  _on_topic)
 register_callback("approve:b9:n:", _on_edition)
 register_callback("reject:b9:n:",  _on_edition)
+
+
+def _pending_items() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for r in fetch_all(
+            "SELECT id, title FROM bot9_topics "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot9", item_id=str(r["id"]),
+                title=f"Topic: {(r.get('title') or '')[:50]}",
+                subtitle="newsletter topic pending",
+                approve_cb=f"approve:b9:t:{r['id']}",
+                reject_cb=f"reject:b9:t:{r['id']}",
+            ))
+    except Exception:
+        pass
+    try:
+        for r in fetch_all(
+            "SELECT id, subject FROM bot9_editions "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot9", item_id=str(r["id"]),
+                title=f"Edition: {(r.get('subject') or '')[:50]}",
+                subtitle="newsletter edition pending",
+                approve_cb=f"approve:b9:n:{r['id']}",
+                reject_cb=f"reject:b9:n:{r['id']}",
+            ))
+    except Exception:
+        pass
+    return out
+
+
+register_pending_provider(_pending_items)

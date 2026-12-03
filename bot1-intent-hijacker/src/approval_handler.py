@@ -24,7 +24,8 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from shared.approval_poll_core import register_callback
-from shared.db import execute
+from shared.db import execute, fetch_all
+from shared.digest_registry import PendingItem, register_pending_provider
 from shared.logging import get_logger
 from shared.telegram import answer_callback_query, edit_message_text
 
@@ -82,3 +83,25 @@ def _on_reject(cq: dict[str, Any]) -> None:
 
 register_callback("approve:", _on_approve)
 register_callback("reject:",  _on_reject)
+
+
+def _pending_items() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for r in fetch_all(
+            "SELECT id, platform, content FROM replies_drafted "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 10"
+        ):
+            out.append(PendingItem(
+                bot="bot1", item_id=str(r["id"]),
+                title=f"Reply ({r.get('platform') or '?'})",
+                subtitle=(r.get('content') or '')[:60],
+                approve_cb=f"approve:{r['id']}",
+                reject_cb=f"reject:{r['id']}",
+            ))
+    except Exception:
+        pass
+    return out
+
+
+register_pending_provider(_pending_items)

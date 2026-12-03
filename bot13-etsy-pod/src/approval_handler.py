@@ -18,7 +18,8 @@ for p in (str(_REPO_ROOT), str(_BOT_ROOT)):
         sys.path.insert(0, p)
 
 from shared.approval_poll_core import register_callback
-from shared.db import execute, fetch_one
+from shared.db import execute, fetch_all, fetch_one
+from shared.digest_registry import PendingItem, register_pending_provider
 from shared.logging import get_logger
 from shared.telegram import answer_callback_query, send_message
 
@@ -77,3 +78,26 @@ def _on_design_edit(cq: dict[str, Any]) -> None:
 register_callback("b13:da:", _on_design_approve)
 register_callback("b13:dr:", _on_design_reject)
 register_callback("b13:de:", _on_design_edit)
+
+
+def _pending_items() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for r in fetch_all(
+            "SELECT id, niche_slug, prompt FROM bot13_designs "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 10"
+        ):
+            out.append(PendingItem(
+                bot="bot13", item_id=str(r["id"]),
+                title=f"Design ({r.get('niche_slug') or '?'})",
+                subtitle=(r.get('prompt') or '')[:60],
+                approve_cb=f"b13:da:{r['id']}",
+                reject_cb=f"b13:dr:{r['id']}",
+                edit_cb=f"b13:de:{r['id']}",
+            ))
+    except Exception:
+        pass
+    return out
+
+
+register_pending_provider(_pending_items)

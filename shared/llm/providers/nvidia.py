@@ -5,7 +5,8 @@ from typing import Type, TypeVar
 
 from pydantic import BaseModel
 
-from ...config import get, is_placeholder
+from ...config import get
+from .. import key_pool
 from ..base import Provider, ProviderError
 from ._openai_compat import chat_completion, extract_content, validate_json
 
@@ -17,7 +18,7 @@ class NvidiaProvider(Provider):
     base_url = "https://integrate.api.nvidia.com/v1"
 
     def enabled(self) -> bool:
-        return not is_placeholder(get("NVIDIA_API_KEY"))
+        return key_pool.enabled("nvidia")
 
     def model_for(self, role: str) -> str:
         if role == "draft":
@@ -26,18 +27,25 @@ class NvidiaProvider(Provider):
 
     async def draft(self, system: str, user: str, *,
                     temperature: float = 0.7, max_tokens: int = 1600) -> str:
-        data = await chat_completion(
-            base_url=self.base_url,
-            api_key=get("NVIDIA_API_KEY", required=True),  # type: ignore[arg-type]
-            model=self.model_for("draft"),
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            temperature=temperature,
-            max_tokens=max_tokens,
-        )
+        api_key, _env = key_pool.pick("nvidia")
+        try:
+            data = await chat_completion(
+                base_url=self.base_url,
+                api_key=api_key,
+                model=self.model_for("draft"),
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+        except ProviderError as e:
+            key_pool.penalize("nvidia", api_key, status_code=e.status_code)
+            raise
         text = extract_content(data)
         if not text:
+            key_pool.penalize("nvidia", api_key)
             raise ProviderError("empty draft content", retryable=True)
+        key_pool.reward("nvidia", api_key)
         return text
 
     async def score_json(self, system: str, user: str, schema: Type[T], *,
@@ -45,14 +53,25 @@ class NvidiaProvider(Provider):
         # NVIDIA NIM accepts OpenAI's response_format=json_object on the hosted
         # llama-3.x-instruct families. If a specific model rejects it, the
         # error is retryable and the router falls through to the next provider.
-        data = await chat_completion(
-            base_url=self.base_url,
-            api_key=get("NVIDIA_API_KEY", required=True),  # type: ignore[arg-type]
-            model=self.model_for("score"),
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            temperature=temperature,
-            max_tokens=max_tokens,
-            json_mode=True,
-        )
-        return validate_json(extract_content(data), schema)
+        api_key, _env = key_pool.pick("nvidia")
+        try:
+            data = await chat_completion(
+                base_url=self.base_url,
+                api_key=api_key,
+                model=self.model_for("score"),
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                temperature=temperature,
+                max_tokens=max_tokens,
+                json_mode=True,
+            )
+        except ProviderError as e:
+            key_pool.penalize("nvidia", api_key, status_code=e.status_code)
+            raise
+        try:
+            out = validate_json(extract_content(data), schema)
+        except ProviderError:
+            key_pool.penalize("nvidia", api_key)
+            raise
+        key_pool.reward("nvidia", api_key)
+        return out

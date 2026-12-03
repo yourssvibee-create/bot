@@ -19,7 +19,8 @@ for p in (str(_REPO_ROOT), str(_BOT_ROOT)):
         sys.path.insert(0, p)
 
 from shared.approval_poll_core import register_callback
-from shared.db import execute, fetch_one
+from shared.db import execute, fetch_all, fetch_one
+from shared.digest_registry import PendingItem, register_pending_provider
 from shared.logging import get_logger
 from shared.telegram import send_message
 
@@ -77,3 +78,37 @@ register_callback("b5:ua:", _on_upload_approve)
 register_callback("b5:ur:", _on_upload_reject)
 register_callback("b5:ta:", _on_topic_approve)
 register_callback("b5:tr:", _on_topic_reject)
+
+
+def _pending_items() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for r in fetch_all(
+            "SELECT id, title FROM bot5_topics "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot5", item_id=str(r["id"]),
+                title=f"Topic: {(r.get('title') or '')[:50]}",
+                subtitle="video topic pending",
+                approve_cb=f"b5:ta:{r['id']}", reject_cb=f"b5:tr:{r['id']}",
+            ))
+    except Exception:
+        pass
+    try:
+        for r in fetch_all(
+            "SELECT id, title FROM bot5_uploads "
+            "WHERE status = 'pending' ORDER BY rendered_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot5", item_id=str(r["id"]),
+                title=f"Upload: {(r.get('title') or '')[:50]}",
+                subtitle="rendered video pending",
+                approve_cb=f"b5:ua:{r['id']}", reject_cb=f"b5:ur:{r['id']}",
+            ))
+    except Exception:
+        pass
+    return out
+
+
+register_pending_provider(_pending_items)

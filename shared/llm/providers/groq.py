@@ -6,6 +6,7 @@ from typing import Type, TypeVar
 from pydantic import BaseModel
 
 from ...config import get, is_placeholder
+from .. import key_pool
 from ..base import Provider, ProviderError
 from ._openai_compat import chat_completion, extract_content, validate_json
 
@@ -17,7 +18,7 @@ class GroqProvider(Provider):
     base_url = "https://api.groq.com/openai/v1"
 
     def enabled(self) -> bool:
-        return not is_placeholder(get("GROQ_API_KEY"))
+        return key_pool.enabled("groq")
 
     def model_for(self, role: str) -> str:
         if role == "draft":
@@ -34,33 +35,51 @@ class GroqProvider(Provider):
     async def draft(self, system: str, user: str, *,
                     temperature: float = 0.7, max_tokens: int = 1600) -> str:
         model = self.model_for("draft")
-        data = await chat_completion(
-            base_url=self.base_url,
-            api_key=get("GROQ_API_KEY", required=True),  # type: ignore[arg-type]
-            model=model,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            temperature=temperature,
-            max_tokens=max_tokens,
-            extra_body=self._reasoning_kwargs(model),
-        )
+        api_key, _env = key_pool.pick("groq")
+        try:
+            data = await chat_completion(
+                base_url=self.base_url,
+                api_key=api_key,
+                model=model,
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                temperature=temperature,
+                max_tokens=max_tokens,
+                extra_body=self._reasoning_kwargs(model),
+            )
+        except ProviderError as e:
+            key_pool.penalize("groq", api_key, status_code=e.status_code)
+            raise
         text = extract_content(data)
         if not text:
+            key_pool.penalize("groq", api_key)
             raise ProviderError("empty draft content", retryable=True)
+        key_pool.reward("groq", api_key)
         return text
 
     async def score_json(self, system: str, user: str, schema: Type[T], *,
                          temperature: float = 0.0, max_tokens: int = 1200) -> T:
         model = self.model_for("score")
-        data = await chat_completion(
-            base_url=self.base_url,
-            api_key=get("GROQ_API_KEY", required=True),  # type: ignore[arg-type]
-            model=model,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            temperature=temperature,
-            max_tokens=max_tokens,
-            json_mode=True,
-            extra_body=self._reasoning_kwargs(model),
-        )
-        return validate_json(extract_content(data), schema)
+        api_key, _env = key_pool.pick("groq")
+        try:
+            data = await chat_completion(
+                base_url=self.base_url,
+                api_key=api_key,
+                model=model,
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                temperature=temperature,
+                max_tokens=max_tokens,
+                json_mode=True,
+                extra_body=self._reasoning_kwargs(model),
+            )
+        except ProviderError as e:
+            key_pool.penalize("groq", api_key, status_code=e.status_code)
+            raise
+        try:
+            out = validate_json(extract_content(data), schema)
+        except ProviderError:
+            key_pool.penalize("groq", api_key)
+            raise
+        key_pool.reward("groq", api_key)
+        return out

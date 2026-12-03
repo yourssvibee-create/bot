@@ -42,6 +42,11 @@ _HANDLER_MODULES = [
     ("bot4-dropship", "src.approval_handler", "bot4"),
     ("bot3-digital-products", "src.approval_handler", "bot3"),
     ("bot13-etsy-pod", "src.approval_handler", "bot13"),
+    ("bot8-affiliate", "src.approval_handler", "bot8"),
+    ("bot16-tiktok-shop", "src.approval_handler", "bot16"),
+    ("bot6-clipping", "src.approval_handler", "bot6"),
+    ("bot9-newsletter", "src.approval_handler", "bot9"),
+    ("bot17-stock-photo", "src.approval_handler", "bot17"),
 ]
 
 for _pkg_root, _modpath, _bot_id in _HANDLER_MODULES:

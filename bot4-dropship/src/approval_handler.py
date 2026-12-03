@@ -19,7 +19,8 @@ for p in (str(_REPO_ROOT), str(_BOT_ROOT)):
         sys.path.insert(0, p)
 
 from shared.approval_poll_core import register_callback
-from shared.db import execute, fetch_one
+from shared.db import execute, fetch_all, fetch_one
+from shared.digest_registry import PendingItem, register_pending_provider
 from shared.logging import get_logger
 from shared.telegram import send_message
 
@@ -79,3 +80,37 @@ register_callback("b4:pa:", _on_product_approve)
 register_callback("b4:pr:", _on_product_reject)
 register_callback("b4:oa:", _on_order_approve)
 register_callback("b4:or:", _on_order_hold)
+
+
+def _pending_items() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for r in fetch_all(
+            "SELECT id, title FROM bot4_products "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot4", item_id=str(r["id"]),
+                title=f"Product: {(r.get('title') or '')[:50]}",
+                subtitle="dropship product pending",
+                approve_cb=f"b4:pa:{r['id']}", reject_cb=f"b4:pr:{r['id']}",
+            ))
+    except Exception:
+        pass
+    try:
+        for r in fetch_all(
+            "SELECT id, customer_name FROM bot4_orders "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot4", item_id=str(r["id"]),
+                title=f"Order: {str(r.get('customer_name') or '')[:50]}",
+                subtitle="order awaiting approval",
+                approve_cb=f"b4:oa:{r['id']}", reject_cb=f"b4:or:{r['id']}",
+            ))
+    except Exception:
+        pass
+    return out
+
+
+register_pending_provider(_pending_items)

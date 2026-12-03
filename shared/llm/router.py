@@ -18,8 +18,10 @@ from pydantic import BaseModel
 
 from ..config import current_bot_id_or_none, get
 from ..logging import get_logger
+from . import key_pool
 from .base import Provider, ProviderError
 from .providers.gemini import GeminiProvider
+from .providers.grok import GrokProvider
 from .providers.groq import GroqProvider
 from .providers.nvidia import NvidiaProvider
 from .providers.openrouter import OpenRouterProvider
@@ -32,6 +34,7 @@ PROVIDER_REGISTRY: dict[str, type[Provider]] = {
     "gemini": GeminiProvider,
     "nvidia": NvidiaProvider,
     "openrouter": OpenRouterProvider,
+    "grok": GrokProvider,
 }
 
 
@@ -54,7 +57,7 @@ def _provider_order(pool: list[str] | None = None,
     the same primary while the fallback walk still runs after it.
     """
     if pool is None:
-        raw = get("LLM_PROVIDER_ORDER", "groq,gemini,nvidia,openrouter") or ""
+        raw = get("LLM_PROVIDER_ORDER", "groq,gemini,nvidia,grok,openrouter") or ""
         names = [n.strip() for n in raw.split(",") if n.strip()]
     else:
         names = [n for n in pool if n]
@@ -89,33 +92,50 @@ async def _call(role: str, func_name: str, *args,
 
     for p in providers:
         model = p.model_for(role)
-        t0 = time.perf_counter()
         base = {"bot_id": bot_id, "provider": p.name, "role": role, "model": model}
-        try:
-            result = await getattr(p, func_name)(*args, **kwargs)
-            latency_ms = int((time.perf_counter() - t0) * 1000)
-            log.info("llm_ok",
-                     extra={**base, "latency_ms": latency_ms, "status": "ok",
-                            "seed": seed})
-            return result, p.name
-        except ProviderError as e:
-            latency_ms = int((time.perf_counter() - t0) * 1000)
-            log.warning("llm_err",
-                        extra={**base, "latency_ms": latency_ms, "status": "error",
-                               "retryable": e.retryable,
-                               "status_code": e.status_code, "err": str(e)[:300]})
-            attempts.append({**base, "latency_ms": latency_ms,
-                             "status_code": e.status_code, "err": str(e)})
-            if not e.retryable:
-                raise
-            continue
-        except Exception as e:
-            latency_ms = int((time.perf_counter() - t0) * 1000)
-            log.warning("llm_unexpected",
-                        extra={**base, "latency_ms": latency_ms, "status": "error",
-                               "err": str(e)[:300]})
-            attempts.append({**base, "latency_ms": latency_ms, "err": str(e)})
-            continue
+        # Walk this provider's key pool: up to pool-size attempts, bounded so a
+        # pool with 100 cooling keys doesn't hog the retry budget. Each attempt
+        # picks the next active key (round-robin) and penalizes on failure.
+        max_keys = max(key_pool.total_count(p.name), 1)
+        in_provider_retries = min(max_keys, 10)
+        moved_on = False
+        for retry in range(in_provider_retries):
+            if not p.enabled():
+                # Every key for this provider is cooling — move to next provider.
+                attempts.append({**base, "err": "all keys cooling"})
+                moved_on = True
+                break
+            t0 = time.perf_counter()
+            try:
+                result = await getattr(p, func_name)(*args, **kwargs)
+                latency_ms = int((time.perf_counter() - t0) * 1000)
+                log.info("llm_ok",
+                         extra={**base, "latency_ms": latency_ms, "status": "ok",
+                                "seed": seed, "key_retry": retry,
+                                "pool_active": key_pool.active_count(p.name),
+                                "pool_total": max_keys})
+                return result, p.name
+            except ProviderError as e:
+                latency_ms = int((time.perf_counter() - t0) * 1000)
+                log.warning("llm_err",
+                            extra={**base, "latency_ms": latency_ms, "status": "error",
+                                   "retryable": e.retryable, "key_retry": retry,
+                                   "status_code": e.status_code, "err": str(e)[:300]})
+                attempts.append({**base, "latency_ms": latency_ms,
+                                 "status_code": e.status_code, "err": str(e)})
+                if not e.retryable:
+                    raise
+                # Retryable: pool.penalize already fired inside the provider;
+                # loop advances to the next key for this provider.
+                continue
+            except Exception as e:
+                latency_ms = int((time.perf_counter() - t0) * 1000)
+                log.warning("llm_unexpected",
+                            extra={**base, "latency_ms": latency_ms, "status": "error",
+                                   "err": str(e)[:300]})
+                attempts.append({**base, "latency_ms": latency_ms, "err": str(e)})
+                break   # unexpected — move on to next provider
+        _ = moved_on  # silence linter; retained for log clarity
 
     raise LLMExhaustedError(attempts)
 

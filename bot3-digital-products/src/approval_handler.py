@@ -21,7 +21,8 @@ for p in (str(_REPO_ROOT), str(_BOT_ROOT)):
         sys.path.insert(0, p)
 
 from shared.approval_poll_core import register_callback
-from shared.db import execute, fetch_one
+from shared.db import execute, fetch_all, fetch_one
+from shared.digest_registry import PendingItem, register_pending_provider
 from shared.logging import get_logger
 from shared.telegram import send_message
 
@@ -97,3 +98,37 @@ register_callback("b3:pa:", _on_product_approve)
 register_callback("b3:pr:", _on_product_reject)
 register_callback("b3:fa:", _on_f5bot_approve)
 register_callback("b3:fr:", _on_f5bot_skip)
+
+
+def _pending_items() -> list[PendingItem]:
+    out: list[PendingItem] = []
+    try:
+        for r in fetch_all(
+            "SELECT id, title FROM bot3_opportunities "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot3", item_id=str(r["id"]),
+                title=f"Opp: {(r.get('title') or '')[:50]}",
+                subtitle="opportunity pending approval",
+                approve_cb=f"b3:oa:{r['id']}", reject_cb=f"b3:or:{r['id']}",
+            ))
+    except Exception:
+        pass
+    try:
+        for r in fetch_all(
+            "SELECT id, title FROM bot3_products "
+            "WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5"
+        ):
+            out.append(PendingItem(
+                bot="bot3", item_id=str(r["id"]),
+                title=f"Product: {(r.get('title') or '')[:50]}",
+                subtitle="product pending approval",
+                approve_cb=f"b3:pa:{r['id']}", reject_cb=f"b3:pr:{r['id']}",
+            ))
+    except Exception:
+        pass
+    return out
+
+
+register_pending_provider(_pending_items)
