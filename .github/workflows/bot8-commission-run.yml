@@ -1,0 +1,66 @@
+name: bot8-commission-run
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"   # 1st of month, 09:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: bot8-commission-run
+  cancel-in-progress: false
+
+env:
+  BOT_ID: bot8
+  DATABASE_URL:              ${{ secrets.BOT7_DATABASE_URL }}
+  SUPABASE_URL:              ${{ secrets.BOT7_SUPABASE_URL }}
+  SUPABASE_ANON_KEY:         ${{ secrets.BOT7_SUPABASE_ANON_KEY }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BOT7_SUPABASE_SERVICE_ROLE_KEY }}
+  TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
+  BOT8_TELEGRAM_CHAT_ID:     ${{ secrets.BOT8_TELEGRAM_CHAT_ID }}
+  BOT8_STRIPE_CONNECT_SECRET_KEY: ${{ secrets.BOT8_STRIPE_CONNECT_SECRET_KEY }}
+  # Payout LIVE is a repo variable that must be manually flipped. Default false.
+  BOT8_PAYOUT_LIVE: ${{ vars.BOT8_PAYOUT_LIVE || 'false' }}
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: bot8-affiliate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Reconcile previous month
+        run: poetry run python -m src.orchestrator reconcile
+
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: bot8-affiliate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Weekly digest + dormant nudge
+        run: |
+          poetry run python -m src.orchestrator digest --affiliates
+          poetry run python -m src.orchestrator nudge_dormant

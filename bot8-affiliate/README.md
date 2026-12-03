@@ -97,3 +97,38 @@ BOT8_AFFILIATE_DASHBOARD_URL=affiliates.ominvo.com
 11. Ominvo signup webhook listener + attribution
 12. Monthly commission reconciler + batch payout approval
 13. GHA workflows + smoke tests
+
+## Runbook
+
+```bash
+# install
+cd bot8-affiliate && poetry install
+
+# apply schema (once)
+psql "$DATABASE_URL" -f sql/001_bot8_schema.sql
+
+# local smoke
+poetry run pytest tests/smoke_test.py -v
+
+# per-cmd (also available as GHA workflow_dispatch)
+poetry run python -m src.orchestrator discover --per-platform 50
+poetry run python -m src.orchestrator qualify
+poetry run python -m src.orchestrator outreach
+poetry run python -m src.orchestrator reply_poll
+poetry run python -m src.orchestrator reconcile
+poetry run python -m src.orchestrator digest --affiliates
+poetry run python -m src.orchestrator nudge_dormant
+poetry run python -m src.orchestrator webhook_server --port 8008
+```
+
+### Flipping live (prod)
+1. Verify dry run: `BOT8_OUTREACH_LIVE=false` → at least 3 Telegram cards approve → nothing was actually sent (`bot8_outreach.sent_at` NULL).
+2. Set repo variable `BOT8_OUTREACH_LIVE=true` in `.github/variables`.
+3. Approve one card → confirm the DM lands on the receiving account.
+4. Monthly payout: keep `BOT8_PAYOUT_LIVE=false` through Dec reconcile dry-run. Flip to `true` only for Jan 1 run, after inspecting the pending `bot8_payouts` rows.
+
+### Debugging a banned account
+- Check `bot8_outreach.failed_reason` for the offending row. If 3+ in 24h on the same `sent_via_account`, mark that account dormant in `shared.session_store` and the cap-splitter will route to the next tag automatically.
+
+### Adding a new prospect source
+- Drop a new module into `src/discover/`, export `scrape(limit: int) -> list[RawProspect]`, add it to `discover/__init__.py::run_all`.

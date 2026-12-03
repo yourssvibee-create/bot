@@ -1,0 +1,91 @@
+name: bot8-nightly
+
+on:
+  schedule:
+    - cron: "0 4 * * *"     # 04:00 UTC (after bot1@02 / bot7@03)
+  workflow_dispatch:
+    inputs:
+      per_platform:
+        description: "Prospects to pull per platform"
+        required: false
+        default: "50"
+      outreach_live:
+        description: "BOT8_OUTREACH_LIVE — forced false unless explicitly flipped"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+concurrency:
+  group: bot8-nightly
+  cancel-in-progress: false
+
+env:
+  BOT_ID: bot8
+  DATABASE_URL:              ${{ secrets.BOT7_DATABASE_URL }}
+  SUPABASE_URL:              ${{ secrets.BOT7_SUPABASE_URL }}
+  SUPABASE_ANON_KEY:         ${{ secrets.BOT7_SUPABASE_ANON_KEY }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BOT7_SUPABASE_SERVICE_ROLE_KEY }}
+  TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
+  BOT8_TELEGRAM_CHAT_ID:     ${{ secrets.BOT8_TELEGRAM_CHAT_ID }}
+  GROQ_API_KEY:              ${{ secrets.GROQ_API_KEY }}
+  HUGGINGFACE_API_KEY:       ${{ secrets.HUGGINGFACE_API_KEY }}
+  FIRECRAWL_API_KEY:         ${{ secrets.FIRECRAWL_API_KEY }}
+  BOT8_GEMINI_API_KEY:       ${{ secrets.BOT8_GEMINI_API_KEY }}
+  BOT8_OPENROUTER_API_KEY:   ${{ secrets.BOT8_OPENROUTER_API_KEY }}
+  BOT8_YOUTUBE_API_KEY:      ${{ secrets.BOT8_YOUTUBE_API_KEY }}
+  BOT8_REDDIT_SCRIPT_CLIENT_ID: ${{ secrets.BOT8_REDDIT_SCRIPT_CLIENT_ID }}
+  BOT8_REDDIT_SCRIPT_SECRET:    ${{ secrets.BOT8_REDDIT_SCRIPT_SECRET }}
+  BOT8_STRIPE_CONNECT_SECRET_KEY: ${{ secrets.BOT8_STRIPE_CONNECT_SECRET_KEY }}
+  BOT8_STRIPE_WEBHOOK_SECRET:     ${{ secrets.BOT8_STRIPE_WEBHOOK_SECRET }}
+  BOT8_OMINVO_API_BASE_URL:       ${{ secrets.BOT8_OMINVO_API_BASE_URL }}
+  BOT8_OMINVO_API_KEY:            ${{ secrets.BOT8_OMINVO_API_KEY }}
+  BOT8_AFFILIATE_DASHBOARD_URL:   ${{ secrets.BOT8_AFFILIATE_DASHBOARD_URL }}
+  BOT8_OUTREACH_LIVE:   ${{ inputs.outreach_live || 'false' }}
+  BOT8_PAYOUT_LIVE:     "false"
+  BOT8_DRY_RUN:         "false"
+
+jobs:
+  discover_and_qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: bot8-affiliate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Discover
+        run: poetry run python -m src.orchestrator discover --per-platform "${{ inputs.per_platform || '50' }}"
+      - name: Qualify
+        run: poetry run python -m src.orchestrator qualify
+
+  outreach_queue:
+    needs: discover_and_qualify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: bot8-affiliate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Queue approval cards (batch 10)
+        run: poetry run python -m src.orchestrator outreach
