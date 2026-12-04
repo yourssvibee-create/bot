@@ -148,7 +148,8 @@ def _dispatch_one(*, video, account, platform: str) -> tuple[str, str]:
     if not _cfg.posting_live():
         raise PermissionError("BOT16_POSTING_LIVE=false — set env true then re-approve")
     caption = _build_caption(video, account=account["handle"], platform=platform)
-    _assert_ftc(caption)
+    from src.validators.ftc_disclosure import assert_ftc
+    assert_ftc(caption, platform)
 
     if platform == "tiktok":
         from .tiktok_poster import post as _post
@@ -171,8 +172,3 @@ def _build_caption(video: dict[str, Any], *, account: str, platform: str) -> str
     return f"{base}\n\nTap link → {link}\n\n{tags}"
 
 
-def _assert_ftc(caption: str) -> None:
-    import re
-    low = caption.lower()
-    if not re.search(r"#(ad|affiliate|sponsored)\b", low):
-        raise RuntimeError("FTC: caption missing #ad/#affiliate/#sponsored")
