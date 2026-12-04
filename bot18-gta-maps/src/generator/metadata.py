@@ -11,7 +11,9 @@ VEHICLE_CLASSES = (
 )
 
 
-def random_vehicle(race_type: str, rng) -> str:
+def random_vehicle(race_type: str, rng, pool: tuple[str, ...] | None = None) -> str:
+    if pool:
+        return rng.choice(pool)
     if race_type == "rally":
         return rng.choice(("Offroad", "SUVs", "Muscle"))
     if race_type == "stunt":

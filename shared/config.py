@@ -29,7 +29,7 @@ _LOADED_FROM: Optional[Path] = None
 KNOWN_BOT_IDS: set[str] = {
     "bot1", "bot2", "bot3", "bot4", "bot5", "bot6", "bot7", "bot8",
     "bot9", "bot10", "bot11", "bot12", "bot13", "bot14", "bot16",
-    "bot17", "ominvo-leadgen", "shared",
+    "bot17", "bot18", "bot19", "bot20", "shared",
 }
 
 # Markers that indicate a repo-root directory (where a .env is FORBIDDEN).

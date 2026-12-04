@@ -30,10 +30,20 @@ _MAX_D = 800.0
 _MIN_TURN_DEG = 30.0
 
 
-def generate_path(region: Region, *, race_type: str, rng, mask: DrivableMask) -> list[Checkpoint]:
-    target_count = rng.randint(8, 20)
-    allow_sharp = race_type in {"stunt", "arena"}
+def generate_path(
+    region: Region,
+    *,
+    race_type: str,
+    rng,
+    mask: DrivableMask,
+    count_range: tuple[int, int] | None = None,
+    min_turn_deg: float | None = None,
+) -> list[Checkpoint]:
+    lo, hi = count_range or (8, 20)
+    target_count = rng.randint(lo, hi)
+    allow_sharp = race_type in {"stunt", "arena"} or (min_turn_deg is not None and min_turn_deg < _MIN_TURN_DEG)
     closed_loop = race_type in {"standard", "stunt", "arena"}
+    min_turn = min_turn_deg if min_turn_deg is not None else _MIN_TURN_DEG
 
     points: list[Checkpoint] = []
     start = _sample_drivable(region, rng, mask)
@@ -41,7 +51,11 @@ def generate_path(region: Region, *, race_type: str, rng, mask: DrivableMask) ->
 
     while len(points) < target_count:
         prev = points[-1]
-        candidate = _step_from(prev, region, rng, mask, allow_sharp, prev2=points[-2] if len(points) >= 2 else None)
+        candidate = _step_from(
+            prev, region, rng, mask, allow_sharp,
+            prev2=points[-2] if len(points) >= 2 else None,
+            min_turn=min_turn,
+        )
         if candidate is None:
             if len(points) > 4:
                 break
@@ -80,6 +94,7 @@ def _step_from(
     mask: DrivableMask,
     allow_sharp: bool,
     prev2: Checkpoint | None,
+    min_turn: float = _MIN_TURN_DEG,
 ) -> tuple[float, float] | None:
     for _ in range(40):
         angle = rng.uniform(0, 2 * math.pi)
@@ -91,7 +106,7 @@ def _step_from(
         if not mask.is_drivable(x, y):
             continue
         if prev2 is not None and not allow_sharp:
-            if _turn_deg(prev2, prev, (x, y)) < _MIN_TURN_DEG:
+            if _turn_deg(prev2, prev, (x, y)) < min_turn:
                 continue
         return x, y
     return None
