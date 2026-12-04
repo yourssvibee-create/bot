@@ -22,6 +22,15 @@ require_bot_id({"bot5"})
 #
 # Reading BOT5_POSTING_LIVE at call-sites (not at import-time) so a test
 # or a one-shot script can set it in os.environ before calling.
+def upload_live() -> bool:
+    """Alias for posting_live_enabled() — matches the Bot 5 voice-pack
+    brief's `BOT5_UPLOAD_LIVE` naming. The underlying env var is still
+    `BOT5_POSTING_LIVE`; this function just renames the readable call site
+    for the new niche modules.
+    """
+    return posting_live_enabled()
+
+
 def posting_live_enabled() -> bool:
     """Gate for any upload that would make a video publicly visible.
 
@@ -69,6 +78,7 @@ def virality_min_score() -> int:
 
 __all__ = [
     "posting_live_enabled",
+    "upload_live",
     "dry_run",
     "has_yt_oauth",
     "has_session_enc_key",

@@ -14,6 +14,16 @@ Checks (each contributes to a 0-100 score):
 
 Any score of 0 on any check triggers an automatic reject regardless of
 total — these are hard rules, not weights.
+
+Additional hard-fail rules from the Bot 5 voice pack (binary, no points —
+missing any one of these rejects the render regardless of score):
+  * shock_in_3s         : hook beat <= 3 seconds
+  * pattern_interrupt   : long-form — no single beat > 180s
+                          (short-form is already covered by pacing)
+  * unanswered_question : hook contains '?' or a wh- question-stem word
+  * comment_bait        : last beat contains '?' or asks for a comment
+  * loop_closure        : NOTE — not checked here (video-level, enforced
+                          by the renderer / mute-test harness)
 """
 from __future__ import annotations
 
@@ -72,6 +82,43 @@ def evaluate(beats: list[dict], total_duration: float, *, fmt: str, threshold: i
     forb_ok = forb is None
     checks.append(_check("no_forbidden", forb_ok, 10, f"hit={forb}" if forb else ""))
     if not forb_ok:
+        hard_fail = True
+
+    # ─── Voice-pack hard rules (binary, zero-point) ─────────────────────
+
+    # shock_in_3s: hook beat must be <=3 seconds.
+    shock_ok = bool(hook) and hook["seconds"] <= 3
+    checks.append(_check("shock_in_3s", shock_ok, 0,
+                         f"hook seconds={hook['seconds'] if hook else 'n/a'}"))
+    if not shock_ok:
+        hard_fail = True
+
+    # pattern_interrupt: for long-form only, no beat exceeds 180s (keeps
+    # rhythm consistent with the brief's 8-12s cue cadence; the actual cue
+    # placement happens in the renderer).
+    if fmt == "longform":
+        pi_ok = all(b["seconds"] <= 180 for b in beats)
+        checks.append(_check("pattern_interrupt", pi_ok, 0,
+                             f"max beat={max((b['seconds'] for b in beats), default=0)}s"))
+        if not pi_ok:
+            hard_fail = True
+
+    # unanswered_question: the hook opens a loop.
+    hook_text = (hook["text"] if hook else "").lower()
+    stem_words = ("what if", "why", "how", "who", "when", "where",
+                  "in 19", "in 20", "the reason")
+    uq_ok = ("?" in hook_text) or any(hook_text.startswith(s) for s in stem_words) \
+            or any(f" {s} " in f" {hook_text} " for s in ("why", "how", "what if"))
+    checks.append(_check("unanswered_question", uq_ok, 0))
+    if not uq_ok:
+        hard_fail = True
+
+    # comment_bait: final beat asks something.
+    last_text = (beats[-1]["text"] if beats else "").lower()
+    cb_ok = ("?" in last_text) or any(w in last_text for w in (
+        "comment", "tell me", "share", "let me know", "what do you"))
+    checks.append(_check("comment_bait", cb_ok, 0))
+    if not cb_ok:
         hard_fail = True
 
     score = sum(c["pts"] for c in checks)

@@ -109,6 +109,59 @@ def generate_script(topic: str, fmt: Format = "short") -> Script:
     return s
 
 
+# ─── Niche-aware path ───────────────────────────────────────────────────
+# generate_script() above stays the default generic path for anything that
+# doesn't yet know its niche. New callers should use generate_script_for_niche
+# which threads the niche-specific prompt from src.niches.<niche>.
+
+def _niche_prompt(niche: str, fmt: Format, topic: str) -> str:
+    from src.niches import NICHES
+    if niche not in NICHES:
+        raise ValueError(f"unknown niche: {niche}")
+    import importlib
+    mod = importlib.import_module(f"src.niches.{niche}")
+    tmpl = mod.LONGFORM_PROMPT if fmt == "longform" else mod.SHORT_PROMPT
+    return tmpl.format(topic=topic)
+
+
+def _llm_niche(niche: str, topic: str, fmt: Format) -> Script | None:
+    key = get("GROQ_API_KEY")
+    if is_placeholder(key):
+        return None
+    try:
+        from shared.groq_client import complete_json
+    except Exception:  # noqa: BLE001
+        return None
+    beats_def = SHORT_BEATS if fmt == "short" else LONGFORM_BEATS
+    prompt = _niche_prompt(niche, fmt, topic)
+    try:
+        out = complete_json(prompt, max_tokens=1600)
+        raw = out.get("beats", []) if isinstance(out, dict) else []
+        beats = [Beat(beat=b["beat"], seconds=int(b["seconds"]), text=str(b["text"])) for b in raw]
+        if {b.beat for b in beats} != {name for name, _, _ in beats_def}:
+            log.warning("niche LLM missed beats (%s/%s); falling back", niche, fmt)
+            return None
+        body = "\n\n".join(b.text for b in beats)
+        return Script(topic_title=topic, format=fmt, body=body, beats=beats)
+    except Exception as e:  # noqa: BLE001
+        log.warning("niche LLM script failed (%s): %s", niche, e)
+        return None
+
+
+def generate_script_for_niche(niche: str, topic: str, fmt: Format = "short") -> Script:
+    """Generate a script using the per-niche prompt.
+
+    Falls back to the generic template (same as `generate_script`) when the
+    LLM is unavailable so dry-run and CI keep working without Groq creds.
+    """
+    s = _llm_niche(niche, topic, fmt) or _template(topic, fmt)
+    required = {name for name, _, _ in (SHORT_BEATS if fmt == "short" else LONGFORM_BEATS)}
+    got = {b.beat for b in s.beats}
+    if got != required:
+        raise ValueError(f"script missing beats: want={required} got={got}")
+    return s
+
+
 def script_to_db(script: Script, topic_id: str) -> str:
     """Insert script into bot5_scripts, returns new script id."""
     from shared.db import fetch_one
