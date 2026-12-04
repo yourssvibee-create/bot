@@ -30,6 +30,18 @@ def auto_dispatch_enabled() -> bool:
     return get_bool("BOT4_AUTO_DISPATCH", default=False)
 
 
+def content_live() -> bool:
+    """Gate for writing to bot4_content_queue (and thus for Bot 2 to post
+    to @shopominvo accounts). Default False.
+
+    Flip only after:
+      * @shopominvo accounts exist on all 8 platforms
+      * 5 products listed as drafts with 6-hook renders confirmed
+      * anti_pillar shop_mode validated against 20 drafts
+    """
+    return get_bool("BOT4_CONTENT_LIVE", default=False)
+
+
 def dry_run() -> bool:
     return get_bool("BOT4_DRY_RUN", default=True)
 
@@ -86,6 +98,7 @@ def shopify_store_domain() -> str:
 __all__ = [
     "listing_live_enabled",
     "auto_dispatch_enabled",
+    "content_live",
     "dry_run",
     "has_shopify",
     "has_stripe",
