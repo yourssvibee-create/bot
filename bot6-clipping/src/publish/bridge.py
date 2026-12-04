@@ -5,9 +5,19 @@ exist (YouTube), Playwright falls back for the rest (TikTok, Instagram,
 Facebook) since the Meta Graph API gatekeeps Reels behind an app-review
 that isn't worth running for Bot 6's spray-and-pray account grid.
 
-We *do not* touch bot2's config loader — only its adapter classes, which
-only pull from shared.config/shared.db. That keeps bot2's require_bot_id
-guard from firing when we import from inside bot6's runtime.
+We reuse Bot 2's adapter CODE (login flows, upload mechanics, selectors)
+but inject Bot 6's own identity on every call via
+`src.publish.account_context.use_account`: the per-account env prefix
+`BOT6_{BRAND}_{PLATFORM}_*` overrides the generic secrets, and each
+Playwright account gets its own user-data-dir so cookie jars and
+browser fingerprints stay isolated. Without this, Bot 6 would log every
+one of its 12 brand accounts into @omin_vo and the 12-identity rule
+would collapse on day one.
+
+We *do not* touch bot2's config loader at import time — only its
+adapter classes, which only pull from shared.config/shared.db. That
+keeps bot2's require_bot_id guard from firing when we import from
+inside bot6's runtime.
 """
 from __future__ import annotations
 
@@ -24,6 +34,8 @@ if str(_BOT2_ROOT) not in sys.path:
 
 from shared.logging import get_logger  # noqa: E402
 
+from .account_context import AccountIdentity, playwright_env, use_account  # noqa: E402
+
 log = get_logger("bot6.publish.bridge")
 
 
@@ -32,6 +44,7 @@ class PublishRequest:
     platform: str          # youtube | tiktok | instagram | facebook
     video_path: Path
     caption: str
+    identity: AccountIdentity    # which Bot 6 brand account posts this
     dry_run: bool = True
 
 
@@ -62,37 +75,50 @@ def _adapter_for(platform: str, dry_run: bool):
 
 
 async def _post_async(req: PublishRequest) -> PublishResult:
-    try:
-        adapter, _kind = _adapter_for(req.platform, dry_run=req.dry_run)
-    except Exception as e:  # noqa: BLE001
-        return PublishResult(ok=False, platform=req.platform, error=f"adapter_load:{e}")
+    """Run the Bot 2 adapter inside Bot 6's per-account identity context.
 
-    from src.base_adapter import PostContent  # type: ignore
-
-    content = PostContent(
-        content_type="reel",
-        caption=req.caption,
-        media_urls=[str(req.video_path)],
-    )
-    try:
-        if not req.dry_run:
-            await adapter.login()
-        result = await adapter.post(content)
-        await adapter.close()
-    except Exception as e:  # noqa: BLE001
-        log.warning("bridge post failed platform=%s: %s", req.platform, e)
+    `use_account` redirects `shared.config.get(NAME)` to prefer
+    `BOT6_{BRAND}_{PLATFORM}_{NAME}`, and `playwright_env` points the
+    shared launcher at this account's own user-data-dir. The adapter
+    code itself is unchanged — it still reads `TIKTOK_USERNAME` etc,
+    it just resolves to this account's creds instead of Bot 2's.
+    """
+    identity = req.identity
+    with use_account(identity), playwright_env(identity):
         try:
-            await adapter.close()
-        except Exception:  # noqa: BLE001
-            pass
-        return PublishResult(ok=False, platform=req.platform, error=str(e)[:400])
+            adapter, _kind = _adapter_for(req.platform, dry_run=req.dry_run)
+        except Exception as e:  # noqa: BLE001
+            return PublishResult(ok=False, platform=req.platform, error=f"adapter_load:{e}")
 
-    return PublishResult(
-        ok=bool(getattr(result, "ok", False)),
-        platform=req.platform,
-        external_url=getattr(result, "external_url", None),
-        error=getattr(result, "error", None),
-    )
+        from src.base_adapter import PostContent  # type: ignore
+
+        content = PostContent(
+            content_type="reel",
+            caption=req.caption,
+            media_urls=[str(req.video_path)],
+        )
+        try:
+            if not req.dry_run:
+                await adapter.login()
+            result = await adapter.post(content)
+            await adapter.close()
+        except Exception as e:  # noqa: BLE001
+            log.warning(
+                "bridge post failed identity=%s/%s platform=%s: %s",
+                identity.brand, identity.handle, req.platform, e,
+            )
+            try:
+                await adapter.close()
+            except Exception:  # noqa: BLE001
+                pass
+            return PublishResult(ok=False, platform=req.platform, error=str(e)[:400])
+
+        return PublishResult(
+            ok=bool(getattr(result, "ok", False)),
+            platform=req.platform,
+            external_url=getattr(result, "external_url", None),
+            error=getattr(result, "error", None),
+        )
 
 
 def post_sync(req: PublishRequest) -> PublishResult:
