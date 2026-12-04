@@ -21,6 +21,8 @@ from typing import Any
 from shared.config import require_bot_id
 from shared.logging import get_logger
 
+from src import anti_pillar
+
 log = get_logger("bot2.content")
 
 _PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
@@ -100,6 +102,9 @@ class ContentItem:
     # Which image provider(s) served the media — populated by the pipeline
     # after images render.
     image_providers: list[str] = field(default_factory=list)
+    # Anti-pillar findings on the final caption; empty list = passed. The
+    # approval card surfaces this so a reviewer sees why a draft was flagged.
+    anti_pillar_findings: list[str] = field(default_factory=list)
 
     def as_row(self) -> dict[str, Any]:
         """Row shape matching bot2_content_queue."""
@@ -108,7 +113,8 @@ class ContentItem:
             "caption": self.caption,
             "media_urls": self.media_urls,
             "target_platforms": self.target_platforms,
-            "status": "queued",
+            "status": "flagged" if self.anti_pillar_findings else "queued",
+            "anti_pillar_findings": self.anti_pillar_findings,
         }
 
 
@@ -167,9 +173,13 @@ def _build_prompt(content_type: str, pain_point: dict[str, Any], platform_hint: 
         reference_sample=_reference_sample(),
     )
     system_prompt = (
-        "You are a copywriter producing social content for Ominvo, a review-"
-        "management SaaS for local SMBs. Follow the voice and format rules "
-        "exactly. Output only the finished post body."
+        "You write as the Ominvo team — first person PLURAL always (we / "
+        "our), never I / my. Ominvo is review management for local SMBs. "
+        "Use one of three rhythms per post: fragments-in-threes, contrast-"
+        "reversal, or specific-named-business. US English only (no "
+        "'apologise', 'colour', 'optimise'). Never claim Meta, Trustpilot, "
+        "or Yelp support — those are coming soon, not shipped. Follow the "
+        "voice and format rules exactly. Output only the finished post body."
     )
     return system_prompt, user_prompt
 
@@ -220,11 +230,16 @@ async def _generate_one(content_type: str, pain_point: dict[str, Any],
     # platforms get the full advice_post.txt template.
     if platform_hint in SHORT_FORM_PLATFORMS and hook:
         system = (
-            "You are Dave Fieldston @ Ominvo. Expand the hook below into a "
-            f"short post for {platform_hint}. Match the voice of the advice-"
-            "post samples: short sentences, specific thresholds, mechanism-"
-            "level why, no emojis, no hashtags. Close with the disclosed "
-            "Ominvo mention. Output only the finished post body."
+            "You write as the Ominvo team — first person plural always "
+            "(we / our), never I / my. Expand the hook below into a short "
+            f"post for {platform_hint}. Use one of three rhythms: "
+            "fragments-in-threes, contrast-reversal, or specific-named-"
+            "business. Short sentences, specific thresholds, mechanism-"
+            "level why. No emojis, no hashtag bloat. US English only. "
+            "Never claim Meta, Trustpilot, or Yelp support. On X / Bluesky "
+            "/ Threads, do NOT end with 'what do you think?'. On IG / "
+            "TikTok / Pinterest / YouTube, keep CTA soft — 'ominvo.com' or "
+            "'link in bio', no urgency. Output only the finished post body."
         )
         user = f"HOOK: {hook}\nPAIN POINT: {pain_point['title']} — {pain_point['context']}"
         return await route_text(user, seed=seed, pool=pool, system=system,
@@ -283,6 +298,17 @@ async def generate_daily(
             ctype, pp, platform_hint,
             dry_run=dry_run, hook=hook, seed=item_seed,
         )
+
+        findings = anti_pillar.check(caption, platform=platform_hint)
+        if findings and not dry_run:
+            log.info("anti_pillar_retry",
+                     extra={"platform": platform_hint, "rules": [f.rule for f in findings]})
+            caption, provider = await _generate_one(
+                ctype, pp, platform_hint,
+                dry_run=dry_run, hook=hook, seed=item_seed + 10_000,
+            )
+            findings = anti_pillar.check(caption, platform=platform_hint)
+
         items.append(ContentItem(
             content_type=ctype,
             caption=caption,
@@ -290,11 +316,13 @@ async def generate_daily(
             target_platforms=list(TARGET_PLATFORMS.get(ctype, [])),
             pain_point_id=pp["id"],
             text_provider=provider,
+            anti_pillar_findings=[f"{f.rule}:{f.span}" for f in findings],
         ))
         log.info("content_generated",
                  extra={"content_type": ctype, "pain_point": pp["id"],
                         "chars": len(caption), "dry_run": dry_run,
-                        "provider": provider, "seed": item_seed})
+                        "provider": provider, "seed": item_seed,
+                        "anti_pillar": anti_pillar.summarize(findings)})
     return items
 
 
