@@ -56,7 +56,7 @@ bot3-digital-products/
 ## Shared infra
 
 - **Supabase:** `gatjiwtahvyyovbiwkvk` — same `DATABASE_URL` as every other bot. Isolation by `bot3_*` table prefix.
-- **Telegram:** `@ominvo_bot7_bot` — same `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` as bot4/bot5/bot7/bot14. Routing by `[BOT3]` header + `b3:*` callback prefix.
+- **Telegram:** `@ominvo_bot7_bot` — same `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` as bot4/bot5/bot7/bot11. Routing by `[BOT3]` header + `b3:*` callback prefix.
 - `shared/resilience/` — proxy_pool, rate_limiter, error_classifier
 - `shared/research/` — Firecrawl, trends scrapers
 - `shared/approval_poll_core.py` — registers `b3:*` callbacks

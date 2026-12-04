@@ -1,8 +1,8 @@
 """Encrypted session cookie store, per-account, Supabase-backed.
 
-AES-GCM with a key derived from `BOT14_SESSION_ENC_KEY` (32-byte random,
+AES-GCM with a key derived from `BOT11_SESSION_ENC_KEY` (32-byte random,
 base64 or hex). Nonce is random per write, packed as `nonce || ciphertext`
-and stored as hex in `bot14_sessions.session_cookies_encrypted`.
+and stored as hex in `bot11_sessions.session_cookies_encrypted`.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ _NONCE_BYTES = 12
 
 
 def _load_key() -> bytes:
-    raw = get("BOT14_SESSION_ENC_KEY", required=True) or ""
+    raw = get("BOT11_SESSION_ENC_KEY", required=True) or ""
     raw = raw.strip()
     # Accept hex or base64. 32 raw bytes required.
     try:
@@ -37,7 +37,7 @@ def _load_key() -> bytes:
         return key
     except Exception:
         raise RuntimeError(
-            "BOT14_SESSION_ENC_KEY must decode to 32 raw bytes (hex-64 or base64)."
+            "BOT11_SESSION_ENC_KEY must decode to 32 raw bytes (hex-64 or base64)."
         )
 
 
@@ -53,7 +53,7 @@ def save(account_id: str, cookies: dict[str, Any], *, expires_at: Optional[datet
     blob = (nonce + ct).hex()
     execute(
         """
-        INSERT INTO bot14_sessions
+        INSERT INTO bot11_sessions
             (account_id, session_cookies_encrypted, last_validated_at, expires_at)
         VALUES (%s, %s, NOW(), %s)
         ON CONFLICT (id) DO NOTHING
@@ -67,7 +67,7 @@ def load(account_id: str) -> Optional[dict[str, Any]]:
     row = fetch_one(
         """
         SELECT session_cookies_encrypted, expires_at
-        FROM bot14_sessions
+        FROM bot11_sessions
         WHERE account_id = %s
         ORDER BY last_validated_at DESC
         LIMIT 1
@@ -91,5 +91,5 @@ def load(account_id: str) -> Optional[dict[str, Any]]:
 
 
 def invalidate(account_id: str) -> None:
-    execute("DELETE FROM bot14_sessions WHERE account_id = %s", (account_id,))
+    execute("DELETE FROM bot11_sessions WHERE account_id = %s", (account_id,))
     log.info("session.invalidated account=%s", account_id)

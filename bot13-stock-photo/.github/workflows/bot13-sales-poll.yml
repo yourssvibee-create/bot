@@ -1,0 +1,62 @@
+name: bot13-sales-poll
+
+on:
+  schedule:
+    - cron: "15 6 * * *"    # daily royalty pull (all 4 platforms)
+    - cron: "30 15 * * 1"   # weekly Telegram digest (Mondays 15:30 UTC)
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: "orchestrator command"
+        required: true
+        default: royalties
+        type: choice
+        options: [royalties, weekly_digest, smoke]
+
+concurrency:
+  group: bot13-sales-poll
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    env:
+      BOT_ID: bot13
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID:   ${{ secrets.BOT13_TELEGRAM_CHAT_ID }}
+      BOT13_ADOBE_STOCK_API_KEY:         ${{ secrets.BOT13_ADOBE_STOCK_API_KEY }}
+      BOT13_ADOBE_STOCK_CONTRIBUTOR_ID:  ${{ secrets.BOT13_ADOBE_STOCK_CONTRIBUTOR_ID }}
+      BOT13_SHUTTERSTOCK_API_KEY:        ${{ secrets.BOT13_SHUTTERSTOCK_API_KEY }}
+      BOT13_SHUTTERSTOCK_CONTRIBUTOR_ID: ${{ secrets.BOT13_SHUTTERSTOCK_CONTRIBUTOR_ID }}
+      BOT13_FREEPIK_API_KEY:             ${{ secrets.BOT13_FREEPIK_API_KEY }}
+      BOT13_POND5_FTP_USER:              ${{ secrets.BOT13_POND5_FTP_USER }}
+      BOT13_POND5_FTP_PASS:              ${{ secrets.BOT13_POND5_FTP_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install deps
+        working-directory: bot13-stock-photo
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry==1.8.3
+          poetry config virtualenvs.create false
+          poetry install --no-interaction --no-root
+
+      - name: pick command
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "cmd=${{ inputs.cmd }}" >> $GITHUB_OUTPUT
+          else
+            case "${{ github.event.schedule }}" in
+              "30 15 * * 1") echo "cmd=weekly_digest" >> $GITHUB_OUTPUT ;;
+              *)             echo "cmd=royalties"     >> $GITHUB_OUTPUT ;;
+            esac
+          fi
+
+      - name: run ${{ steps.pick.outputs.cmd }}
+        working-directory: bot13-stock-photo
+        run: python -m src.orchestrator ${{ steps.pick.outputs.cmd }}

@@ -1,5 +1,5 @@
 -- Bot 6 schema. Idempotent (CREATE TABLE IF NOT EXISTS). 7 tables + sessions.
--- Mirrors bot14 conventions: UUID PKs, TIMESTAMPTZ, TEXT for free-form labels.
+-- Mirrors bot11 conventions: UUID PKs, TIMESTAMPTZ, TEXT for free-form labels.
 
 -- ─── 1. Sources — tracked channels / streams / podcasts ──────────────────
 CREATE TABLE IF NOT EXISTS bot6_sources (

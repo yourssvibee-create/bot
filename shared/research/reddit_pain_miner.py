@@ -21,9 +21,9 @@ def mine_pain(category_terms: list[str], *, posts_per_sub: int = 25) -> dict[str
     key = ",".join(sorted(category_terms))
 
     def _fetch() -> dict[str, Any]:
-        cid = get("BOT14_REDDIT_SCRIPT_CLIENT_ID")
-        sec = get("BOT14_REDDIT_SCRIPT_SECRET")
-        ua = get("BOT14_REDDIT_USER_AGENT") or "bot14-fiverr-factory/0.1"
+        cid = get("BOT11_REDDIT_SCRIPT_CLIENT_ID")
+        sec = get("BOT11_REDDIT_SCRIPT_SECRET")
+        ua = get("BOT11_REDDIT_USER_AGENT") or "bot11-fiverr-factory/0.1"
         if not cid or not sec or cid.startswith("TODO_"):
             log.info("reddit_pain.not_configured")
             return {"terms": category_terms, "matches": [], "pain_score": 0.0, "note": "no_creds"}

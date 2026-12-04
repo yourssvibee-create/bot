@@ -2,7 +2,7 @@
 
 These wrap `shared.playwright_base` with mobile viewport + session cookies
 loaded from `bot5_accounts.session_data_encrypted` (same encryption key
-as bot14). All uploads short-circuit when BOT5_POSTING_LIVE=false.
+as bot11). All uploads short-circuit when BOT5_POSTING_LIVE=false.
 """
 from __future__ import annotations
 

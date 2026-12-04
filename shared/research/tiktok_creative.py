@@ -5,7 +5,7 @@ Two modes:
   - scrape_for_topic(query)                 — content angles for a specific
     service (captions, hooks, hashtags of top videos matching the query).
 
-Used by bot14's spec_generator to inspire gig copy with content patterns
+Used by bot11's spec_generator to inspire gig copy with content patterns
 that are proven to perform on TikTok for the same service.
 """
 from __future__ import annotations

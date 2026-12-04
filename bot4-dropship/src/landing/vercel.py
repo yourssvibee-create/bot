@@ -87,7 +87,7 @@ def deploy_landing(
         schema_json=_schema_json(title, description, main_image, price, shopify_url),
     )
 
-    token = get("BOT14_VERCEL_TOKEN")
+    token = get("BOT11_VERCEL_TOKEN")
     if is_placeholder(token):
         # No Vercel key — write locally for preview + skip deploy.
         local = Path(__file__).resolve().parents[2] / "output" / "landing" / f"{slug}.html"

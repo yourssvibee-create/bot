@@ -1,5 +1,5 @@
 """Stable device fingerprint per account. Generated once at account
-creation, stored in bot14_accounts.device_fingerprint, never regenerated.
+creation, stored in bot11_accounts.device_fingerprint, never regenerated.
 
 Having a consistent (user-agent, screen, timezone, locale) tuple across
 sessions is what keeps platform fraud models from flagging the account.
@@ -60,14 +60,14 @@ def generate(username: str) -> dict[str, Any]:
 
 def get_or_create(account_id: str, username: str) -> dict[str, Any]:
     row = fetch_one(
-        "SELECT device_fingerprint FROM bot14_accounts WHERE id = %s",
+        "SELECT device_fingerprint FROM bot11_accounts WHERE id = %s",
         (account_id,),
     )
     if row and row["device_fingerprint"]:
         return row["device_fingerprint"]
     fp = generate(username)
     execute(
-        "UPDATE bot14_accounts SET device_fingerprint = %s WHERE id = %s",
+        "UPDATE bot11_accounts SET device_fingerprint = %s WHERE id = %s",
         (json.dumps(fp), account_id),
     )
     return fp

@@ -90,7 +90,7 @@ def _walk_dicts(obj: Any, key: str) -> list[dict]:
 
 # ─── 2. Meta (Facebook) Ad Library ──────────────────────────────────────
 def meta_ad_library(market: str = "US", query: str = "product", limit: int = 20) -> list[Opportunity]:
-    token = get("BOT14_META_APP_TOKEN")
+    token = get("BOT11_META_APP_TOKEN")
     if is_placeholder(token):
         return []
     try:

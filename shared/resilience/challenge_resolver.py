@@ -1,4 +1,4 @@
-"""Gmail IMAP poller: watches `BOT14_CHALLENGE_GMAIL_USER` for 2FA / verify
+"""Gmail IMAP poller: watches `BOT11_CHALLENGE_GMAIL_USER` for 2FA / verify
 codes from Instagram, X, LinkedIn. Called by platform wrappers when
 error_classifier returns CAPTCHA with an email challenge subtype.
 
@@ -24,8 +24,8 @@ _IMAP_HOST = "imap.gmail.com"
 
 
 def _login() -> Optional[imaplib.IMAP4_SSL]:
-    user = get("BOT14_CHALLENGE_GMAIL_USER")
-    pw = get("BOT14_CHALLENGE_GMAIL_APP_PASSWORD")
+    user = get("BOT11_CHALLENGE_GMAIL_USER")
+    pw = get("BOT11_CHALLENGE_GMAIL_APP_PASSWORD")
     if not user or not pw or user.startswith("TODO_"):
         log.info("challenge.gmail.not_configured")
         return None

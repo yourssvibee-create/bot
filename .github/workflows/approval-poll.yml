@@ -27,18 +27,18 @@ jobs:
       TELEGRAM_CHAT_ID:          ${{ secrets.TELEGRAM_CHAT_ID }}
       BOT7_GUMROAD_ACCESS_TOKEN: ${{ secrets.BOT7_GUMROAD_ACCESS_TOKEN }}
       BOT7_WHOP_API_KEY:         ${{ secrets.BOT7_WHOP_API_KEY }}
-      # --- Bot 13 (Etsy POD). BOT13_LISTING_LIVE stays false until the owner
+      # --- Bot 13 (Etsy POD). BOT10_LISTING_LIVE stays false until the owner
       # flips it; the handler safely raises PermissionError inside the poll
       # if someone taps approve while it's off. Secrets are plumbed now so
       # no deploy is needed later — just set the kill-switch to true.
-      BOT13_ETSY_CLIENT_ID:      ${{ secrets.BOT13_ETSY_CLIENT_ID }}
-      BOT13_ETSY_CLIENT_SECRET:  ${{ secrets.BOT13_ETSY_CLIENT_SECRET }}
-      BOT13_ETSY_ACCESS_TOKEN:   ${{ secrets.BOT13_ETSY_ACCESS_TOKEN }}
-      BOT13_ETSY_REFRESH_TOKEN:  ${{ secrets.BOT13_ETSY_REFRESH_TOKEN }}
-      BOT13_ETSY_SHOP_ID:        ${{ secrets.BOT13_ETSY_SHOP_ID }}
-      BOT13_PRINTIFY_API_KEY:    ${{ secrets.BOT13_PRINTIFY_API_KEY }}
-      BOT13_PRINTIFY_SHOP_ID:    ${{ secrets.BOT13_PRINTIFY_SHOP_ID }}
-      BOT13_LISTING_LIVE:        "false"
+      BOT10_ETSY_CLIENT_ID:      ${{ secrets.BOT10_ETSY_CLIENT_ID }}
+      BOT10_ETSY_CLIENT_SECRET:  ${{ secrets.BOT10_ETSY_CLIENT_SECRET }}
+      BOT10_ETSY_ACCESS_TOKEN:   ${{ secrets.BOT10_ETSY_ACCESS_TOKEN }}
+      BOT10_ETSY_REFRESH_TOKEN:  ${{ secrets.BOT10_ETSY_REFRESH_TOKEN }}
+      BOT10_ETSY_SHOP_ID:        ${{ secrets.BOT10_ETSY_SHOP_ID }}
+      BOT10_PRINTIFY_API_KEY:    ${{ secrets.BOT10_PRINTIFY_API_KEY }}
+      BOT10_PRINTIFY_SHOP_ID:    ${{ secrets.BOT10_PRINTIFY_SHOP_ID }}
+      BOT10_LISTING_LIVE:        "false"
       # --- Bot 8 (Affiliate Engine). BOT8_OUTREACH_LIVE / BOT8_PAYOUT_LIVE
       # stay false until the owner flips them; handlers raise PermissionError
       # inside the poll if someone taps approve while they're off. Secrets
@@ -51,15 +51,15 @@ jobs:
       BOT8_AFFILIATE_DASHBOARD_URL:   ${{ secrets.BOT8_AFFILIATE_DASHBOARD_URL }}
       BOT8_OUTREACH_LIVE:             "false"
       BOT8_PAYOUT_LIVE:               "false"
-      # --- Bot 16 (TikTok Shop Affiliate). BOT16_POSTING_LIVE stays false
+      # --- Bot 16 (TikTok Shop Affiliate). BOT12_POSTING_LIVE stays false
       # until the owner flips it; handlers raise PermissionError if someone
       # taps approve while it's off.
-      BOT16_TELEGRAM_CHAT_ID:         ${{ secrets.BOT16_TELEGRAM_CHAT_ID }}
-      BOT16_TTS_AFFILIATE_TOKEN:      ${{ secrets.BOT16_TTS_AFFILIATE_TOKEN }}
-      BOT16_TTS_AFFILIATE_SHOP_ID:    ${{ secrets.BOT16_TTS_AFFILIATE_SHOP_ID }}
-      BOT16_YT_CHANNEL_TOKENS_JSON:   ${{ secrets.BOT16_YT_CHANNEL_TOKENS_JSON }}
-      BOT16_FB_PAGE_TOKENS_JSON:      ${{ secrets.BOT16_FB_PAGE_TOKENS_JSON }}
-      BOT16_POSTING_LIVE:             "false"
+      BOT12_TELEGRAM_CHAT_ID:         ${{ secrets.BOT12_TELEGRAM_CHAT_ID }}
+      BOT12_TTS_AFFILIATE_TOKEN:      ${{ secrets.BOT12_TTS_AFFILIATE_TOKEN }}
+      BOT12_TTS_AFFILIATE_SHOP_ID:    ${{ secrets.BOT12_TTS_AFFILIATE_SHOP_ID }}
+      BOT12_YT_CHANNEL_TOKENS_JSON:   ${{ secrets.BOT12_YT_CHANNEL_TOKENS_JSON }}
+      BOT12_FB_PAGE_TOKENS_JSON:      ${{ secrets.BOT12_FB_PAGE_TOKENS_JSON }}
+      BOT12_POSTING_LIVE:             "false"
       GROQ_API_KEY:                   ${{ secrets.GROQ_API_KEY }}
       HUGGINGFACE_API_KEY:            ${{ secrets.HUGGINGFACE_API_KEY }}
       BOT_ID:                    shared

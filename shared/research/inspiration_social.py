@@ -4,7 +4,7 @@ query from Facebook Ads Library, Pinterest, and Instagram.
 All three use Firecrawl against public pages (no auth tokens required).
 Results are cached via shared.research.cache.
 
-Consumed by: bot14.assurance.scorer → bot14.gig_builder.spec_generator
+Consumed by: bot11.assurance.scorer → bot11.gig_builder.spec_generator
 """
 from __future__ import annotations
 

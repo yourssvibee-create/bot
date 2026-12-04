@@ -1,0 +1,50 @@
+name: bot12-generation
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: bot12-generation
+  cancel-in-progress: false
+
+env:
+  BOT_ID: bot12
+  DATABASE_URL:              ${{ secrets.BOT7_DATABASE_URL }}
+  SUPABASE_URL:              ${{ secrets.BOT7_SUPABASE_URL }}
+  SUPABASE_ANON_KEY:         ${{ secrets.BOT7_SUPABASE_ANON_KEY }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BOT7_SUPABASE_SERVICE_ROLE_KEY }}
+  TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
+  BOT12_TELEGRAM_CHAT_ID:    ${{ secrets.BOT12_TELEGRAM_CHAT_ID }}
+  GROQ_API_KEY:              ${{ secrets.GROQ_API_KEY }}
+  HUGGINGFACE_API_KEY:       ${{ secrets.HUGGINGFACE_API_KEY }}
+  PEXELS_API_KEY:            ${{ secrets.PEXELS_API_KEY }}
+  PIXABAY_API_KEY:           ${{ secrets.BOT2_PIXABAY_API_KEY }}
+  BOT12_POSTING_LIVE: "false"
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: bot12-tiktok-shop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: "pip" }
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - run: poetry run python -m src.orchestrator generate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bot12-videos-${{ github.run_id }}
+          path: bot12-tiktok-shop/output/videos/
+          retention-days: 3

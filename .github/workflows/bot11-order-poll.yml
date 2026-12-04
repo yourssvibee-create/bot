@@ -1,0 +1,44 @@
+name: bot11-order-poll
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"    # every 15 minutes
+  workflow_dispatch: {}
+
+concurrency:
+  group: bot11-order-poll
+  cancel-in-progress: true
+
+env:
+  BOT_ID: bot11
+  DATABASE_URL:              ${{ secrets.BOT7_DATABASE_URL }}
+  SUPABASE_URL:              ${{ secrets.BOT7_SUPABASE_URL }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BOT7_SUPABASE_SERVICE_ROLE_KEY }}
+  TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
+  GROQ_API_KEY:              ${{ secrets.GROQ_API_KEY }}
+  BOT11_GEMINI_API_KEY:      ${{ secrets.BOT11_GEMINI_API_KEY }}
+  BOT11_OPENROUTER_API_KEY:  ${{ secrets.BOT11_OPENROUTER_API_KEY }}
+  BOT11_FIVERR_SELLER_API_KEY: ${{ secrets.BOT11_FIVERR_SELLER_API_KEY }}
+  BOT11_LISTING_PUBLISH:     "false"
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: bot11-fiverr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Poll + draft order deliveries
+        run: poetry run python -m src.orchestrator poll_orders

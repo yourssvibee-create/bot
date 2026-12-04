@@ -17,7 +17,7 @@ WARMUP_DAYS = 14
 
 def get_primary(platform: str) -> Optional[dict]:
     return fetch_one(
-        "SELECT * FROM bot14_accounts WHERE platform=%s AND role='primary' LIMIT 1",
+        "SELECT * FROM bot11_accounts WHERE platform=%s AND role='primary' LIMIT 1",
         (platform,),
     )
 
@@ -26,7 +26,7 @@ def get_warm_backup(platform: str) -> Optional[dict]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=WARMUP_DAYS)
     return fetch_one(
         """
-        SELECT * FROM bot14_accounts
+        SELECT * FROM bot11_accounts
         WHERE platform = %s
           AND role = 'backup'
           AND created_at <= %s
@@ -49,11 +49,11 @@ def promote_backup(platform: str) -> Optional[str]:
     primary = get_primary(platform)
     if primary:
         execute(
-            "UPDATE bot14_accounts SET role='dead', banned_at=NOW() WHERE id=%s",
+            "UPDATE bot11_accounts SET role='dead', banned_at=NOW() WHERE id=%s",
             (primary["id"],),
         )
     execute(
-        "UPDATE bot14_accounts SET role='primary' WHERE id=%s",
+        "UPDATE bot11_accounts SET role='primary' WHERE id=%s",
         (backup["id"],),
     )
     log.info(

@@ -2,7 +2,7 @@ name: bot6-nightly
 
 on:
   schedule:
-    - cron: "0 5 * * *"     # 05:00 UTC (staggered after bot1@02 / bot7@03 / bot14@04)
+    - cron: "0 5 * * *"     # 05:00 UTC (staggered after bot1@02 / bot7@03 / bot11@04)
   workflow_dispatch:
     inputs:
       download_limit:

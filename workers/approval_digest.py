@@ -25,16 +25,16 @@ _HANDLER_MODULES = [
     ("bot7-maps-scraper",  "src.approval_handler", "bot7"),
     ("bot1-intent-hijacker", "src.approval_handler", "bot1"),
     ("bot2-social-factory",  "src.approval_handler", "bot2"),
-    ("bot14-fiverr",         "src.approval_handler", "bot14"),
-    ("bot13-etsy-pod",       "src.approval_handler", "bot13"),
+    ("bot11-fiverr",         "src.approval_handler", "bot11"),
+    ("bot10-etsy-pod",       "src.approval_handler", "bot10"),
     ("bot8-affiliate",       "src.approval_handler", "bot8"),
-    ("bot16-tiktok-shop",    "src.approval_handler", "bot16"),
+    ("bot12-tiktok-shop",    "src.approval_handler", "bot12"),
     ("bot3-digital-products","src.approval_handler", "bot3"),
     ("bot4-dropship",        "src.approval_handler", "bot4"),
     ("bot5-faceless-video",  "src.approval_handler", "bot5"),
     ("bot6-clipping",        "src.approval_handler", "bot6"),
     ("bot9-newsletter",      "src.approval_handler", "bot9"),
-    ("bot17-stock-photo",    "src.approval_handler", "bot17"),
+    ("bot13-stock-photo",    "src.approval_handler", "bot13"),
 ]
 
 for _pkg_root, _modpath, _bot_id in _HANDLER_MODULES:

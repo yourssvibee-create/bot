@@ -1,0 +1,148 @@
+name: bot11-nightly
+
+on:
+  schedule:
+    - cron: "0 4 * * *"     # 04:00 UTC (staggered after bot1@02 / bot7@03)
+  workflow_dispatch:
+    inputs:
+      candidates:
+        description: "How many categories to evaluate"
+        required: false
+        default: "20"
+      listing_publish:
+        description: "BOT11_LISTING_PUBLISH — forced to false unless explicitly flipped"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+concurrency:
+  group: bot11-nightly
+  cancel-in-progress: false
+
+env:
+  BOT_ID: bot11
+  DATABASE_URL:              ${{ secrets.BOT7_DATABASE_URL }}
+  SUPABASE_URL:              ${{ secrets.BOT7_SUPABASE_URL }}
+  SUPABASE_ANON_KEY:         ${{ secrets.BOT7_SUPABASE_ANON_KEY }}
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.BOT7_SUPABASE_SERVICE_ROLE_KEY }}
+  TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
+  GROQ_API_KEY:              ${{ secrets.GROQ_API_KEY }}
+  HUGGINGFACE_API_KEY:       ${{ secrets.HUGGINGFACE_API_KEY }}
+  FIRECRAWL_API_KEY:         ${{ secrets.FIRECRAWL_API_KEY }}
+  PIXABAY_API_KEY:           ${{ secrets.BOT2_PIXABAY_API_KEY }}
+  BOT11_GEMINI_API_KEY:      ${{ secrets.BOT11_GEMINI_API_KEY }}
+  BOT11_OPENROUTER_API_KEY:  ${{ secrets.BOT11_OPENROUTER_API_KEY }}
+  BOT11_SESSION_ENC_KEY:     ${{ secrets.BOT11_SESSION_ENC_KEY }}
+  BOT11_META_APP_TOKEN:      ${{ secrets.BOT11_META_APP_TOKEN }}
+  BOT11_PINTEREST_APP_TOKEN: ${{ secrets.BOT11_PINTEREST_APP_TOKEN }}
+  BOT11_REDDIT_SCRIPT_CLIENT_ID: ${{ secrets.BOT11_REDDIT_SCRIPT_CLIENT_ID }}
+  BOT11_REDDIT_SCRIPT_SECRET:    ${{ secrets.BOT11_REDDIT_SCRIPT_SECRET }}
+  BOT11_CHALLENGE_GMAIL_USER:         ${{ secrets.BOT11_CHALLENGE_GMAIL_USER }}
+  BOT11_CHALLENGE_GMAIL_APP_PASSWORD: ${{ secrets.BOT11_CHALLENGE_GMAIL_APP_PASSWORD }}
+  BOT11_FIVERR_SELLER_API_KEY: ${{ secrets.BOT11_FIVERR_SELLER_API_KEY }}
+  BOT11_LISTING_PUBLISH:  ${{ inputs.listing_publish || 'false' }}
+  BOT11_DRY_RUN:          "false"
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: bot11-fiverr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+          poetry run playwright install chromium
+      - name: Run research
+        run: poetry run python -m src.orchestrator research --candidates "${{ inputs.candidates || '20' }}"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot11-nightly-screens-${{ github.run_id }}
+          path: bot11-fiverr/output/
+          retention-days: 7
+
+  distribute:
+    needs: research
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: bot11-fiverr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+          poetry run playwright install chromium
+      - name: Queue social posts (approval-gated)
+        run: poetry run python -m src.orchestrator distribute --platform all
+
+  create_gigs:
+    needs: distribute
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: bot11-fiverr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+          poetry run playwright install chromium
+      - name: Create approved gigs on Fiverr (human-paced)
+        env:
+          BOT11_FIVERR_USERNAME: ${{ secrets.BOT11_FIVERR_USERNAME }}
+        run: poetry run python -m src.orchestrator create_gigs --headless
+      - name: Upload Fiverr screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot11-fiverr-screens-${{ github.run_id }}
+          path: bot11-fiverr/output/fiverr_screens/
+          retention-days: 7
+
+  health_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: bot11-fiverr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry
+          poetry install --no-interaction --no-root
+      - name: Health audit + proxy refresh
+        run: poetry run python -m src.orchestrator health_audit

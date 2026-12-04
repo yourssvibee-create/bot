@@ -156,9 +156,9 @@ def _reddit(subreddit: str, since: Optional[datetime]) -> list[dict[str, Any]]:
     except ImportError:
         log.info("reddit.praw_missing")
         return []
-    cid = get("BOT6_REDDIT_SCRIPT_CLIENT_ID") or get("BOT14_REDDIT_SCRIPT_CLIENT_ID")
-    secret = get("BOT6_REDDIT_SCRIPT_SECRET") or get("BOT14_REDDIT_SCRIPT_SECRET")
-    ua = get("BOT6_REDDIT_USER_AGENT") or get("BOT14_REDDIT_USER_AGENT") or "bot6-clipping/0.1"
+    cid = get("BOT6_REDDIT_SCRIPT_CLIENT_ID") or get("BOT11_REDDIT_SCRIPT_CLIENT_ID")
+    secret = get("BOT6_REDDIT_SCRIPT_SECRET") or get("BOT11_REDDIT_SCRIPT_SECRET")
+    ua = get("BOT6_REDDIT_USER_AGENT") or get("BOT11_REDDIT_USER_AGENT") or "bot6-clipping/0.1"
     if not cid or not secret or is_placeholder(cid) or is_placeholder(secret):
         log.info("reddit.no_cred sub=%s", subreddit)
         return []

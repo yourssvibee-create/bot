@@ -3,7 +3,7 @@ Vercel auto-deploys.
 
 The blog self-canonicalizes to ominvo.com/<slug> (the Beehiiv-first canonical
 strategy). API wiring deferred — subclass raises NotImplementedError until
-the Next.js blog repo path + GitHub write flow is wired through BOT14_VERCEL_TOKEN.
+the Next.js blog repo path + GitHub write flow is wired through BOT11_VERCEL_TOKEN.
 """
 from __future__ import annotations
 

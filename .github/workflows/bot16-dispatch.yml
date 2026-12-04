@@ -2,7 +2,7 @@ name: bot16-dispatch
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "30 */3 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -18,19 +18,22 @@ env:
   TELEGRAM_BOT_TOKEN:        ${{ secrets.BOT7_TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID:          ${{ secrets.BOT7_TELEGRAM_CHAT_ID }}
   BOT16_TELEGRAM_CHAT_ID:    ${{ secrets.BOT16_TELEGRAM_CHAT_ID }}
-  BOT16_TTS_AFFILIATE_TOKEN: ${{ secrets.BOT16_TTS_AFFILIATE_TOKEN }}
-  BOT16_TTS_AFFILIATE_SHOP_ID: ${{ secrets.BOT16_TTS_AFFILIATE_SHOP_ID }}
-  BOT16_YT_CHANNEL_TOKENS_JSON: ${{ secrets.BOT16_YT_CHANNEL_TOKENS_JSON }}
-  BOT16_FB_PAGE_TOKENS_JSON: ${{ secrets.BOT16_FB_PAGE_TOKENS_JSON }}
-  BOT16_POSTING_LIVE: ${{ vars.BOT16_POSTING_LIVE || 'false' }}
+  BOT16_AUDIOJUNGLE_SESSION: ${{ secrets.BOT16_AUDIOJUNGLE_SESSION }}
+  BOT16_POND5_FTP_HOST:      ${{ secrets.BOT16_POND5_FTP_HOST }}
+  BOT16_POND5_FTP_USER:      ${{ secrets.BOT16_POND5_FTP_USER }}
+  BOT16_POND5_FTP_PASS:      ${{ secrets.BOT16_POND5_FTP_PASS }}
+  BOT16_BANDCAMP_SESSION:    ${{ secrets.BOT16_BANDCAMP_SESSION }}
+  BOT16_BANDCAMP_BAND_ID:    ${{ secrets.BOT16_BANDCAMP_BAND_ID }}
+  BOT16_GUMROAD_TOKEN:       ${{ secrets.BOT16_GUMROAD_TOKEN }}
+  BOT16_UPLOAD_LIVE: "false"
 
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
-        working-directory: bot16-tiktok-shop
+        working-directory: bot16-music-sfx
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,4 +42,5 @@ jobs:
           python -m pip install --upgrade pip
           pip install poetry
           poetry install --no-interaction --no-root
+          poetry run playwright install chromium --with-deps
       - run: poetry run python -m src.orchestrator dispatch

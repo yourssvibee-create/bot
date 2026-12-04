@@ -58,7 +58,7 @@ def is_duplicate(text: str, *, within_days: int = 30) -> bool:
     cutoff = datetime.now(timezone.utc) - timedelta(days=within_days)
     rows = fetch_all(
         """
-        SELECT content FROM bot14_posts
+        SELECT content FROM bot11_posts
         WHERE status='posted' AND posted_at >= %s AND content IS NOT NULL
         """,
         (cutoff,),

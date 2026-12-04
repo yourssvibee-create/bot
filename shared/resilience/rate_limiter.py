@@ -41,7 +41,7 @@ def can_post(account_id: str, platform: str) -> tuple[bool, int]:
     row = fetch_one(
         """
         SELECT COUNT(*) AS n
-        FROM bot14_posts
+        FROM bot11_posts
         WHERE account_id = %s
           AND status = 'posted'
           AND posted_at::date = (NOW() AT TIME ZONE 'utc')::date
@@ -54,10 +54,10 @@ def can_post(account_id: str, platform: str) -> tuple[bool, int]:
 
 def record_post(account_id: str) -> None:
     """Called after a successful post. Keeps `daily_post_count` roughly
-    accurate for dashboards; the authoritative count is bot14_posts."""
+    accurate for dashboards; the authoritative count is bot11_posts."""
     execute(
         """
-        UPDATE bot14_accounts
+        UPDATE bot11_accounts
         SET daily_post_count = daily_post_count + 1,
             last_post_at = NOW()
         WHERE id = %s
@@ -68,5 +68,5 @@ def record_post(account_id: str) -> None:
 
 def reset_daily_counters() -> None:
     """Idempotent daily reset; the UTC-midnight cron calls it."""
-    execute("UPDATE bot14_accounts SET daily_post_count = 0")
+    execute("UPDATE bot11_accounts SET daily_post_count = 0")
     log.info("rate_limiter.daily_reset done")

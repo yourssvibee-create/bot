@@ -1,6 +1,6 @@
 """Meta Ad Library via the free Graph API /ads_archive endpoint.
 
-Requires BOT14_META_APP_TOKEN (a free Facebook developer app token).
+Requires BOT11_META_APP_TOKEN (a free Facebook developer app token).
 Returns the number of active ads for the search term — ad presence is a
 willingness-to-pay proof for the category.
 """
@@ -19,7 +19,7 @@ log = get_logger("research.meta_ads")
 
 def scrape(term: str, *, countries: tuple[str, ...] = ("US",), limit: int = 50) -> dict[str, Any]:
     def _fetch() -> dict[str, Any]:
-        token = get("BOT14_META_APP_TOKEN")
+        token = get("BOT11_META_APP_TOKEN")
         if not token or token.startswith("TODO_"):
             log.info("meta_ads.not_configured term=%s", term)
             return {"term": term, "active_ads": 0, "ad_spend_score": 0.0, "note": "no_token"}

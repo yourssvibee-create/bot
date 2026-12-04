@@ -11,16 +11,17 @@
 - 🟢 bot7-maps-scraper
 - 🟡 bot8-affiliate
 - 🟡 bot9-newsletter
-- 🟡 bot13-etsy-pod
-- 🟡 bot14-fiverr
-- 🟡 bot16-tiktok-shop
-- 🟡 bot17-stock-photo
-- 🟡 bot18-gta-maps
-- 🟡 bot19-twitch-analytics
-- 🟡 bot20-music-sfx
+- 🟡 bot10-etsy-pod
+- 🟡 bot11-fiverr
+- 🟡 bot12-tiktok-shop
+- 🟡 bot13-stock-photo
+- 🟡 bot14-gta-maps
+- 🟡 bot15-twitch-analytics
+- 🟡 bot16-music-sfx
 
-> 2026-12-03 swap: bot10-pseo, bot11-free-tools, bot12-ai-api killed from queue; replaced with bot18/19/20.
-> Final stack: 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 16, 17, 18, 19, 20 = 16 bots + 3 sidecars.
+> 2026-12-03 swap: bot10-pseo, bot11-free-tools, bot12-ai-api killed from queue; replaced with bot14/19/20.
+> 2026-12-05 renumber: bots renumbered to contiguous serial. bot13→10, bot14→11, bot16→12, bot17→13, bot18→14, bot19→15, bot20→16. Historical killed codenames (old bot10-pseo / bot11-free-tools / bot12-ai-api) are gone from the live tree.
+> Final stack: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 = 16 bots + 3 sidecars.
 
 ## What "🟡 scaffold complete" means
 
@@ -30,4 +31,4 @@ Only remaining work is operator-side, per bot:
 1. Apply the SQL migration to the Bot 7 Supabase project.
 2. Push the per-bot secrets to the GitHub repo.
 3. For bots with a parked `_github_disabled/` folder, `mv _github_disabled/workflows/*.yml .github/workflows/` once creds land.
-4. Flip the bot's `*_LIVE` kill-switch (`BOT16_POSTING_LIVE`, `BOT18_UPLOAD_LIVE`, …) to `true`.
+4. Flip the bot's `*_LIVE` kill-switch (`BOT12_POSTING_LIVE`, `BOT14_UPLOAD_LIVE`, …) to `true`.

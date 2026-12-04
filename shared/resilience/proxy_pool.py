@@ -6,10 +6,10 @@ Sources (free, GitHub-hosted, no API key):
   - vadim287       : https://raw.githubusercontent.com/Vadim287/free-proxy/main/data/http.txt
 
 Health check: HTTPS GET to https://api.ipify.org through the proxy with a
-3s timeout. Proxies that fail `BOT14_PROXY_FAILURE_THRESHOLD` (default 3)
+3s timeout. Proxies that fail `BOT11_PROXY_FAILURE_THRESHOLD` (default 3)
 consecutive checks go `is_alive=false`; we retry them after 24h.
 
-Table: bot14_proxies.
+Table: bot11_proxies.
 """
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ def health_check(proxy_url: str) -> bool:
 
 
 def refresh(limit_check: int = 300) -> dict[str, int]:
-    """Pull fresh lists, upsert into bot14_proxies, health-check up to
+    """Pull fresh lists, upsert into bot11_proxies, health-check up to
     `limit_check` currently-alive rows. Returns {fetched, alive, dead}."""
     fetched = fetch_all_sources()
     now = datetime.now(timezone.utc)
@@ -97,7 +97,7 @@ def refresh(limit_check: int = 300) -> dict[str, int]:
         for p in fetched:
             conn.execute(
                 """
-                INSERT INTO bot14_proxies
+                INSERT INTO bot11_proxies
                     (proxy_url, proxy_type, source, country, last_checked, is_alive, failure_count)
                 VALUES (%s, %s, %s, %s, %s, true, 0)
                 ON CONFLICT (proxy_url) DO UPDATE SET
@@ -109,14 +109,14 @@ def refresh(limit_check: int = 300) -> dict[str, int]:
 
     alive = dead = 0
     rows = fetch_all(
-        "SELECT proxy_url, failure_count FROM bot14_proxies WHERE is_alive = true LIMIT %s",
+        "SELECT proxy_url, failure_count FROM bot11_proxies WHERE is_alive = true LIMIT %s",
         (limit_check,),
     )
     for row in rows:
         ok = health_check(row["proxy_url"])
         if ok:
             execute(
-                "UPDATE bot14_proxies SET failure_count=0, last_checked=NOW() WHERE proxy_url=%s",
+                "UPDATE bot11_proxies SET failure_count=0, last_checked=NOW() WHERE proxy_url=%s",
                 (row["proxy_url"],),
             )
             alive += 1
@@ -131,30 +131,30 @@ def get_proxy(country: Optional[str] = None, assigned_to: Optional[str] = None) 
     """Return a live proxy URL. Preference order: pinned-to-account > matching country > random alive."""
     if assigned_to:
         row = fetch_one(
-            "SELECT proxy_url FROM bot14_proxies WHERE is_alive=true AND assigned_to_account_id=%s LIMIT 1",
+            "SELECT proxy_url FROM bot11_proxies WHERE is_alive=true AND assigned_to_account_id=%s LIMIT 1",
             (assigned_to,),
         )
         if row:
             return row["proxy_url"]
     if country:
         row = fetch_one(
-            "SELECT proxy_url FROM bot14_proxies WHERE is_alive=true AND country=%s ORDER BY last_checked DESC LIMIT 1",
+            "SELECT proxy_url FROM bot11_proxies WHERE is_alive=true AND country=%s ORDER BY last_checked DESC LIMIT 1",
             (country,),
         )
         if row:
             return row["proxy_url"]
     row = fetch_one(
-        "SELECT proxy_url FROM bot14_proxies WHERE is_alive=true ORDER BY RANDOM() LIMIT 1"
+        "SELECT proxy_url FROM bot11_proxies WHERE is_alive=true ORDER BY RANDOM() LIMIT 1"
     )
     return row["proxy_url"] if row else None
 
 
 def on_failure(proxy_url: str) -> None:
     """Increment failure_count; mark dead past the threshold."""
-    threshold = get_int("BOT14_PROXY_FAILURE_THRESHOLD", 3)
+    threshold = get_int("BOT11_PROXY_FAILURE_THRESHOLD", 3)
     execute(
         """
-        UPDATE bot14_proxies
+        UPDATE bot11_proxies
         SET failure_count = failure_count + 1,
             last_checked = NOW(),
             is_alive = CASE WHEN failure_count + 1 >= %s THEN false ELSE is_alive END
@@ -170,7 +170,7 @@ def revive_old_dead(after_hours: int = 24) -> int:
     with tx() as conn:
         cur = conn.execute(
             """
-            UPDATE bot14_proxies
+            UPDATE bot11_proxies
             SET is_alive = true, failure_count = 0
             WHERE is_alive = false AND last_checked < %s
             RETURNING id
@@ -181,5 +181,5 @@ def revive_old_dead(after_hours: int = 24) -> int:
 
 
 def get_alive_count() -> int:
-    row = fetch_one("SELECT COUNT(*) AS n FROM bot14_proxies WHERE is_alive = true")
+    row = fetch_one("SELECT COUNT(*) AS n FROM bot11_proxies WHERE is_alive = true")
     return int(row["n"]) if row else 0

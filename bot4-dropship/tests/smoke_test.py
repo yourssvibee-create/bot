@@ -40,7 +40,7 @@ def test_require_bot_id_guard():
     from shared.config import require_bot_id, EnvIsolationError
 
     saved = os.environ.get("BOT_ID")
-    os.environ["BOT_ID"] = "bot14"
+    os.environ["BOT_ID"] = "bot11"
     try:
         with pytest.raises(EnvIsolationError):
             require_bot_id({"bot4"})

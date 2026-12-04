@@ -45,7 +45,7 @@ def test_require_bot_id_guard():
 
     # Save + swap
     saved = os.environ.get("BOT_ID")
-    os.environ["BOT_ID"] = "bot14"
+    os.environ["BOT_ID"] = "bot11"
     try:
         with pytest.raises(EnvIsolationError):
             require_bot_id({"bot5"})

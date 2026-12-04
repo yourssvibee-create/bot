@@ -1,0 +1,80 @@
+name: bot13-nightly
+
+on:
+  schedule:
+    - cron: "0 2 * * *"    # 02:00 UTC — concept research
+    - cron: "0 3 * * *"    # 03:00 UTC — render pipeline (Flux + upscale + safety + metadata)
+    - cron: "0 4 * * *"    # 04:00 UTC — batch approval cards posted to Telegram
+    - cron: "0 10 * * *"   # 10:00 UTC — upload (allows human a window to tap approve)
+    - cron: "0 11 * * *"   # 11:00 UTC — social promo
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: "orchestrator command"
+        required: true
+        default: smoke
+        type: choice
+        options: [research, render, approve_batch, upload, promote, royalties, weekly_digest, smoke]
+
+concurrency:
+  group: bot13-nightly
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      BOT_ID: bot13
+      BOT13_UPLOAD_LIVE: "false"
+      BOT13_DRY_RUN: "true"
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
+      FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.BOT13_TELEGRAM_CHAT_ID }}
+      BOT13_ADOBE_STOCK_API_KEY:         ${{ secrets.BOT13_ADOBE_STOCK_API_KEY }}
+      BOT13_ADOBE_STOCK_CONTRIBUTOR_ID:  ${{ secrets.BOT13_ADOBE_STOCK_CONTRIBUTOR_ID }}
+      BOT13_SHUTTERSTOCK_API_KEY:        ${{ secrets.BOT13_SHUTTERSTOCK_API_KEY }}
+      BOT13_SHUTTERSTOCK_CONTRIBUTOR_ID: ${{ secrets.BOT13_SHUTTERSTOCK_CONTRIBUTOR_ID }}
+      BOT13_FREEPIK_API_KEY:             ${{ secrets.BOT13_FREEPIK_API_KEY }}
+      BOT13_POND5_FTP_USER:              ${{ secrets.BOT13_POND5_FTP_USER }}
+      BOT13_POND5_FTP_PASS:              ${{ secrets.BOT13_POND5_FTP_PASS }}
+      BOT13_PINTEREST_COOKIES_JSON:      ${{ secrets.BOT13_PINTEREST_COOKIES_JSON }}
+      BOT13_BEHANCE_COOKIES_JSON:        ${{ secrets.BOT13_BEHANCE_COOKIES_JSON }}
+      BOT13_IG_COOKIES_JSON:             ${{ secrets.BOT13_IG_COOKIES_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install deps
+        working-directory: bot13-stock-photo
+        run: |
+          python -m pip install --upgrade pip
+          pip install poetry==1.8.3
+          poetry config virtualenvs.create false
+          poetry install --no-interaction --no-root
+
+      - name: smoke
+        working-directory: bot13-stock-photo
+        run: python -m src.orchestrator smoke
+
+      - name: pick command
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "cmd=${{ inputs.cmd }}" >> $GITHUB_OUTPUT
+          else
+            case "${{ github.event.schedule }}" in
+              "0 2 * * *")  echo "cmd=research"      >> $GITHUB_OUTPUT ;;
+              "0 3 * * *")  echo "cmd=render"        >> $GITHUB_OUTPUT ;;
+              "0 4 * * *")  echo "cmd=approve_batch" >> $GITHUB_OUTPUT ;;
+              "0 10 * * *") echo "cmd=upload"        >> $GITHUB_OUTPUT ;;
+              "0 11 * * *") echo "cmd=promote"       >> $GITHUB_OUTPUT ;;
+              *)            echo "cmd=smoke"         >> $GITHUB_OUTPUT ;;
+            esac
+          fi
+
+      - name: run ${{ steps.pick.outputs.cmd }}
+        working-directory: bot13-stock-photo
+        run: python -m src.orchestrator ${{ steps.pick.outputs.cmd }}

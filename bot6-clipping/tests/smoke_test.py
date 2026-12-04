@@ -1,6 +1,6 @@
 """Bot 6 foundation smoke tests. Grows with each build step.
 
-Mirrors bot14's test shape so the same `poetry run pytest tests/ -v` muscle
+Mirrors bot11's test shape so the same `poetry run pytest tests/ -v` muscle
 memory works.
 """
 from __future__ import annotations

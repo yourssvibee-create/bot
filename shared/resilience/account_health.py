@@ -1,6 +1,6 @@
 """Daily account health audit: shadowban detection, engagement drop,
 challenge-rate spike. Writes `health_score` ∈ [0.0, 1.0] back to
-bot14_accounts; <0.3 auto-pauses and fires a Telegram alert.
+bot11_accounts; <0.3 auto-pauses and fires a Telegram alert.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class HealthReport:
 
 def _score_for(account_id: str) -> HealthReport:
     row = fetch_one(
-        "SELECT id, platform, username, role FROM bot14_accounts WHERE id = %s",
+        "SELECT id, platform, username, role FROM bot11_accounts WHERE id = %s",
         (account_id,),
     )
     assert row is not None
@@ -36,7 +36,7 @@ def _score_for(account_id: str) -> HealthReport:
     posts = fetch_all(
         """
         SELECT posted_at, status, fallback_attempts
-        FROM bot14_posts
+        FROM bot11_posts
         WHERE account_id = %s AND status IN ('posted','failed')
         ORDER BY posted_at DESC
         LIMIT 14
@@ -59,7 +59,7 @@ def _score_for(account_id: str) -> HealthReport:
     # No posts in 48h on a primary account is itself a smell.
     if row["role"] == "primary":
         last = fetch_one(
-            "SELECT MAX(posted_at) AS t FROM bot14_posts WHERE account_id = %s AND status='posted'",
+            "SELECT MAX(posted_at) AS t FROM bot11_posts WHERE account_id = %s AND status='posted'",
             (account_id,),
         )
         if last and last["t"] and last["t"] < datetime.now(timezone.utc) - timedelta(hours=48):
@@ -72,18 +72,18 @@ def _score_for(account_id: str) -> HealthReport:
 
 def audit_all() -> list[HealthReport]:
     accounts = fetch_all(
-        "SELECT id FROM bot14_accounts WHERE role IN ('primary','backup') AND banned_at IS NULL"
+        "SELECT id FROM bot11_accounts WHERE role IN ('primary','backup') AND banned_at IS NULL"
     )
     reports: list[HealthReport] = []
     for a in accounts:
         rep = _score_for(a["id"])
         execute(
-            "UPDATE bot14_accounts SET health_score = %s WHERE id = %s",
+            "UPDATE bot11_accounts SET health_score = %s WHERE id = %s",
             (rep.score, rep.account_id),
         )
         if rep.score < 0.3:
             execute(
-                "UPDATE bot14_accounts SET role = 'dead' WHERE id = %s AND role != 'dead'",
+                "UPDATE bot11_accounts SET role = 'dead' WHERE id = %s AND role != 'dead'",
                 (rep.account_id,),
             )
             log.warning(

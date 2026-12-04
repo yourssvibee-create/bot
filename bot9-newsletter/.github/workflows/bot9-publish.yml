@@ -49,7 +49,7 @@ jobs:
       BOT9_MIRROR_API_KEY:   ${{ secrets.BOT9_MIRROR_API_KEY }}
       BOT9_LINKEDIN_SESSION_COOKIES: ${{ secrets.BOT9_LINKEDIN_SESSION_COOKIES }}
       BOT9_SUBSTACK_SESSION_COOKIES: ${{ secrets.BOT9_SUBSTACK_SESSION_COOKIES }}
-      BOT14_VERCEL_TOKEN:    ${{ secrets.BOT14_VERCEL_TOKEN }}
+      BOT11_VERCEL_TOKEN:    ${{ secrets.BOT11_VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
