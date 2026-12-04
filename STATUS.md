@@ -18,10 +18,12 @@
 - 🟡 bot14-gta-maps
 - 🟡 bot15-twitch-analytics
 - 🟡 bot16-music-sfx
+- 🟡 bot17-drop-service
 
 > 2026-12-03 swap: bot10-pseo, bot11-free-tools, bot12-ai-api killed from queue; replaced with bot14/19/20.
 > 2026-12-05 renumber: bots renumbered to contiguous serial. bot13→10, bot14→11, bot16→12, bot17→13, bot18→14, bot19→15, bot20→16. Historical killed codenames (old bot10-pseo / bot11-free-tools / bot12-ai-api) are gone from the live tree.
-> Final stack: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 = 16 bots + 3 sidecars.
+> Final stack: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 = 17 bots + 3 sidecars.
+> 2026-12-05 scaffold: bot17-drop-service (Video Editing + AI UGC retainers; freelancer-delivered via Upwork + Wise/Payoneer). Smoke test green (5 pass / 5 skip placeholder-gated).
 
 ## What "🟡 scaffold complete" means
 

@@ -1,0 +1,39 @@
+name: bot17-discover
+
+on:
+  schedule:
+    - cron: "0 4 * * *"      # 04:00 UTC daily
+  workflow_dispatch: {}
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot17-drop-service
+    env:
+      BOT_ID: bot17
+      BOT17_LISTING_LIVE:                 ${{ secrets.BOT17_LISTING_LIVE }}
+      BOT17_PAYOUT_LIVE:                  ${{ secrets.BOT17_PAYOUT_LIVE }}
+      BOT17_DRY_RUN:                      ${{ secrets.BOT17_DRY_RUN }}
+      BOT17_AGENCY_NAME:                  ${{ secrets.BOT17_AGENCY_NAME }}
+      BOT17_SUBDOMAIN:                    ${{ secrets.BOT17_SUBDOMAIN }}
+      BOT17_APOLLO_API_KEY:               ${{ secrets.BOT17_APOLLO_API_KEY }}
+      BOT17_YOUTUBE_API_KEY:              ${{ secrets.BOT17_YOUTUBE_API_KEY }}
+      BOT17_FIRECRAWL_API_KEY:            ${{ secrets.BOT17_FIRECRAWL_API_KEY }}
+      BOT17_TELEGRAM_CHAT_ID:             ${{ secrets.BOT17_TELEGRAM_CHAT_ID }}
+      BOT17_MONTHLY_BUDGET_USD:           ${{ secrets.BOT17_MONTHLY_BUDGET_USD }}
+      DATABASE_URL:                       ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN:                 ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID:                   ${{ secrets.TELEGRAM_CHAT_ID }}
+      GROQ_API_KEY:                       ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY:                     ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY:                 ${{ secrets.OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install poetry==1.8.3
+      - run: poetry install --no-root
+      - run: poetry run python -m src.orchestrator discover

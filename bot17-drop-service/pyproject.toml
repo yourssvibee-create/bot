@@ -1,0 +1,30 @@
+[tool.poetry]
+name = "bot17-drop-service"
+version = "0.1.0"
+description = "Ominvo Bot 17 — Drop Servicing Factory (Video Editing + AI UGC retainers; freelancer-delivered)"
+authors = ["Ominvo <ops@ominvo.com>"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.15"
+"psycopg" = {extras = ["binary"], version = "^3.2"}
+httpx = "^0.27"
+python-dotenv = "^1.0"
+pydantic = "^2.8"
+pyyaml = "^6.0"
+tenacity = "^9.0"
+beautifulsoup4 = "^4.12"
+google-api-python-client = "^2.140"
+google-auth = "^2.33"
+stripe = "^10.0"
+simhash = "^2.1"
+playwright = "^1.47"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+pytest-asyncio = "^0.24"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

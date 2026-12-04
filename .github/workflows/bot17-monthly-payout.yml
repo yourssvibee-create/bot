@@ -1,0 +1,33 @@
+name: bot17-monthly-payout
+
+on:
+  schedule:
+    - cron: "0 10 1 * *"     # 1st of month, 10:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  payout:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot17-drop-service
+    env:
+      BOT_ID: bot17
+      BOT17_LISTING_LIVE:                 ${{ secrets.BOT17_LISTING_LIVE }}
+      BOT17_PAYOUT_LIVE:                  ${{ secrets.BOT17_PAYOUT_LIVE }}
+      BOT17_DRY_RUN:                      ${{ secrets.BOT17_DRY_RUN }}
+      BOT17_WISE_API_KEY:                 ${{ secrets.BOT17_WISE_API_KEY }}
+      BOT17_WISE_PROFILE_ID:              ${{ secrets.BOT17_WISE_PROFILE_ID }}
+      BOT17_PAYONEER_API_KEY:             ${{ secrets.BOT17_PAYONEER_API_KEY }}
+      BOT17_PAYOUT_HOLD_DAYS:             "7"
+      DATABASE_URL:                       ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN:                 ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID:                   ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install poetry==1.8.3
+      - run: poetry install --no-root
+      - run: poetry run python -m src.orchestrator monthly_payout

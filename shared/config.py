@@ -28,8 +28,8 @@ _LOADED_FROM: Optional[Path] = None
 # so each bot's require_bot_id() check sees its own id at load time.
 KNOWN_BOT_IDS: set[str] = {
     "bot1", "bot2", "bot3", "bot4", "bot5", "bot6", "bot7", "bot8",
-    "bot9", "bot10", "bot11", "bot12", "bot10", "bot11", "bot12",
-    "bot13", "bot14", "bot15", "bot16", "shared",
+    "bot9", "bot10", "bot11", "bot12", "bot13", "bot14", "bot15", "bot16",
+    "bot17", "shared",
 }
 
 # Markers that indicate a repo-root directory (where a .env is FORBIDDEN).

@@ -1,0 +1,30 @@
+name: bot17-weekly-digest
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"     # Mondays 14:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot17-drop-service
+    env:
+      BOT_ID: bot17
+      BOT17_LISTING_LIVE:                 ${{ secrets.BOT17_LISTING_LIVE }}
+      BOT17_AGENCY_NAME:                  ${{ secrets.BOT17_AGENCY_NAME }}
+      BOT17_SUBDOMAIN:                    ${{ secrets.BOT17_SUBDOMAIN }}
+      DATABASE_URL:                       ${{ secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN:                 ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID:                   ${{ secrets.TELEGRAM_CHAT_ID }}
+      RESEND_API_KEY:                     ${{ secrets.RESEND_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install poetry==1.8.3
+      - run: poetry install --no-root
+      - run: poetry run python -m src.orchestrator weekly_digest
