@@ -39,7 +39,7 @@ _PLATFORM_HINTS: dict[str, str] = {
     "notion":            "Trim. Keep H1/H2 only. Callouts for key stats. ~1100w.",
     "tumblr":            "Casual, conversational. Cut ~30%. Shorter paragraphs. No corporate tone.",
     "mirror":            "Essay form. Few bullets. Cohesive narrative. ~1600w.",
-    "linkedin_articles": "Lead with a first-person observation. Operator tone. ~1200w. One rhetorical question near the top.",
+    "linkedin_articles": "Authoritative, confident declarative tone. NO first-person (no 'I', no 'we'). NO emojis. Open with the stat or case from the source, close with a professional prescription. ~1500w. Max 3 hashtags at the very end (#localseo #reviewmanagement #smallbusiness).",
     "substack":          "Newsletter-native. Keep the voice. Add a short PS at the end (no CTA, just a thought).",
 }
 

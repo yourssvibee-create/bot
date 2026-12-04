@@ -83,8 +83,11 @@ def has_substack_session() -> bool:
 
 # ─── Tunables ────────────────────────────────────────────────────────────
 def canonical_base() -> str:
-    """Canonical host used on EVERY republish. Hard-enforced in publisher.py."""
-    return get("BOT9_CANONICAL_BASE", "https://ominvo.com").rstrip("/")
+    """Canonical host used on EVERY republish. Hard-enforced in publisher.py.
+    Locked to blog.ominvo.com per voice pack v2 — the blog is the SEO master,
+    Beehiiv + 10 republishes all canonical back to it.
+    """
+    return get("BOT9_CANONICAL_BASE", "https://blog.ominvo.com").rstrip("/")
 
 
 def platform_stagger_minutes() -> int:

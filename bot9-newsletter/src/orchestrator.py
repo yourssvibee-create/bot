@@ -161,8 +161,10 @@ def dispatch(edition_id: int | None = None) -> dict:
     eid = int(row["id"])
     results: dict[str, dict] = {}
 
-    # Primary first — Beehiiv, then blog.
-    for name in ("beehiiv", "blog"):
+    # Primary first — blog, then Beehiiv.
+    # Voice pack v2: blog.ominvo.com is the canonical master, so it must
+    # publish before Beehiiv so the canonical URL exists before any republish.
+    for name in ("blog", "beehiiv"):
         pub = PRIMARY[name]
         res = pub.publish(edition=row, body_md=row["body_md"])
         results[name] = _record_republish(eid, name, res)

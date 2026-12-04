@@ -13,6 +13,10 @@ from src.config import has_linkedin_session
 class LinkedInArticlesPublisher(Publisher):
     name = "linkedin_articles"
     fmt = "md"
+    # Voice pack v2: LinkedIn Articles publishes under the Dave Fieldston
+    # persona (not the Ominvo company page). The Playwright flow must use
+    # the Dave Fieldston session cookies, not any Ominvo-page admin cookies.
+    author_persona = "dave_fieldston"
 
     def is_configured(self) -> bool:
         return has_linkedin_session()
