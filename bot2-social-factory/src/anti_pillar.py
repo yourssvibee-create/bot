@@ -31,7 +31,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterable, Literal
 
-Mode = Literal["omin_vo", "shop"]
+Mode = Literal["omin_vo", "shop", "affiliate"]
 
 # Mirror Bot 1's alternatives list so Quora credibility stays in sync.
 NON_OMINVO_ALTERNATIVES: tuple[str, ...] = (
@@ -118,6 +118,59 @@ _EMOJI_RE = re.compile(
 
 _WHAT_DO_YOU_THINK_RE = re.compile(
     r"what\s+do\s+you\s+think\??\s*$",
+    re.IGNORECASE,
+)
+
+
+# ─── affiliate_mode rules (Bot 8 cold DMs) ───────────────────────────────
+# Layered on top of the shared rules. See voice pack "Anti-pillars (never do)".
+
+_AFFILIATE_FAKE_URGENCY_RE = re.compile(
+    r"\b(?:"
+    r"program\s+(?:is\s+)?closing\s+(?:soon|tomorrow|this\s+week)"
+    r"|limited\s+(?:spots?|slots?)\s+(?:left|remaining)"
+    r"|only\s+\d+\s+spots?\s+(?:left|open)"
+    r"|offer\s+expires\s+(?:today|soon|in\s+\d)"
+    r"|last\s+chance\s+to\s+join"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_AFFILIATE_FAKE_EXCLUSIVITY_RE = re.compile(
+    r"\b(?:"
+    r"hand[- ]picked\s+you\s+from\s+(?:thousands|hundreds)"
+    r"|personally\s+selected\s+you"
+    r"|only\s+(?:inviting|offering\s+this\s+to)\s+a\s+(?:few|handful|select)"
+    r"|exclusive\s+invitation\s+(?:just\s+)?for\s+you"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# "my friend", "I know someone who", and other faux-warmth openers.
+_AFFILIATE_FAUX_FRIENDSHIP_RE = re.compile(
+    r"\b(?:"
+    r"hey\s+my\s+friend"
+    r"|dear\s+friend"
+    r"|I\s+know\s+someone\s+who\s+(?:needs|loves|would\s+love)"
+    r"|I'?m\s+a\s+(?:huge|big)\s+fan"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Dave Fieldston / disposable-persona references. Bot 8 speaks as
+# "the Ominvo team" directly — no persona layer.
+_AFFILIATE_PERSONA_RE = re.compile(
+    r"\b(?:Dave\s+Fieldston|from\s+Dave\s+at\s+Ominvo|Dave\s+from\s+Ominvo)\b",
+    re.IGNORECASE,
+)
+
+# Cash-upfront-for-signup framing (ToS violation on most platforms).
+_AFFILIATE_CASH_UPFRONT_RE = re.compile(
+    r"\b(?:"
+    r"\$\d+\s+(?:just\s+)?for\s+signing\s+up"
+    r"|pay\s+you\s+\$\d+\s+(?:to|if\s+you)\s+(?:sign|join)"
+    r"|cash\s+bonus\s+(?:for|on)\s+signup"
+    r")\b",
     re.IGNORECASE,
 )
 
@@ -319,16 +372,46 @@ def _check_copyright_character(text: str) -> list[AntiPillarFinding]:
     return [AntiPillarFinding("copyright_character", "likely IP violation", m.group(0)[:80])] if m else []
 
 
+# ─── affiliate_mode per-rule checks ──────────────────────────────────────
+
+def _check_affiliate_fake_urgency(text: str) -> list[AntiPillarFinding]:
+    m = _AFFILIATE_FAKE_URGENCY_RE.search(text)
+    return [AntiPillarFinding("affiliate_fake_urgency", "manufactured scarcity in a cold DM", m.group(0)[:80])] if m else []
+
+
+def _check_affiliate_fake_exclusivity(text: str) -> list[AntiPillarFinding]:
+    m = _AFFILIATE_FAKE_EXCLUSIVITY_RE.search(text)
+    return [AntiPillarFinding("affiliate_fake_exclusivity", "fake 'hand-picked' framing", m.group(0)[:80])] if m else []
+
+
+def _check_affiliate_faux_friendship(text: str) -> list[AntiPillarFinding]:
+    m = _AFFILIATE_FAUX_FRIENDSHIP_RE.search(text)
+    return [AntiPillarFinding("affiliate_faux_friendship", "fake warmth with a stranger", m.group(0)[:80])] if m else []
+
+
+def _check_affiliate_persona(text: str) -> list[AntiPillarFinding]:
+    m = _AFFILIATE_PERSONA_RE.search(text)
+    return [AntiPillarFinding("affiliate_persona", "Bot 8 speaks as 'Ominvo team', not a named persona", m.group(0)[:80])] if m else []
+
+
+def _check_affiliate_cash_upfront(text: str) -> list[AntiPillarFinding]:
+    m = _AFFILIATE_CASH_UPFRONT_RE.search(text)
+    return [AntiPillarFinding("affiliate_cash_upfront", "cash-for-signup violates platform ToS", m.group(0)[:80])] if m else []
+
+
 # ─── Public API ──────────────────────────────────────────────────────────
 
 def check(text: str, *, platform: str = "", mode: Mode = "omin_vo") -> list[AntiPillarFinding]:
     """Run every rule for the chosen mode; return the list of findings.
 
-    mode="omin_vo" — default; enforces the Ominvo brand voice pack.
-    mode="shop"    — for Bot 4's @shopominvo content; different rule set.
+    mode="omin_vo"   — default; enforces the Ominvo brand voice pack.
+    mode="shop"      — for Bot 4's @shopominvo content; different rule set.
+    mode="affiliate" — for Bot 8 cold DMs; adds the outreach-specific
+                       anti-pillars (fake urgency/exclusivity/persona,
+                       cash-for-signup) on top of the brand rules.
     """
     findings: list[AntiPillarFinding] = []
-    # Rules shared by both modes.
+    # Rules shared by every mode.
     findings += _check_us_english(text)
     findings += _check_hype_opening(text)
     findings += _check_fake_vulnerability(text)
@@ -348,6 +431,16 @@ def check(text: str, *, platform: str = "", mode: Mode = "omin_vo") -> list[Anti
         findings += _check_fake_count(text)
         findings += _check_medical_claims(text)
         findings += _check_copyright_character(text)
+    elif mode == "affiliate":
+        # Cold DMs from Bot 8. Ominvo brand voice applies (we-not-I, banned
+        # claims), plus the outreach-specific anti-pillars below.
+        findings += _check_we_not_i(text)
+        findings += _check_banned_claims(text)
+        findings += _check_affiliate_fake_urgency(text)
+        findings += _check_affiliate_fake_exclusivity(text)
+        findings += _check_affiliate_faux_friendship(text)
+        findings += _check_affiliate_persona(text)
+        findings += _check_affiliate_cash_upfront(text)
     return findings
 
 
