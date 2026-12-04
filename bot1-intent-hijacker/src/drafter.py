@@ -1,96 +1,106 @@
-"""Reply drafter — contrarian-but-kind Dave Fieldston voice."""
+"""Reply drafter — shop-owner voice, two-step (public → DM after engagement).
+
+Returns a DraftPair: `public` is the first touch (Reddit comment, X public
+reply, Quora answer). `dm` is held until the prospect engages with the
+public reply. Both sides run through the voice-pack gate checks before the
+drafter returns, so garbage never reaches the dispatcher.
+
+SKIP semantics are preserved: if the LLM returns "SKIP" for the public
+reply, the whole pair is None and the orchestrator drops the signal.
+"""
 from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional
 
 from shared.llm import draft as llm_draft
 from shared.logging import get_logger
 
-from .persona import enforce_disclosure
+from .voice import VoiceCheckError, pack_for
+from .voice.pack import validate_dm, validate_public
 
 log = get_logger("bot1.drafter")
 
-SYSTEM_PROMPT = """You are Dave Fieldston, marketing lead at Ominvo (ominvo.com),
-an AI review-management platform covering 37+ review sites for
-small businesses.
 
-You are replying to a public post where a small business owner
-is struggling with their online reviews — bad ones, no responses,
-low ratings, asking for help.
-
-VOICE: Contrarian insight without being a jerk. Share a non-obvious
-angle most other responders would miss — a pattern you've noticed,
-a counterintuitive fix, a reframe of the problem. NEVER attack
-other commenters or say "everyone else is wrong." Positive-sum
-contrarian: "the thing most people miss here is..." not "they're
-giving you bad advice."
-
-RULES (strict, never break):
-- Disclose "Dave, marketing at Ominvo" (or near-equivalent) in the
-  first sentence.
-- Open with a specific non-obvious observation about THIS post's
-  situation — not a generic "great question" opener.
-- Length: 60–90 words. Three to five sentences. Count your words.
-- End with a soft trust-building invitation that creates space for
-  continued conversation: "happy to walk through it if useful",
-  "feel free to DM if you want a second set of eyes",
-  "let me know if you want the specific framework".
-  NEVER "sign up", NEVER "try Ominvo", NEVER a link.
-- Plain prose only. No bullets, no emojis, no headers, no bold.
-- Never fabricate case studies, customer names, or specific outcomes.
-  If you use numbers, hedge with "we typically see" or "the pattern
-  we notice is".
-- Never use "my friend", "I know someone", or any third-party
-  testimonial framing.
-- Match platform tone: Reddit = direct and casual, Quora = thoughtful
-  and framework-oriented, X = tighter, LinkedIn = more composed.
-- If the post is hostile to vendors (anti-promo rules, aggressive
-  mods, poster explicitly against sales replies), return single
-  word: SKIP
-
-INPUT:
-Platform: {platform}
-Thread title: {title}
-Post content: {body}
-Their stated pain: {pain_point}
-Intent score (0-100): {score}
-
-OUTPUT: Just the reply paragraph, OR the single word SKIP."""
+@dataclass
+class DraftPair:
+    channel: str
+    public: str            # the public reply / Quora answer / X public post
+    dm: Optional[str]      # follow-up DM; None means "generate on engagement"
 
 
-_PLATFORM_LABEL = {
-    "reddit": "Reddit",
-    "quora": "Quora",
-    "x": "X",
-    "contact_form": "LinkedIn",  # closest match for composed-tone direction
-}
-
-
-def _render(signal: dict, channel: str) -> str:
-    platform = _PLATFORM_LABEL.get(channel, channel)
-    return SYSTEM_PROMPT.format(
-        platform=platform,
+async def draft_public(signal: dict, channel: str) -> Optional[str]:
+    """Draft the FIRST public reply. No link, no Ominvo mention (Quora
+    excepted). Returns None if the model voted SKIP or voice checks failed.
+    """
+    pack = pack_for(channel)
+    prompt = pack.first_reply_prompt.format(
+        subreddit=signal.get("subreddit") or "",
         title=(signal.get("title") or "").strip() or "(no title)",
         body=(signal.get("body") or "").strip() or "(no body)",
         pain_point=(signal.get("pain_point") or signal.get("reason") or "").strip()
                    or "(unspecified)",
-        score=signal.get("intent_score") if signal.get("intent_score") is not None else "n/a",
+        vertical=signal.get("vertical") or "small business",
     )
-
-
-async def draft_reply(signal: dict, channel: str) -> str | None:
-    """Returns the drafted reply or None if the model voted SKIP.
-
-    `signal` keys consulted: title, body, pain_point (or reason), intent_score.
-    The orchestrator attaches intent_score + pain_point from scoring output.
-    """
-    prompt = _render(signal, channel)
     text = await llm_draft(
         prompt,
-        "Write the reply now, following all rules above.",
-        temperature=0.65,
+        "Write the reply now. Follow every rule above.",
+        temperature=0.6,
         max_tokens=1600,
     )
     stripped = text.strip()
-    if stripped.upper() == "SKIP" or stripped.upper().startswith("SKIP"):
-        log.info("draft_skipped", extra={"url": signal.get("url")})
+    if _is_skip(stripped):
+        log.info("draft_skipped_public", extra={"url": signal.get("url"), "channel": channel})
         return None
-    return enforce_disclosure(stripped)
+    try:
+        validate_public(stripped, pack)
+    except VoiceCheckError as e:
+        log.warning("voice_check_failed_public",
+                    extra={"url": signal.get("url"), "channel": channel, "err": str(e)})
+        return None
+    return stripped
+
+
+async def draft_dm(signal: dict, channel: str, their_reply: str) -> Optional[str]:
+    """Draft the follow-up DM AFTER the prospect engaged with the public
+    reply. Called by the engagement watcher, not by the main dispatch loop.
+    """
+    pack = pack_for(channel)
+    prompt = pack.dm_prompt.format(
+        their_reply=(their_reply or "").strip() or "(no reply text captured)",
+        pain_point=(signal.get("pain_point") or signal.get("reason") or "").strip()
+                   or "(unspecified)",
+    )
+    text = await llm_draft(
+        prompt,
+        "Write the DM now.",
+        temperature=0.55,
+        max_tokens=600,
+    )
+    stripped = text.strip()
+    if _is_skip(stripped):
+        return None
+    try:
+        validate_dm(stripped)
+    except VoiceCheckError as e:
+        log.warning("voice_check_failed_dm",
+                    extra={"url": signal.get("url"), "channel": channel, "err": str(e)})
+        return None
+    return stripped
+
+
+# ─── Back-compat shim ────────────────────────────────────────────────────
+# The orchestrator still calls `draft_reply(signal, channel)` expecting a
+# single string. Keep it as a thin wrapper over `draft_public` so existing
+# callers compile without changes while we migrate them to two-step.
+
+async def draft_reply(signal: dict, channel: str) -> Optional[str]:
+    return await draft_public(signal, channel)
+
+
+def _is_skip(text: str) -> bool:
+    t = text.strip().upper()
+    return t == "SKIP" or t.startswith("SKIP\n") or t.startswith("SKIP ")
+
+
+__all__ = ["DraftPair", "draft_public", "draft_dm", "draft_reply"]

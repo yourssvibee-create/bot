@@ -10,7 +10,7 @@ from playwright.async_api import Page
 from shared.logging import get_logger
 from shared.playwright_base import launch_context
 
-from ..config import reddit_enabled, settings
+from ..config import reddit_enabled, settings, social_live
 from .base import polite, record, screenshot_fail
 
 log = get_logger("bot1.dispatch.social")
@@ -128,6 +128,11 @@ async def _x_post(page: Page, url: str, body: str) -> dict:
 # ------------------------------ Entry -----------------------------
 
 async def post(channel: str, url: str, body: str) -> dict:
+    if not social_live():
+        record("dispatch", target=url, channel=channel,
+               status="skip", detail={"reason": "social_live_off"})
+        return {"status": "skip", "detail": {"reason": "social_live_off"}}
+
     if channel == "reddit":
         return _reddit_post(url, body)
 

@@ -44,6 +44,17 @@ def reddit_enabled() -> bool:
     return not (is_placeholder(cid) or is_placeholder(sec))
 
 
+def social_live() -> bool:
+    """Master gate for public Reddit / Quora / X posting.
+
+    Default False. Flip only after the §prelaunch gates are met:
+      * 5 Reddit accounts ≥90 days aged, ≥500 karma each
+      * 3 Quora accounts with topic subscriptions + 2 authority answers
+      * 2 X accounts seeded with 10+ non-promotional tweets
+    """
+    return get_bool("BOT1_SOCIAL_LIVE", False)
+
+
 _NITTER_FALLBACK = [
     "https://nitter.privacydev.net",
     "https://nitter.poast.org",
@@ -67,6 +78,7 @@ __all__ = [
     "Bot1Settings",
     "settings",
     "reddit_enabled",
+    "social_live",
     "nitter_instances",
     "is_placeholder",
     "get",
