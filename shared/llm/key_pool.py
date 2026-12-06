@@ -6,19 +6,25 @@ the rest of the pool keeps serving traffic. When every key in a provider
 is cooling, the pool reports `enabled=False` and the router moves to the
 next provider.
 
-Env conventions — all of these are discovered for one logical slot:
+Env conventions — each provider is discovered under TWO prefixes:
 
-    GEMINI_API_KEY            (the legacy single-key name — still works)
-    GEMINI_API_KEY_1          (optional alias for key #1)
-    GEMINI_API_KEY_2 … _N     (any trailing integer suffix)
+    (preferred, shared-pool) LLM_POOL_GEMINI_1, LLM_POOL_GEMINI_2, ... _N
+    (legacy per-bot)         GEMINI_API_KEY, GEMINI_API_KEY_1 ... _N
 
-Supported providers (env prefix shown):
+Both are scanned; the union (dedup by value) is the pool.
 
-    groq       -> GROQ_API_KEY
-    gemini     -> GEMINI_API_KEY
-    nvidia     -> NVIDIA_API_KEY
-    openrouter -> OPENROUTER_API_KEY
-    grok       -> GROK_API_KEY   (xAI; https://api.x.ai/v1)
+Supported providers:
+
+    groq        -> LLM_POOL_GROQ_* / GROQ_API_KEY
+    gemini      -> LLM_POOL_GEMINI_* / GEMINI_API_KEY
+    nvidia      -> LLM_POOL_NVIDIA_* / NVIDIA_API_KEY
+    openrouter  -> LLM_POOL_OPENROUTER_* / OPENROUTER_API_KEY
+    grok        -> LLM_POOL_GROK_* / GROK_API_KEY   (xAI; https://api.x.ai/v1)
+    cloudflare  -> LLM_POOL_CLOUDFLARE_* (Workers AI)
+    cohere      -> LLM_POOL_COHERE_*
+    huggingface -> LLM_POOL_HUGGINGFACE_*
+    zai         -> LLM_POOL_ZAI_*  (GLM Flash)
+    siliconflow -> LLM_POOL_SILICONFLOW_*
 
 No hard cap on pool size — add as many as you have. The pool state lives
 in-process; a worker restart loses cooldown memory, which is fine because
@@ -47,12 +53,19 @@ KEY_COOLDOWN_SEC = int(os.environ.get("LLM_KEY_COOLDOWN_SEC", "90"))
 KEY_DEAD_COOLDOWN_SEC = int(os.environ.get("LLM_KEY_DEAD_COOLDOWN_SEC", "3600"))
 
 # Env prefix per provider slug.
-PREFIXES: dict[str, str] = {
-    "groq":       "GROQ_API_KEY",
-    "gemini":     "GEMINI_API_KEY",
-    "nvidia":     "NVIDIA_API_KEY",
-    "openrouter": "OPENROUTER_API_KEY",
-    "grok":       "GROK_API_KEY",
+# First prefix in the tuple is preferred (shared pool); extras are legacy
+# per-bot names scanned for backward-compat during migration.
+PREFIXES: dict[str, tuple[str, ...]] = {
+    "groq":        ("LLM_POOL_GROQ", "GROQ_API_KEY"),
+    "gemini":      ("LLM_POOL_GEMINI", "GEMINI_API_KEY"),
+    "nvidia":      ("LLM_POOL_NVIDIA", "NVIDIA_API_KEY"),
+    "openrouter":  ("LLM_POOL_OPENROUTER", "OPENROUTER_API_KEY"),
+    "grok":        ("LLM_POOL_GROK", "GROK_API_KEY"),
+    "cloudflare":  ("LLM_POOL_CLOUDFLARE", "CLOUDFLARE_AI_TOKEN", "CF_WORKERS_AI_TOKEN"),
+    "cohere":      ("LLM_POOL_COHERE", "COHERE_API_KEY"),
+    "huggingface": ("LLM_POOL_HUGGINGFACE", "HUGGINGFACE_API_KEY", "HUGGINGFACE_API_TOKEN", "HF_TOKEN"),
+    "zai":         ("LLM_POOL_ZAI", "ZAI_API_KEY", "GLM_API_KEY"),
+    "siliconflow": ("LLM_POOL_SILICONFLOW", "SILICONFLOW_API_KEY"),
 }
 
 
@@ -119,15 +132,22 @@ def _discover_env_keys(prefix: str) -> list[tuple[str, str]]:
 
 
 def _get_pool(provider: str) -> _Pool:
-    prefix = PREFIXES.get(provider)
-    if prefix is None:
+    prefixes = PREFIXES.get(provider)
+    if prefixes is None:
         raise KeyError(f"unknown provider for key pool: {provider}")
     now = time.time()
     with _POOLS_LOCK:
         pool = _POOLS.get(provider)
         last = _last_scan_at.get(provider, 0.0)
         if pool is None or (now - last) > _RESCAN_INTERVAL_SEC:
-            discovered = _discover_env_keys(prefix)
+            discovered: list[tuple[str, str]] = []
+            seen_vals: set[str] = set()
+            for prefix in prefixes:
+                for env_name, val in _discover_env_keys(prefix):
+                    if val in seen_vals:
+                        continue
+                    seen_vals.add(val)
+                    discovered.append((env_name, val))
             if pool is None:
                 pool = _Pool(provider=provider)
                 _POOLS[provider] = pool
