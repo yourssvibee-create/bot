@@ -1,0 +1,73 @@
+name: llm-analyzer-nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *"      # 03:00 UTC daily
+  workflow_dispatch:
+
+concurrency:
+  group: llm-analyzer-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: write  # for committing the generated report
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL:       ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL:       ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY:  ${{ secrets.SUPABASE_ANON_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+      # Per-bot soft caps so the analyzer's "cap-up / cap-down" column
+      # compares against the live value. Keep in sync with per-bot .env.
+      BOT1_LLM_SOFT_CAP:  "1500"
+      BOT2_LLM_SOFT_CAP:  "5000"
+      BOT3_LLM_SOFT_CAP:  "1000"
+      BOT4_LLM_SOFT_CAP:  "1500"
+      BOT5_LLM_SOFT_CAP:  "3000"
+      BOT6_LLM_SOFT_CAP:  "3500"
+      BOT7_LLM_SOFT_CAP:  "500"
+      BOT8_LLM_SOFT_CAP:  "1500"
+      BOT9_LLM_SOFT_CAP:  "1000"
+      BOT10_LLM_SOFT_CAP: "1500"
+      BOT11_LLM_SOFT_CAP: "1500"
+      BOT12_LLM_SOFT_CAP: "1500"
+      BOT13_LLM_SOFT_CAP: "1500"
+      BOT14_LLM_SOFT_CAP: "1500"
+      BOT15_LLM_SOFT_CAP: "1500"
+      BOT16_LLM_SOFT_CAP: "1500"
+      BOT17_LLM_SOFT_CAP: "1500"
+      LOG_LEVEL:          INFO
+      BOT_ID:             shared       # analyzer isn't tied to one bot
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install psycopg[binary] python-dotenv httpx tenacity pydantic
+
+      - name: Run analyzer
+        run: python scripts/llm_analyzer_nightly.py
+
+      - name: Commit report
+        run: |
+          set -e
+          if [ -z "$(git status --porcelain reports/)" ]; then
+            echo "no report changes to commit"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/
+          git commit -m "chore(llm-pool): nightly tuning report $(date -u +%Y-%m-%d)"
+          git push
