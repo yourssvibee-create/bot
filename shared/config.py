@@ -128,7 +128,24 @@ def load_env(start: Optional[Path] = None, *, override: bool = False) -> Optiona
 
 
 def get(name: str, default: Optional[str] = None, *, required: bool = False) -> Optional[str]:
-    load_env()
+    # Pool-scope entry points (scripts/llm_analyzer_nightly.py,
+    # scripts/llm_smoke.py) pre-load /.env.pool and set BOT_ID=shared. In that
+    # case, requested keys already live in os.environ — don't trip the bot-
+    # folder isolation guard for a key that's already resolved.
+    if name in os.environ:
+        val = os.environ[name]
+        if required and val == "":
+            raise RuntimeError(f"Missing required env var: {name}")
+        return val
+    try:
+        load_env()
+    except EnvIsolationError:
+        # Pool-scope callers (scripts/, analyzer, smoke) run outside a bot
+        # folder and only need default model-name fallbacks — do not force
+        # a bot-env to exist just to read a missing optional key.
+        if required:
+            raise
+        return default
     val = os.environ.get(name, default)
     if required and (val is None or val == ""):
         raise RuntimeError(f"Missing required env var: {name}")

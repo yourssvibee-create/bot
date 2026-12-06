@@ -23,9 +23,9 @@ class OpenRouterProvider(Provider):
     def model_for(self, role: str) -> str:
         if role == "draft":
             return get("OPENROUTER_MODEL_DRAFT",
-                      "anthropic/claude-haiku-5.5")  # type: ignore[return-value]
+                      "baidu/ernie-5.5-flash-preview:free")  # type: ignore[return-value]
         return get("OPENROUTER_MODEL_SCORE",
-                  "anthropic/claude-haiku-5.5")  # type: ignore[return-value]
+                  "baidu/ernie-5.5-flash-preview:free")  # type: ignore[return-value]
 
     def _headers(self) -> dict[str, str]:
         return {

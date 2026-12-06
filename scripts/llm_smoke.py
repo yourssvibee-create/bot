@@ -57,7 +57,7 @@ async def _ping_one(name: str, cls) -> dict:
     try:
         text = await prov.draft("You are a terse echo bot.",
                                 "Reply with the single word OK.",
-                                temperature=0.0, max_tokens=8)
+                                temperature=0.0, max_tokens=128)
         ms = int((time.perf_counter() - t0) * 1000)
         return {"provider": name, "status": "OK", "latency_ms": ms,
                 "sample": (text or "")[:40]}

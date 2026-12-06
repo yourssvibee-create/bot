@@ -16,9 +16,9 @@ T = TypeVar("T", bound=BaseModel)
 
 class HuggingFaceProvider(Provider):
     name = "huggingface"
-    # HF supports OpenAI-compatible /v1/chat/completions on inference endpoints
-    # for many featured models.
-    base_url = "https://api-inference.huggingface.co/v1"
+    # HF Inference Routers expose OpenAI-compatible /v1/chat/completions.
+    # (api-inference.huggingface.co is deprecated; router.huggingface.co is live.)
+    base_url = "https://router.huggingface.co/v1"
 
     def enabled(self) -> bool:
         return key_pool.enabled("huggingface")

@@ -80,3 +80,41 @@ Apply once per environment:
 ```sql
 -- shared/sql/004_llm_pool.sql
 ```
+
+Already applied to the `unit1-outreach` project on 2026-12-06.
+
+## GitHub Actions mirror
+
+Workflows today still pass legacy `GROQ_API_KEY` / `GEMINI_API_KEY` secrets.
+Those keep working — `key_pool` reads legacy prefixes as a fallback.
+
+When you're ready to consolidate:
+
+1. In GitHub → Settings → Secrets, add 21 repo secrets with the exact names
+   `scripts/gha_pool_env_block.py` prints (`LLM_POOL_GEMINI_1 …
+   LLM_POOL_ZAI_1`). Values are whatever is in your `/.env.pool`.
+2. Also add `CLOUDFLARE_ACCOUNT_ID` (value: `4a5077dff5f5d086dea75f3b00397d08`).
+3. Paste the generated env-block under every bot workflow's `env:` key, or
+   factor it out into a reusable workflow.
+4. Once the pool secrets are set, you can delete the legacy `GROQ_API_KEY`
+   et al secrets and the corresponding `env:` lines in each workflow. The
+   router keeps running the same code; keys just come from the new names.
+
+## Live-ping results (2026-12-06)
+
+7/9 providers responded OK on first live ping from `/.env.pool`:
+
+| provider    | status | notes |
+|-------------|--------|-------|
+| gemini      | OK     | gemini-3.5-flash-lite |
+| groq        | OK     | openai/gpt-oss-120b (needs ≥32 max_tokens for reasoning) |
+| cloudflare  | OK     | @cf/meta/llama-3.1-8b-instruct |
+| openrouter  | OK     | baidu/ernie-5.5-flash-preview:free |
+| cohere      | OK     | command-r-08-2024 |
+| nvidia      | OK     | minimaxai/minimax-m3.1-flash |
+| zai         | OK     | glm-4.5-flash |
+| huggingface | FAIL   | 402: HF Inference Providers require PRO sub or prepaid credits |
+| siliconflow | FAIL   | 402: account balance insufficient |
+| grok        | SKIP   | no keys yet |
+
+HF and SiliconFlow need account top-up outside of code.

@@ -54,8 +54,8 @@ class GeminiProvider(Provider):
 
     def model_for(self, role: str) -> str:
         if role == "draft":
-            return get("GEMINI_MODEL_DRAFT", "gemini-2.5-flash")  # type: ignore[return-value]
-        return get("GEMINI_MODEL_SCORE", "gemini-2.5-flash")  # type: ignore[return-value]
+            return get("GEMINI_MODEL_DRAFT", "gemini-3.5-flash-lite")  # type: ignore[return-value]
+        return get("GEMINI_MODEL_SCORE", "gemini-3.5-flash-lite")  # type: ignore[return-value]
 
     async def draft(self, system: str, user: str, *,
                     temperature: float = 0.7, max_tokens: int = 1600) -> str:

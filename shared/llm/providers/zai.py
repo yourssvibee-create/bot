@@ -23,8 +23,8 @@ class ZaiProvider(Provider):
 
     def model_for(self, role: str) -> str:
         if role == "draft":
-            return get("ZAI_MODEL_DRAFT", "glm-4-flash") or "glm-4-flash"
-        return get("ZAI_MODEL_SCORE", "glm-4-flash") or "glm-4-flash"
+            return get("ZAI_MODEL_DRAFT", "glm-4.5-flash") or "glm-4.5-flash"
+        return get("ZAI_MODEL_SCORE", "glm-4.5-flash") or "glm-4.5-flash"
 
     async def _call(self, system: str, user: str, role: str,
                     temperature: float, max_tokens: int, json_mode: bool) -> str:

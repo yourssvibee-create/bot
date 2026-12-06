@@ -9,10 +9,11 @@ from __future__ import annotations
 import json
 from typing import Any, Type, TypeVar
 
+import os
+
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from ...config import get
 from .. import key_pool
 from ..base import Provider, ProviderError
 
@@ -28,15 +29,17 @@ class CloudflareProvider(Provider):
         return bool(self._account_id())
 
     def _account_id(self) -> str:
-        return (get("CLOUDFLARE_ACCOUNT_ID", "")
-                or get("CF_ACCOUNT_ID", "")
-                or get("BOT17_CF_ACCOUNT_ID", "")
+        # Pool-scope IDs come from env directly (not shared.config), so the
+        # provider works from any CWD including non-bot scripts.
+        return (os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+                or os.environ.get("CF_ACCOUNT_ID", "")
+                or os.environ.get("BOT17_CF_ACCOUNT_ID", "")
                 or "4a5077dff5f5d086dea75f3b00397d08")  # fallback from migration
 
     def model_for(self, role: str) -> str:
         if role == "draft":
-            return get("CLOUDFLARE_MODEL_DRAFT", "@cf/meta/llama-3.1-8b-instruct") or "@cf/meta/llama-3.1-8b-instruct"
-        return get("CLOUDFLARE_MODEL_SCORE", "@cf/meta/llama-3.1-8b-instruct") or "@cf/meta/llama-3.1-8b-instruct"
+            return os.environ.get("CLOUDFLARE_MODEL_DRAFT") or "@cf/meta/llama-3.1-8b-instruct"
+        return os.environ.get("CLOUDFLARE_MODEL_SCORE") or "@cf/meta/llama-3.1-8b-instruct"
 
     async def _run(self, model: str, messages: list[dict], max_tokens: int,
                    temperature: float) -> str:
