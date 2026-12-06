@@ -15,7 +15,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from shared.llm.router import score_json
+from shared.llm import score_json
 
 
 class ScoreResult(BaseModel):

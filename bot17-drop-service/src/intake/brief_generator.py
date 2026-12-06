@@ -10,7 +10,7 @@ import asyncio
 from typing import Any
 
 from shared.db import execute, fetch_one
-from shared.llm.router import draft
+from shared.llm import draft
 
 SYSTEM = (
     "You write a short, concrete production brief for a freelance video "

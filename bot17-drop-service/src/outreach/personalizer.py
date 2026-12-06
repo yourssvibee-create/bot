@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from shared.llm.router import draft
+from shared.llm import draft
 
 SYSTEM = (
     "You write ONE sentence that references a SPECIFIC thing from the "

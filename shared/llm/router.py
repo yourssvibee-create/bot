@@ -20,11 +20,16 @@ from ..config import current_bot_id_or_none, get
 from ..logging import get_logger
 from . import key_pool
 from .base import Provider, ProviderError
+from .providers.cloudflare import CloudflareProvider
+from .providers.cohere import CohereProvider
 from .providers.gemini import GeminiProvider
 from .providers.grok import GrokProvider
 from .providers.groq import GroqProvider
+from .providers.huggingface import HuggingFaceProvider
 from .providers.nvidia import NvidiaProvider
 from .providers.openrouter import OpenRouterProvider
+from .providers.siliconflow import SiliconFlowProvider
+from .providers.zai import ZaiProvider
 
 T = TypeVar("T", bound=BaseModel)
 log = get_logger("llm.router")
@@ -35,6 +40,11 @@ PROVIDER_REGISTRY: dict[str, type[Provider]] = {
     "nvidia": NvidiaProvider,
     "openrouter": OpenRouterProvider,
     "grok": GrokProvider,
+    "cloudflare": CloudflareProvider,
+    "cohere": CohereProvider,
+    "huggingface": HuggingFaceProvider,
+    "zai": ZaiProvider,
+    "siliconflow": SiliconFlowProvider,
 }
 
 
@@ -114,6 +124,12 @@ async def _call(role: str, func_name: str, *args,
                                 "seed": seed, "key_retry": retry,
                                 "pool_active": key_pool.active_count(p.name),
                                 "pool_total": max_keys})
+                # Phase-4: feed the shared pool telemetry so the nightly
+                # analyzer sees calls made via the legacy draft/score_json
+                # entry points too. Best-effort — never breaks the call.
+                _record_pool_telemetry(bot_id=bot_id, task=role, provider=p.name,
+                                       prompt=_first_prompt(args), latency_ms=latency_ms,
+                                       success=True, error=None)
                 return result, p.name
             except ProviderError as e:
                 latency_ms = int((time.perf_counter() - t0) * 1000)
@@ -137,7 +153,50 @@ async def _call(role: str, func_name: str, *args,
                 break   # unexpected — move on to next provider
         _ = moved_on  # silence linter; retained for log clarity
 
+    # Record the final failure for telemetry.
+    _record_pool_telemetry(bot_id=bot_id, task=role, provider="exhausted",
+                           prompt=_first_prompt(args), latency_ms=0,
+                           success=False, error="all providers exhausted")
     raise LLMExhaustedError(attempts)
+
+
+def _first_prompt(args: tuple) -> str:
+    """Pick the user-prompt string out of (system, user, ...) for hashing."""
+    if len(args) >= 2 and isinstance(args[1], str):
+        return args[1]
+    if args and isinstance(args[0], str):
+        return args[0]
+    return ""
+
+
+def _record_pool_telemetry(*, bot_id: str, task: str, provider: str,
+                           prompt: str, latency_ms: int, success: bool,
+                           error: str | None) -> None:
+    """Best-effort: increment in-memory counter + write llm_usage row."""
+    try:
+        from . import pool_state, pool_db
+        if success:
+            pool_state.increment_calls(bot_id)
+        pool_db.log_usage(bot_id=bot_id, task=task, provider=provider, key_idx=0,
+                          prompt=prompt, latency_ms=latency_ms,
+                          input_tokens=None, output_tokens=None,
+                          success=success, error=error)
+    except Exception:
+        # Telemetry must never break a live LLM call.
+        pass
+
+
+def chat(system: str, user: str, *, model: str | None = None,
+         max_tokens: int = 800, temperature: float = 0.7) -> str:
+    """Sync one-shot completion via the pool. Returns raw text.
+
+    Convenience wrapper for bots that aren't async-first. `model` is accepted
+    but currently ignored — each provider uses its configured *_MODEL_DRAFT.
+    """
+    import asyncio
+    _ = model  # reserved; model selection is per-provider today
+    return asyncio.run(draft(system, user, temperature=temperature,
+                             max_tokens=max_tokens))
 
 
 async def draft(system: str, user: str, *, temperature: float = 0.7,
