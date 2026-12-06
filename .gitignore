@@ -151,6 +151,9 @@ activemq-data/
 
 # Environments
 .env
+.env.pool
+.env.bak.*
+**/.env.bak.pre-pool-migration
 .envrc
 .venv
 env/
