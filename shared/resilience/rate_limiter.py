@@ -23,7 +23,12 @@ class Limit:
 LIMITS: dict[str, Limit] = {
     "linkedin":  Limit(posts_per_day=3,  engagements_per_day=5),
     "reddit":    Limit(posts_per_day=10, engagements_per_day=20),
-    "pinterest": Limit(posts_per_day=50, engagements_per_day=100),
+    # Pinterest: interim 10/day TOTAL cap across the fleet until
+    # shared/pinterest_cadence_router.py is built (Day 19 drift #1).
+    # Per-bot caps live in each bot's voice-pack (bot10 10/day own
+    # account, bot13 3/day, bot16 2/day). Raise this only when the
+    # router can enforce FIFO weighting between bots.
+    "pinterest": Limit(posts_per_day=10, engagements_per_day=100),
     "instagram": Limit(posts_per_day=3,  engagements_per_day=50),
     "x":         Limit(posts_per_day=10, engagements_per_day=50),
 }
