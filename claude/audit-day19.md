@@ -88,13 +88,14 @@ Where "old spec" is referenced below, it's mapped forward using the renumber tab
 
 **Verdict:** NOT-BUILT (shared router) + DRIFT (per-bot caps don't line up with 10/day TOTAL shared cap; `shared/resilience/rate_limiter.py` allows 50/day).
 
-### 2.6 Shared suppressions (bot1/8/9/21)
+### 2.6 Shared suppressions (bot1/8/21 — 3 bots, not 4)
 
 - **No `suppressions` table found** in `shared/sql/*.sql`. The closest is `shared_outreach_optouts` in `003_outreach_cross_bot.sql` (also `shared_dm_sends`).
 - `shared/outreach_optout.py` is the shared implementation.
-- bot8 wraps it (`bot8-affiliate/src/outreach/opt_out_filter.py`). bot9 / bot1 usage **not confirmed by grep in this pass**. bot21 does not exist.
+- bot8 wraps it (`bot8-affiliate/src/outreach/opt_out_filter.py`). **bot1 now wraps it too** (`bot1-intent-hijacker/src/outreach/opt_out_filter.py`, added day20) and `workers/nightly_run.py` consults it before both contact-form and social-reply dispatch. bot21 does not exist yet.
+- **bot9 intentionally out of scope:** publishing-only (beehiiv/blogger/medium/substack/tumblr) — no per-recipient outbound surface to gate. If bot9 ever adds webmaster/backlink outreach, that becomes a 1-import + 1-check addition at the new function, not a cross-bot refactor.
 
-**Verdict:** DRIFTED — implementation exists under a different name (`shared_outreach_optouts`), and cross-bot wiring is partial. "one stop kills all 4 outbound" is not currently achievable because only ~1 bot (bot8) is confirmed to consult the shared table.
+**Verdict (post day20):** PARTIAL → close to ALIGNED. 3 bots share (bot1 + bot8 + bot21 when built); bot9 is publishing-only. "One stop kills all" promise is now deliverable across the two live outreach bots (bot1, bot8); bot21 will inherit the pattern.
 
 ---
 
