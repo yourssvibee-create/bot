@@ -22,7 +22,7 @@ def title_hash(title: str) -> int:
     return Simhash(title.lower().split()).value
 
 
-def is_duplicate(image_sh: int, title: str, *, hamming: int = 4) -> bool:
+def is_duplicate(image_sh: int, title: str, *, hamming: int = 8) -> bool:
     cutoff = datetime.now(timezone.utc) - timedelta(days=WINDOW_DAYS)
     row = fetch_one(
         """
