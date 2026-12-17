@@ -1,4 +1,4 @@
-# Bot 16 — TikTok Shop Affiliate
+# Bot 12 — TikTok Shop Affiliate
 
 Industrialized TikTok Shop affiliate operation. Scrapes TTS trending daily, scores 5-axis with Groq, generates 3 angle-videos per product via Bot 5's render stack, posts across TikTok + IG Reels + YouTube Shorts + FB Reels, attributes commissions back to specific posts.
 

@@ -1,28 +1,20 @@
-"""Flux renderer via HuggingFace Inference API.
+"""Flux renderer — now routed through `shared.media.image_pool`.
 
-Reuses the shared `HUGGINGFACE_API_KEY`. Returns the raw PNG bytes plus
-dimensions; the orchestrator writes them to `assets/` and records the
-path on `bot13_images`. Fails soft — on HF 503/timeouts the caller gets
-RenderResult(ok=False, …) and the row is marked rejected.
+Rotates across all HuggingFace pool keys, falls back to Cloudflare
+Workers AI, and finally Pollinations.ai. Fails soft — on total pool
+exhaustion the caller gets RenderResult(ok=False, …) and the row is
+marked rejected.
 """
 from __future__ import annotations
 
-import base64
 import random
 from dataclasses import dataclass
 from pathlib import Path
 
-import httpx
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
-
-from shared.config import get
 from shared.logging import get_logger
-
-from src.config import flux_model
+from shared.media import generate_image, ImageError
 
 log = get_logger("bot13.render.flux")
-
-_HF_BASE = "https://api-inference.huggingface.co/models"
 
 
 @dataclass
@@ -46,52 +38,20 @@ def render(prompt: str, negative_prompt: str, *,
     path = out_dir / f"{out_name}.png"
 
     try:
-        png = _hf_call(prompt, negative_prompt, width, height, seed)
-    except Exception as e:
+        png = generate_image(
+            prompt,
+            width=width,
+            height=height,
+            negative_prompt=negative_prompt,
+            seed=seed,
+        )
+    except ImageError as e:
         log.warning("bot13.render.fail", extra={"err": str(e), "name": out_name})
         return RenderResult(ok=False, asset_path=None, width=0, height=0, seed=seed, error=str(e))
 
     path.write_bytes(png)
     w, h = _probe_dims(png)
     return RenderResult(ok=True, asset_path=str(path), width=w, height=h, seed=seed)
-
-
-@retry(
-    retry=retry_if_exception_type((httpx.HTTPError, httpx.TimeoutException)),
-    stop=stop_after_attempt(4),
-    wait=wait_exponential(multiplier=2, min=4, max=60),
-    reraise=True,
-)
-def _hf_call(prompt: str, negative_prompt: str, w: int, h: int, seed: int) -> bytes:
-    key = get("HUGGINGFACE_API_KEY", required=True)
-    model = flux_model()
-    url = f"{_HF_BASE}/{model}"
-    payload = {
-        "inputs": prompt,
-        "parameters": {
-            "negative_prompt": negative_prompt,
-            "width": w,
-            "height": h,
-            "num_inference_steps": 28,
-            "guidance_scale": 3.5,
-            "seed": seed,
-        },
-        "options": {"wait_for_model": True},
-    }
-    with httpx.Client(timeout=180.0) as c:
-        r = c.post(url, headers={"Authorization": f"Bearer {key}"}, json=payload)
-        if r.status_code == 503:
-            # HF cold-start — tenacity will retry.
-            raise httpx.HTTPError("hf_cold_start")
-        r.raise_for_status()
-        ctype = r.headers.get("content-type", "")
-        if "image/" in ctype:
-            return r.content
-        # Some HF endpoints return base64 JSON.
-        body = r.json()
-        if isinstance(body, list) and body and "generated_image" in body[0]:
-            return base64.b64decode(body[0]["generated_image"])
-        raise httpx.HTTPError(f"unexpected_hf_response: {str(body)[:200]}")
 
 
 def _probe_dims(png: bytes) -> tuple[int, int]:

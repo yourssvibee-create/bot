@@ -29,6 +29,7 @@ from shared.logging import configure, get_logger
 from src.config import settings
 from src.dispatch import contact_forms, social_reply
 from src.dispatch.base import record
+from src.outreach import opt_out_filter
 from src.drafter import draft_reply
 from src.handoff_to_leadgen import queue_for_leadgen
 from src.scoring import score
@@ -285,9 +286,16 @@ async def _main_async() -> int:
         cf_items = [(l, txt) for (l, txt, _) in approved
                     if l["classified"]["channel"] == "contact_form"]
         cf_errors = 0
+        cf_blocked = 0
         for lead, text in cf_items:
             try:
-                await contact_forms.submit(lead["classified"]["website"], text)
+                website = lead["classified"]["website"]
+                if await opt_out_filter.is_blocked_contact_form(website):
+                    cf_blocked += 1
+                    record("dispatch", target=website, channel="contact_form",
+                           status="skip", detail={"reason": "opted_out"})
+                    continue
+                await contact_forms.submit(website, text)
             except Exception as e:
                 cf_errors += 1
                 log.warning("dispatch_contact_forms_fail",
@@ -310,11 +318,17 @@ async def _main_async() -> int:
         sr_items = [(l, txt) for (l, txt, _) in approved
                     if l["classified"]["channel"] != "contact_form"]
         sr_errors = 0
+        sr_blocked = 0
         for lead, text in sr_items:
             try:
                 target_url = lead["signal"].get("url") or ""
-                await social_reply.post(lead["classified"]["channel"],
-                                        target_url, text)
+                channel = lead["classified"]["channel"]
+                if await opt_out_filter.is_blocked_social(channel, target_url):
+                    sr_blocked += 1
+                    record("dispatch", target=target_url, channel=channel,
+                           status="skip", detail={"reason": "opted_out"})
+                    continue
+                await social_reply.post(channel, target_url, text)
             except Exception as e:
                 sr_errors += 1
                 log.warning("dispatch_social_reply_fail",
