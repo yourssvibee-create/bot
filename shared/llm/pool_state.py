@@ -22,6 +22,7 @@ _LOCK = threading.Lock()
 
 # ---- per-bot daily usage ----
 _daily_calls: dict[tuple[str, str], int] = defaultdict(int)  # (bot_id, utc_day) -> count
+_daily_tokens: dict[tuple[str, str], int] = defaultdict(int)  # (bot_id, utc_day) -> tokens
 
 # ---- override rate per bot (hour) ----
 _override_times: dict[str, Deque[float]] = defaultdict(deque)  # bot_id -> timestamps
@@ -52,6 +53,32 @@ def increment_calls(bot_id: str) -> int:
         key = (bot_id, utc_day())
         _daily_calls[key] += 1
         return _daily_calls[key]
+
+
+def today_tokens(bot_id: str) -> int:
+    with _LOCK:
+        return _daily_tokens[(bot_id, utc_day())]
+
+
+def increment_tokens(bot_id: str, n: int) -> int:
+    if n <= 0:
+        return today_tokens(bot_id)
+    with _LOCK:
+        key = (bot_id, utc_day())
+        _daily_tokens[key] += n
+        return _daily_tokens[key]
+
+
+def reset_daily_counters(bot_id: str | None = None) -> None:
+    """Testing helper: zero today's call+token counters for one bot or all."""
+    day = utc_day()
+    with _LOCK:
+        if bot_id is None:
+            _daily_calls.clear()
+            _daily_tokens.clear()
+            return
+        _daily_calls.pop((bot_id, day), None)
+        _daily_tokens.pop((bot_id, day), None)
 
 
 # ---- override rate ----
