@@ -127,3 +127,66 @@ async def score_json(
         return schema.model_validate(obj)
     except (json.JSONDecodeError, ValidationError) as e:
         raise GroqError(f"invalid json/schema: {e}; raw={content[:400]}")
+
+
+# ---------------------------------------------------------------------------
+# Pool-routed JSON completion (replaces the direct Groq reads that bot3 and
+# bot4 used to do under this name). Signature preserved: returns a dict or
+# None so existing callers keep their template-fallback branch.
+# ---------------------------------------------------------------------------
+
+def complete_json(prompt: str, *, max_tokens: int = 1200,
+                  task: str | None = None,
+                  temperature: float = 0.3) -> dict | None:
+    """JSON-mode completion through shared.llm.pool.call().
+
+    bot3 (src/content|f5bot|pricing|publish|research|scoring) and bot4
+    (src/copy, src/scoring/legal) all import this name and expect either
+    a parsed dict or None (template fallback) back. We route through the
+    budget gate using the calling bot's id (from BOT_ID env), so every
+    one of those sites is now gated without touching each file.
+
+    If the pool denies / rejects / returns non-JSON, we return None so the
+    caller's existing fallback path runs.
+    """
+    try:
+        # Lazy import — avoid a shared.llm import cycle at module load.
+        # Reference pool.call via the module (not `from .llm import call`) so
+        # unit-test monkeypatches on `shared.llm.pool.call` take effect.
+        from .config import current_bot_id_or_none
+        from .llm import pool as _pool
+        from .llm.pool import (
+            LLMCappedError,
+            LLMHardCappedError,
+            LLMWasteRejectedError,
+        )
+    except Exception as e:  # noqa: BLE001
+        log.warning("complete_json: pool import failed: %s", str(e)[:200])
+        return None
+
+    bot_id = current_bot_id_or_none() or "shared"
+    try:
+        resp = _pool.call(bot_id=bot_id,
+                          task=task or "complete_json",
+                          prompt=prompt,
+                          max_tokens=max_tokens,
+                          temperature=temperature)
+    except (LLMCappedError, LLMHardCappedError, LLMWasteRejectedError) as e:
+        log.warning("complete_json gated: %s", str(e)[:200])
+        return None
+    except Exception as e:  # noqa: BLE001
+        log.warning("complete_json failed: %s", str(e)[:200])
+        return None
+
+    raw = (resp.text or "").strip()
+    # Tolerate ```json fences
+    if raw.startswith("```"):
+        raw = raw.strip("`").lstrip()
+        if raw.lower().startswith("json"):
+            raw = raw[4:].lstrip()
+    try:
+        obj = json.loads(raw)
+        return obj if isinstance(obj, dict) else None
+    except json.JSONDecodeError:
+        log.warning("complete_json: non-json response: %s", raw[:200])
+        return None

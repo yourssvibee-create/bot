@@ -379,7 +379,14 @@ async def _main_async() -> int:
 
 
 def main() -> None:
-    rc = asyncio.run(_main_async())
+    # Budget-gate run-state wrapper. Sized per claude/budget-sizing-dec18.md
+    # (bot1: 1000 calls / 700k tokens soft cap). Worker 6 APPROVEs budget
+    # overrides while this row is live, DENYs after clear.
+    from shared.llm.run_state_ctx import job_run_state
+
+    with job_run_state(bot_id="bot1", task="nightly",
+                       expected_calls=600, expected_tokens=420_000):
+        rc = asyncio.run(_main_async())
     sys.exit(rc)
 
 

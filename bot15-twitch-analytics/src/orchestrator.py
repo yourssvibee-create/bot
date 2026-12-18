@@ -88,4 +88,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # [budget-gate] run_state wrapper: sized per claude/budget-sizing-dec18.md.
+    from shared.llm.run_state_ctx import job_run_state
+    with job_run_state(bot_id="bot15", task="orchestrator",
+                       expected_calls=150, expected_tokens=180000):
+        main()

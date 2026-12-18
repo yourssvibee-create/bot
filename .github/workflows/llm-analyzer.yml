@@ -22,25 +22,43 @@ jobs:
       SUPABASE_ANON_KEY:  ${{ secrets.SUPABASE_ANON_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
-      # Per-bot soft caps so the analyzer's "cap-up / cap-down" column
-      # compares against the live value. Keep in sync with per-bot .env.
-      BOT1_LLM_SOFT_CAP:  "1500"
-      BOT2_LLM_SOFT_CAP:  "5000"
-      BOT3_LLM_SOFT_CAP:  "1000"
-      BOT4_LLM_SOFT_CAP:  "1500"
-      BOT5_LLM_SOFT_CAP:  "3000"
-      BOT6_LLM_SOFT_CAP:  "3500"
-      BOT7_LLM_SOFT_CAP:  "500"
-      BOT8_LLM_SOFT_CAP:  "1500"
-      BOT9_LLM_SOFT_CAP:  "1000"
-      BOT10_LLM_SOFT_CAP: "1500"
-      BOT11_LLM_SOFT_CAP: "1500"
-      BOT12_LLM_SOFT_CAP: "1500"
-      BOT13_LLM_SOFT_CAP: "1500"
-      BOT14_LLM_SOFT_CAP: "1500"
-      BOT15_LLM_SOFT_CAP: "1500"
-      BOT16_LLM_SOFT_CAP: "1500"
-      BOT17_LLM_SOFT_CAP: "1500"
+      # Per-bot soft caps (calls + tokens) so the analyzer's "cap-up /
+      # cap-down" column compares against the live value. Must stay in
+      # sync with each bot's .env — see claude/budget-sizing-dec18.md.
+      BOT1_LLM_CALLS_SOFT_CAP:   "1000"
+      BOT1_LLM_TOKENS_SOFT_CAP:  "700000"
+      BOT2_LLM_CALLS_SOFT_CAP:   "2500"
+      BOT2_LLM_TOKENS_SOFT_CAP:  "3000000"
+      BOT3_LLM_CALLS_SOFT_CAP:   "2000"
+      BOT3_LLM_TOKENS_SOFT_CAP:  "2000000"
+      BOT4_LLM_CALLS_SOFT_CAP:   "1500"
+      BOT4_LLM_TOKENS_SOFT_CAP:  "1500000"
+      BOT5_LLM_CALLS_SOFT_CAP:   "500"
+      BOT5_LLM_TOKENS_SOFT_CAP:  "12000000"
+      BOT6_LLM_CALLS_SOFT_CAP:   "2000"
+      BOT6_LLM_TOKENS_SOFT_CAP:  "2000000"
+      BOT7_LLM_CALLS_SOFT_CAP:   "0"        # bot7 has no LLM paths
+      BOT7_LLM_TOKENS_SOFT_CAP:  "0"
+      BOT8_LLM_CALLS_SOFT_CAP:   "1500"
+      BOT8_LLM_TOKENS_SOFT_CAP:  "1500000"
+      BOT9_LLM_CALLS_SOFT_CAP:   "0"        # bot9 has no live LLM paths yet
+      BOT9_LLM_TOKENS_SOFT_CAP:  "0"
+      BOT10_LLM_CALLS_SOFT_CAP:  "600"
+      BOT10_LLM_TOKENS_SOFT_CAP: "800000"
+      BOT11_LLM_CALLS_SOFT_CAP:  "1500"
+      BOT11_LLM_TOKENS_SOFT_CAP: "1500000"
+      BOT12_LLM_CALLS_SOFT_CAP:  "2000"
+      BOT12_LLM_TOKENS_SOFT_CAP: "3000000"
+      BOT13_LLM_CALLS_SOFT_CAP:  "1500"
+      BOT13_LLM_TOKENS_SOFT_CAP: "1500000"
+      BOT14_LLM_CALLS_SOFT_CAP:  "1000"
+      BOT14_LLM_TOKENS_SOFT_CAP: "1000000"
+      BOT15_LLM_CALLS_SOFT_CAP:  "1000"
+      BOT15_LLM_TOKENS_SOFT_CAP: "1000000"
+      BOT16_LLM_CALLS_SOFT_CAP:  "1000"
+      BOT16_LLM_TOKENS_SOFT_CAP: "1000000"
+      BOT17_LLM_CALLS_SOFT_CAP:  "2000"
+      BOT17_LLM_TOKENS_SOFT_CAP: "2000000"
       LOG_LEVEL:          INFO
       BOT_ID:             shared       # analyzer isn't tied to one bot
 

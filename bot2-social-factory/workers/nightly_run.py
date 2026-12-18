@@ -379,4 +379,8 @@ def _main_cli() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(_main_cli())
+    # [budget-gate] run_state wrapper: sized per claude/budget-sizing-dec18.md.
+    from shared.llm.run_state_ctx import job_run_state
+    with job_run_state(bot_id="bot2", task="nightly",
+                       expected_calls=1800, expected_tokens=2000000):
+        sys.exit(_main_cli())
