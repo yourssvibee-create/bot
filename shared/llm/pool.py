@@ -74,6 +74,11 @@ class LLMResponse:
     verdicts: list[dict[str, Any]] = field(default_factory=list)
     grant_tokens: int = 0
     grant_calls: int = 0
+    # llm_usage.id of the row written by log_usage() — downstream processors
+    # pass this to pool_db.mark_output_consumed() once they confirm the
+    # output was actually used. None when logging was best-effort and the
+    # DB write failed, or when the response was served from cache.
+    usage_id: int | None = None
 
 
 # ---- cap helpers ----
@@ -249,13 +254,13 @@ async def acall(bot_id: str, task: str, prompt: str, *,
     if not hit_soft and not retry:
         text, prov, latency, est = await _serve(bot_id, task, prompt, preferred,
                                                 temperature, max_tokens)
-        pool_db.log_usage(bot_id=bot_id, task=task, provider=prov, key_idx=0,
-                          prompt=prompt, latency_ms=latency,
-                          input_tokens=len(prompt) // 4,
-                          output_tokens=max(1, est - len(prompt) // 4),
-                          success=True)
+        uid = pool_db.log_usage(bot_id=bot_id, task=task, provider=prov, key_idx=0,
+                                prompt=prompt, latency_ms=latency,
+                                input_tokens=len(prompt) // 4,
+                                output_tokens=max(1, est - len(prompt) // 4),
+                                success=True)
         return LLMResponse(text=text, provider=prov, bot_id=bot_id, task=task,
-                           latency_ms=latency)
+                           latency_ms=latency, usage_id=uid)
 
     if not retry:
         # Soft cap hit, no retry requested → deny.
@@ -335,17 +340,18 @@ async def acall(bot_id: str, task: str, prompt: str, *,
         if grant:
             pool_db.consume_grant(int(grant["id"]), tokens=est, calls=1)
 
-    pool_db.log_usage(bot_id=bot_id, task=task, provider=prov, key_idx=0,
-                      prompt=prompt, latency_ms=latency,
-                      input_tokens=len(prompt) // 4,
-                      output_tokens=max(1, est - len(prompt) // 4),
-                      success=True)
+    uid = pool_db.log_usage(bot_id=bot_id, task=task, provider=prov, key_idx=0,
+                            prompt=prompt, latency_ms=latency,
+                            input_tokens=len(prompt) // 4,
+                            output_tokens=max(1, est - len(prompt) // 4),
+                            success=True)
 
     return LLMResponse(text=text, provider=prov, bot_id=bot_id, task=task,
                        latency_ms=latency, override_used=True,
                        verdicts=decision.verdicts,
                        grant_tokens=decision.grant_tokens,
-                       grant_calls=decision.grant_calls)
+                       grant_calls=decision.grant_calls,
+                       usage_id=uid)
 
 
 def call(bot_id: str, task: str, prompt: str, *,

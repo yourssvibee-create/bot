@@ -35,7 +35,13 @@ _ANGLE_SEEDS: dict[str, tuple[str, ...]] = {
 
 
 def plan_variants(niche: str, concept_hints: Iterable[str], per_angle: int = 3) -> list[dict]:
-    """Return a list of {angle, concept, flux_prompt} rows."""
+    """Return a list of {angle, concept, flux_prompt, usage_id} rows.
+
+    `usage_id` is the llm_usage row id of the Flux-prompt generation call.
+    The orchestrator passes it to shared.llm.pool_db.mark_output_consumed
+    once the Flux image for this prompt is actually generated (so the
+    budget gate's output workers see which prompts were used vs burned).
+    """
     hints = list(concept_hints) or [niche]
     out: list[dict] = []
     for angle in ANGLES:
@@ -43,6 +49,8 @@ def plan_variants(niche: str, concept_hints: Iterable[str], per_angle: int = 3) 
         for i in range(per_angle):
             concept = random.choice(hints)
             seed = seeds[i % len(seeds)]
-            prompt = llm.flux_prompt(niche=niche, angle=angle, concept_hint=f"{concept}; style: {seed}")
-            out.append({"angle": angle, "concept": concept, "flux_prompt": prompt})
+            r = llm.flux_prompt_with_id(niche=niche, angle=angle,
+                                        concept_hint=f"{concept}; style: {seed}")
+            out.append({"angle": angle, "concept": concept,
+                        "flux_prompt": r.text, "usage_id": r.usage_id})
     return out

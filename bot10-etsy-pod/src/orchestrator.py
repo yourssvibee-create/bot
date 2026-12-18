@@ -21,9 +21,17 @@ from src.design import dedup, flux_client, prompt_gen, trademark
 from src.orders import poller as orders_poller
 from src.printify import client as _printify, mockup, product_builder
 from src.research import niche_queue, trend_scraper
+from src.run_state import job_run_state
 from src.social import fanout as social_fanout
 
 log = get_logger("bot10.orchestrator")
+
+# Per-design LLM load from claude/budget-sizing-dec18.md (bot10): 7 calls,
+# ~8000 tokens. Used to size the bot_run_state.expected_* columns so
+# budget-gate worker 6 (work) can answer "how much is left" instead of
+# ABSTAIN-ing.
+CALLS_PER_DESIGN = 7
+TOKENS_PER_DESIGN = 8_000
 
 
 # ─── Nightly: design generation + approval cards ─────────────────────
@@ -31,23 +39,27 @@ def nightly(limit: int | None = None) -> dict:
     budget = limit or _cfg.designs_per_run()
     stats = {"generated": 0, "rejected_tm": 0, "rejected_dup": 0, "queued_for_approval": 0}
 
-    niches = niche_queue.next_niches(limit=5)
-    log.info("pulled %d niches", len(niches))
-    per_niche = max(1, budget // max(1, len(niches)))
+    with job_run_state("nightly",
+                       expected_calls=budget * CALLS_PER_DESIGN,
+                       expected_tokens=budget * TOKENS_PER_DESIGN) as hb:
+        niches = niche_queue.next_niches(limit=5)
+        log.info("pulled %d niches", len(niches))
+        per_niche = max(1, budget // max(1, len(niches)))
 
-    for niche in niches:
-        slug = niche["slug"]
-        hints = trend_scraper.pinterest_trends(slug) or [slug]
-        plans = prompt_gen.plan_variants(niche=slug, concept_hints=hints,
-                                         per_angle=max(1, per_niche // 4))
-        for plan in plans:
-            try:
-                design_id = _process_one(niche, plan, stats)
-                if design_id:
-                    stats["queued_for_approval"] += 1
-            except Exception as e:
-                log.exception("plan failed: %s", e)
-        niche_queue.mark_run(niche["id"])
+        for niche in niches:
+            slug = niche["slug"]
+            hints = trend_scraper.pinterest_trends(slug) or [slug]
+            plans = prompt_gen.plan_variants(niche=slug, concept_hints=hints,
+                                             per_angle=max(1, per_niche // 4))
+            for plan in plans:
+                try:
+                    design_id = _process_one(niche, plan, stats)
+                    if design_id:
+                        stats["queued_for_approval"] += 1
+                except Exception as e:
+                    log.exception("plan failed: %s", e)
+                hb()
+            niche_queue.mark_run(niche["id"])
 
     return stats
 
@@ -61,6 +73,17 @@ def _process_one(niche: dict, plan: dict, stats: dict) -> str | None:
 
     img_path = flux_client.generate(plan["flux_prompt"])
     stats["generated"] += 1
+
+    # Budget-gate signal: the Flux prompt from llm.flux_prompt actually
+    # produced a usable image, so mark its llm_usage row consumed. Worker 4
+    # (used_rate) and worker 7 (quality) read this.
+    try:
+        from shared.llm.pool_db import mark_output_consumed
+        uid = plan.get("usage_id")
+        if uid:
+            mark_output_consumed(uid)
+    except Exception as e:  # noqa: BLE001 — telemetry, never block the job
+        log.warning("mark_output_consumed failed (non-fatal): %s", e)
 
     sh = dedup.image_hash(img_path)
     if dedup.is_duplicate(sh, plan.get("concept", "")):
@@ -125,9 +148,15 @@ def main() -> int:
     if args.cmd == "nightly":
         print(json.dumps(nightly()))
     elif args.cmd == "order_poll":
-        print(json.dumps(orders_poller.poll_once()))
+        with job_run_state("order_poll", expected_calls=0, expected_tokens=0):
+            print(json.dumps(orders_poller.poll_once()))
     elif args.cmd == "social_fanout":
-        print(json.dumps(social_fanout.fanout_pending()))
+        # Social fan-out writes 1 copy per channel per listing; use the
+        # bot10 design budget as an upper bound.
+        with job_run_state("social_fanout",
+                           expected_calls=_cfg.designs_per_run() * 5,
+                           expected_tokens=_cfg.designs_per_run() * 5 * 400):
+            print(json.dumps(social_fanout.fanout_pending()))
     elif args.cmd == "seed_niches":
         n = niche_queue.seed_from_yaml(args.path)
         print(json.dumps({"seeded": n}))
