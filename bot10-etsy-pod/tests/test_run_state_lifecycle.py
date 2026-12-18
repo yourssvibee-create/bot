@@ -14,15 +14,13 @@ from src.run_state import job_run_state
 
 
 def test_bot10_run_state_lifecycle_success():
-    writes = []
-    clears = []
-    hbs = []
+    writes, clears, hbs = [], [], []
 
-    with patch("src.run_state.write_run_state",
+    with patch("shared.llm.pool_db.write_run_state",
                side_effect=lambda *a, **kw: writes.append((a, kw))), \
-         patch("src.run_state.clear_run_state",
+         patch("shared.llm.pool_db.clear_run_state",
                side_effect=lambda *a, **kw: clears.append((a, kw))), \
-         patch("src.run_state.heartbeat_run_state",
+         patch("shared.llm.pool_db.heartbeat_run_state",
                side_effect=lambda *a, **kw: hbs.append((a, kw))):
         with job_run_state("nightly", expected_calls=350, expected_tokens=280_000) as hb:
             assert callable(hb)
@@ -47,9 +45,9 @@ def test_bot10_run_state_lifecycle_success():
 
 def test_bot10_run_state_cleared_even_on_exception():
     writes, clears = [], []
-    with patch("src.run_state.write_run_state",
+    with patch("shared.llm.pool_db.write_run_state",
                side_effect=lambda *a, **kw: writes.append(1)), \
-         patch("src.run_state.clear_run_state",
+         patch("shared.llm.pool_db.clear_run_state",
                side_effect=lambda *a, **kw: clears.append(1)):
         try:
             with job_run_state("nightly"):
@@ -65,8 +63,7 @@ def test_bot10_run_state_tolerates_db_outage():
     def boom(*a, **kw):
         raise RuntimeError("supabase down")
 
-    with patch("src.run_state.write_run_state", side_effect=boom), \
-         patch("src.run_state.clear_run_state", side_effect=boom):
-        # Should not raise
+    with patch("shared.llm.pool_db.write_run_state", side_effect=boom), \
+         patch("shared.llm.pool_db.clear_run_state", side_effect=boom):
         with job_run_state("nightly"):
-            pass
+            pass  # must not raise
