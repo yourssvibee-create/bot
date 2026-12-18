@@ -1,8 +1,9 @@
 """Virality-beat enforced script generator.
 
-Uses Groq (via shared.groq_client) when a key is present; falls back to a
-deterministic template-driven generator so dry-run smoke tests work with
-zero credentials.
+Routes LLM calls through shared.llm.pool.call() (provider rotation, key
+pooling, soft/hard caps, 8-worker budget gate). Falls back to a
+deterministic template-driven generator when the pool raises so dry-run
+smoke tests work with zero credentials.
 """
 from __future__ import annotations
 
@@ -10,7 +11,13 @@ import json
 from dataclasses import dataclass, asdict
 from typing import Literal
 
-from shared.config import get, is_placeholder
+from shared.config import get, is_placeholder  # retained for callers elsewhere
+from shared.llm import (
+    LLMCappedError,
+    LLMHardCappedError,
+    LLMWasteRejectedError,
+    call as llm_call,
+)
 from shared.logging import get_logger
 
 log = get_logger("bot5.script")
@@ -70,24 +77,49 @@ def _template(topic: str, fmt: Format) -> Script:
     return Script(topic_title=topic, format=fmt, body=body, beats=beats)
 
 
-def _llm(topic: str, fmt: Format) -> Script | None:
-    key = get("GROQ_API_KEY")
-    if is_placeholder(key):
-        return None
+def _pool_json(prompt: str, *, task: str, max_tokens: int) -> dict | None:
+    """Call the shared pool and parse the response as JSON.
+
+    Returns None on pool denial / gate rejection / parse failure so the
+    caller can fall through to the template path. Never raises.
+    """
     try:
-        from shared.groq_client import complete_json
-    except Exception:  # noqa: BLE001
+        resp = llm_call(bot_id="bot5", task=task, prompt=prompt,
+                        max_tokens=max_tokens, temperature=0.3)
+    except (LLMCappedError, LLMHardCappedError, LLMWasteRejectedError) as e:
+        log.warning("bot5 llm gated (%s): %s", task, e)
         return None
+    except Exception as e:  # noqa: BLE001
+        log.warning("bot5 llm failed (%s): %s", task, e)
+        return None
+    raw = (resp.text or "").strip()
+    # Tolerate ```json fences.
+    if raw.startswith("```"):
+        raw = raw.strip("`").lstrip()
+        if raw.lower().startswith("json"):
+            raw = raw[4:].lstrip()
+    try:
+        obj = json.loads(raw)
+        return obj if isinstance(obj, dict) else None
+    except json.JSONDecodeError as e:
+        log.warning("bot5 llm non-json (%s): %s", task, str(e)[:120])
+        return None
+
+
+def _llm(topic: str, fmt: Format) -> Script | None:
     beats_def = SHORT_BEATS if fmt == "short" else LONGFORM_BEATS
     schema_hint = ", ".join(f'"{b[0]}"' for b in beats_def)
     prompt = (
         f"You are a viral faceless-video scriptwriter. Topic: {topic}. "
         f"Format: {fmt}. Write beats {schema_hint}. Return JSON "
         f'{{"beats":[{{"beat":"hook","seconds":N,"text":"..."}}, ...]}}. '
-        f"Each `text` is the exact words the narrator says."
+        f"Each `text` is the exact words the narrator says. "
+        f"Return ONLY valid JSON. No prose, no backticks."
     )
     try:
-        out = complete_json(prompt, max_tokens=1200)
+        out = _pool_json(prompt, task=f"script_draft_{fmt}", max_tokens=1200)
+        if out is None:
+            return None
         raw_beats = out.get("beats", []) if isinstance(out, dict) else []
         beats = [Beat(beat=b["beat"], seconds=int(b["seconds"]), text=str(b["text"])) for b in raw_beats]
         if {b.beat for b in beats} != {name for name, _, _ in beats_def}:
@@ -125,17 +157,13 @@ def _niche_prompt(niche: str, fmt: Format, topic: str) -> str:
 
 
 def _llm_niche(niche: str, topic: str, fmt: Format) -> Script | None:
-    key = get("GROQ_API_KEY")
-    if is_placeholder(key):
-        return None
-    try:
-        from shared.groq_client import complete_json
-    except Exception:  # noqa: BLE001
-        return None
     beats_def = SHORT_BEATS if fmt == "short" else LONGFORM_BEATS
-    prompt = _niche_prompt(niche, fmt, topic)
+    base_prompt = _niche_prompt(niche, fmt, topic)
+    prompt = base_prompt + "\n\nReturn ONLY valid JSON. No prose, no backticks."
     try:
-        out = complete_json(prompt, max_tokens=1600)
+        out = _pool_json(prompt, task=f"niche_script_{niche}_{fmt}", max_tokens=1600)
+        if out is None:
+            return None
         raw = out.get("beats", []) if isinstance(out, dict) else []
         beats = [Beat(beat=b["beat"], seconds=int(b["seconds"]), text=str(b["text"])) for b in raw]
         if {b.beat for b in beats} != {name for name, _, _ in beats_def}:
