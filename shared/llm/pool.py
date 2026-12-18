@@ -78,32 +78,43 @@ class LLMResponse:
 
 # ---- cap helpers ----
 
+def _env_int(*names: str, default: int) -> int:
+    """Return the first env var whose value is a positive int, else default."""
+    for n in names:
+        v = os.environ.get(n)
+        if v and v.strip().isdigit():
+            return int(v.strip())
+    return default
+
+
 def _soft_cap(bot_id: str) -> int:
     # Persistent-asking escalation may bump soft cap in-process.
     override = failover.soft_cap_override(bot_id)
     if override is not None:
         return override
-    v = os.environ.get(f"{bot_id.upper()}_LLM_SOFT_CAP")
-    return int(v) if v and v.isdigit() else 1500
+    u = bot_id.upper()
+    return _env_int(f"{u}_LLM_CALLS_SOFT_CAP", f"{u}_LLM_SOFT_CAP", default=1500)
 
 
 def _hard_cap(bot_id: str) -> int:
-    v = os.environ.get(f"{bot_id.upper()}_LLM_HARD_CAP")
-    return int(v) if v and v.isdigit() else 20000
+    u = bot_id.upper()
+    return _env_int(f"{u}_LLM_CALLS_HARD_CAP", f"{u}_LLM_HARD_CAP", default=20000)
 
 
 def _soft_cap_tokens(bot_id: str) -> int:
-    v = os.environ.get(f"{bot_id.upper()}_LLM_SOFT_CAP_TOKENS")
-    if v and v.isdigit():
-        return int(v)
+    u = bot_id.upper()
+    v = _env_int(f"{u}_LLM_TOKENS_SOFT_CAP", f"{u}_LLM_SOFT_CAP_TOKENS", default=0)
+    if v:
+        return v
     # Default: soft_cap (calls) × 1600 tokens per call.
     return _soft_cap(bot_id) * 1600
 
 
 def _hard_cap_tokens(bot_id: str) -> int:
-    v = os.environ.get(f"{bot_id.upper()}_LLM_HARD_CAP_TOKENS")
-    if v and v.isdigit():
-        return int(v)
+    u = bot_id.upper()
+    v = _env_int(f"{u}_LLM_TOKENS_HARD_CAP", f"{u}_LLM_HARD_CAP_TOKENS", default=0)
+    if v:
+        return v
     return _hard_cap(bot_id) * 1600
 
 
