@@ -23,7 +23,6 @@ from .base import Provider, ProviderError
 from .providers.cloudflare import CloudflareProvider
 from .providers.cohere import CohereProvider
 from .providers.gemini import GeminiProvider
-from .providers.grok import GrokProvider
 from .providers.groq import GroqProvider
 from .providers.huggingface import HuggingFaceProvider
 from .providers.nvidia import NvidiaProvider
@@ -39,7 +38,6 @@ PROVIDER_REGISTRY: dict[str, type[Provider]] = {
     "gemini": GeminiProvider,
     "nvidia": NvidiaProvider,
     "openrouter": OpenRouterProvider,
-    "grok": GrokProvider,
     "cloudflare": CloudflareProvider,
     "cohere": CohereProvider,
     "huggingface": HuggingFaceProvider,
@@ -67,7 +65,7 @@ def _provider_order(pool: list[str] | None = None,
     the same primary while the fallback walk still runs after it.
     """
     if pool is None:
-        raw = get("LLM_PROVIDER_ORDER", "groq,gemini,nvidia,grok,openrouter") or ""
+        raw = get("LLM_PROVIDER_ORDER", "groq,gemini,nvidia,openrouter") or ""
         names = [n.strip() for n in raw.split(",") if n.strip()]
     else:
         names = [n for n in pool if n]
