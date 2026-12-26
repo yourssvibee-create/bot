@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from typing import Type, TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -21,6 +22,13 @@ class HuggingFaceProvider(Provider):
     base_url = "https://router.huggingface.co/v1"
 
     def enabled(self) -> bool:
+        # Disabled for chat routing Dec 18: all 8 HF accounts exhausted their
+        # one-time free credits on Inference Providers (HTTP 402). HF image
+        # generation (shared/media/image_pool.py) is a separate path and still
+        # uses these keys. Set HUGGINGFACE_CHAT_ENABLED=1 to re-enable chat
+        # (e.g. after subscribing to PRO or topping up credits).
+        if os.environ.get("HUGGINGFACE_CHAT_ENABLED", "0") != "1":
+            return False
         return key_pool.enabled("huggingface")
 
     def model_for(self, role: str) -> str:

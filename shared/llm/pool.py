@@ -136,8 +136,10 @@ def _preferred_provider(bot_id: str) -> str | None:
 # ---- provider selection ----
 
 def _provider_pool(preferred: str | None) -> list[str]:
+    # HuggingFace removed Dec 18 (all accounts out of free credits, HTTP 402 on
+    # every call). Set HUGGINGFACE_CHAT_ENABLED=1 to put it back in rotation.
     default = ["gemini", "groq", "cloudflare", "openrouter", "cohere",
-               "nvidia", "huggingface", "zai", "siliconflow"]
+               "nvidia", "zai", "siliconflow"]
     default = [p for p in default if p in PROVIDER_REGISTRY]
     if preferred and preferred in PROVIDER_REGISTRY:
         return [preferred] + [p for p in default if p != preferred]

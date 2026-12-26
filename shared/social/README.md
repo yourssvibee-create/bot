@@ -51,8 +51,9 @@ Returns a `PostResult` (never raises on operational failures — check
 - `PINTEREST_APP_ID`, `PINTEREST_APP_SECRET`
 - `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`
 - `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`
-- `X_API_KEY`, `X_API_SECRET`
 - `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`
+
+**X / Twitter:** browser automation only (API path removed Dec 18 — cost decision). `shared.social.x.post()` raises `SocialError(code="x_api_disabled")`; posting bots must use their Playwright adapter.
 
 **Per-bot (`/bot{N}/.env`):** everything that identifies the account.
 - `*_ACCESS_TOKEN`, `*_REFRESH_TOKEN`, `*_ACCESS_SECRET`

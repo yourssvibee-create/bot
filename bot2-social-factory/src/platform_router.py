@@ -7,6 +7,7 @@ Playwright adapters run sequentially (one browser context at a time).
 from __future__ import annotations
 
 import asyncio
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -308,7 +309,25 @@ def _update_health(results: list[DispatchRow], *, dry_run: bool) -> None:
 async def _run_one(cls: type[BasePlatformAdapter], platform: str,
                    payload: PostContent, dry_run: bool, content_id: str) -> DispatchRow:
     from .api_adapters import APINotRegisteredError
+    from . import shared_social_bridge as _bridge
 
+    # Shared rate-limiter preflight (never blocks on bridge errors).
+    pf_ok, pf_reason = _bridge.preflight(platform)
+    if not pf_ok and not dry_run:
+        log.info("shared_rate_limited",
+                 extra={"platform": platform, "reason": pf_reason})
+        _bridge.log_attempt(
+            platform=platform, method=getattr(cls, "method", "unknown"),
+            success=False, post_id=None, external_url=None,
+            error_code="shared_rate_limited", error_msg=pf_reason,
+            latency_ms=0,
+            payload={"content_id": content_id, "caption": payload.caption[:120]},
+        )
+        return DispatchRow(content_id, platform, getattr(cls, "method", "unknown"),
+                           "skipped_shared_cap",
+                           error=f"shared.social.state: {pf_reason}")
+
+    _t0 = time.monotonic()
     adapter = cls(dry_run=dry_run)
     try:
         await adapter.login()
@@ -376,6 +395,23 @@ async def _run_one(cls: type[BasePlatformAdapter], platform: str,
     if status == "failed" and safety.is_red_flag(res.error):
         safety.on_red_flag(platform, res.error or "")
         status = "red_flag"
+    # Shared telemetry: every attempt goes into social_post_log with bot_id=bot2
+    # so the cross-bot pool sees us (and account_registry gets bumped on success).
+    _latency_ms = int((time.monotonic() - _t0) * 1000)
+    try:
+        _bridge.log_attempt(
+            platform=platform,
+            method=adapter.method,
+            success=(status in ("posted", "skipped_dry_run")),
+            post_id=None,
+            external_url=res.external_url,
+            error_code=None if res.ok else "adapter_failed",
+            error_msg=res.error,
+            latency_ms=_latency_ms,
+            payload={"content_id": content_id, "caption": payload.caption[:120]},
+        )
+    except Exception:
+        pass
     return DispatchRow(content_id, platform, adapter.method, status,
                        external_url=res.external_url, error=res.error)
 

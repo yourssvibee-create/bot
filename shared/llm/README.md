@@ -1,9 +1,16 @@
 # `shared/llm` — multi-provider LLM facade
 
-Four providers (Groq → Gemini → NVIDIA → OpenRouter) behind one `draft()` /
-`score_json()` call. The router walks `LLM_PROVIDER_ORDER`, retries on
-429 / 5xx / empty-output / JSON-validation failure, and raises
-`LLMExhaustedError` only when every provider has failed.
+Multi-provider LLM facade behind one `draft()` / `score_json()` call. The
+router walks `LLM_PROVIDER_ORDER`, retries on 429 / 5xx / empty-output /
+JSON-validation failure, and raises `LLMExhaustedError` only when every
+provider has failed.
+
+**Pool status (Dec 18, 2026):**
+
+- **Chat rotation:** Gemini → Groq → Cloudflare → OpenRouter → Cohere → NVIDIA → Z.ai → SiliconFlow (free models only).
+- **HuggingFace** — *excluded from the chat pool Dec 18* (all 8 free accounts exhausted their one-time Inference Providers credits; every call now returns HTTP 402). The provider file is kept and HF keys are still used by `shared/media/image_pool.py` for image generation. To re-enable chat set `HUGGINGFACE_CHAT_ENABLED=1`.
+- **SiliconFlow** — restricted to free-tier models (`Qwen2.5-7B-Instruct`, `Qwen2-7B-Instruct`, `DeepSeek-V2-Lite`, `GLM-4-9B-Chat`). Any other model raises `ProviderError`.
+- **Grok** — not wired. No keys, no placeholder in rotation.
 
 ```python
 from shared.llm import draft, score_json, LLMExhaustedError

@@ -18,13 +18,29 @@ class SiliconFlowProvider(Provider):
     name = "siliconflow"
     base_url = "https://api.siliconflow.com/v1"
 
+    # Free-tier allowlist (verified via docs.siliconflow.cn/en/userguide/models,
+    # Dec 18 2026). Canonical IDs are case-sensitive on the API.
+    ALLOWED_MODELS = frozenset({
+        "Qwen/Qwen2.5-7B-Instruct",
+        "Qwen/Qwen2-7B-Instruct",
+        "deepseek-ai/DeepSeek-V2-Lite-Chat",
+        "THUDM/glm-4-9b-chat",
+    })
+    DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+
     def enabled(self) -> bool:
         return key_pool.enabled("siliconflow")
 
     def model_for(self, role: str) -> str:
-        if role == "draft":
-            return get("SILICONFLOW_MODEL_DRAFT", "Qwen/Qwen2.5-7B-Instruct") or "Qwen/Qwen2.5-7B-Instruct"
-        return get("SILICONFLOW_MODEL_SCORE", "Qwen/Qwen2.5-7B-Instruct") or "Qwen/Qwen2.5-7B-Instruct"
+        env_key = "SILICONFLOW_MODEL_DRAFT" if role == "draft" else "SILICONFLOW_MODEL_SCORE"
+        model = get(env_key, self.DEFAULT_MODEL) or self.DEFAULT_MODEL
+        if model not in self.ALLOWED_MODELS:
+            raise ProviderError(
+                f"siliconflow: model '{model}' is not in the free-tier allowlist "
+                f"(set {env_key} to one of {sorted(self.ALLOWED_MODELS)})",
+                retryable=False,
+            )
+        return model
 
     async def _call(self, system: str, user: str, role: str,
                     temperature: float, max_tokens: int, json_mode: bool) -> str:
