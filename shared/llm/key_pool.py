@@ -19,7 +19,6 @@ Supported providers:
     gemini      -> LLM_POOL_GEMINI_* / GEMINI_API_KEY
     nvidia      -> LLM_POOL_NVIDIA_* / NVIDIA_API_KEY
     openrouter  -> LLM_POOL_OPENROUTER_* / OPENROUTER_API_KEY
-    grok        -> LLM_POOL_GROK_* / GROK_API_KEY   (xAI; https://api.x.ai/v1)
     cloudflare  -> LLM_POOL_CLOUDFLARE_* (Workers AI)
     cohere      -> LLM_POOL_COHERE_*
     huggingface -> LLM_POOL_HUGGINGFACE_*
@@ -60,7 +59,6 @@ PREFIXES: dict[str, tuple[str, ...]] = {
     "gemini":      ("LLM_POOL_GEMINI", "GEMINI_API_KEY"),
     "nvidia":      ("LLM_POOL_NVIDIA", "NVIDIA_API_KEY"),
     "openrouter":  ("LLM_POOL_OPENROUTER", "OPENROUTER_API_KEY"),
-    "grok":        ("LLM_POOL_GROK", "GROK_API_KEY"),
     "cloudflare":  ("LLM_POOL_CLOUDFLARE", "CLOUDFLARE_AI_TOKEN", "CF_WORKERS_AI_TOKEN"),
     "cohere":      ("LLM_POOL_COHERE", "COHERE_API_KEY"),
     "huggingface": ("LLM_POOL_HUGGINGFACE", "HUGGINGFACE_API_KEY", "HUGGINGFACE_API_TOKEN", "HF_TOKEN"),
